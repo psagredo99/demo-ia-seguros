@@ -140,7 +140,10 @@ jobs:
               *)    MODEL="$MODEL_MEDIUM" ;;
             esac
             [ -z "$MODEL" ] && MODEL="$MODEL_MEDIUM"
-            echo "proceed=true"     >> "$GITHUB_OUTPUT"
+            # Gobierno: la complejidad alta (score 4-5) no va al pipeline autónomo; se trabaja en modo asistido
+            ASISTIDO=false
+            [ "$SCORE" -ge 4 ] && ASISTIDO=true
+            echo "proceed=$([ "$ASISTIDO" = true ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
             echo "model=$MODEL"     >> "$GITHUB_OUTPUT"
             echo "tier=$TIER"       >> "$GITHUB_OUTPUT"
             echo "score=$SCORE"     >> "$GITHUB_OUTPUT"
@@ -179,6 +182,8 @@ jobs:
           [ -n "$MEM" ] && MEM_LINE="| **Memoria consultada** | $MEM |"
           if [ "$CAT" = "consulta" ]; then
             FOOTER="> 🔍 Clasificado como consulta: la respuesta propuesta está arriba. No se gasta el pipeline de desarrollo."
+          elif [ "${ASISTIDO:-false}" = true ]; then
+            FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🧑‍💻 **Complejidad alta: modo asistido.** Este ticket lo desarrolla una persona con la IA, partiendo de este pre-análisis. El pipeline autónomo no se lanza; la PR llegará desde la rama del desarrollador."
           else
             FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🚀 Pipeline en cola: si otro ticket se está construyendo, este espera su turno antes de diseñar → implementar → revisar. La PR llegará en unos minutos."
           fi

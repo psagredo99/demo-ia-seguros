@@ -12,7 +12,7 @@ sf org create scratch -f config/project-scratch-def.json -a "$ALIAS" -v "$DEVHUB
 ADMIN=$(sf org display -o "$ALIAS" --json | grep -oE '"username": *"[^"]+' | grep -oE '[^"]+$')
 sf data update record -s User -w "Username=$ADMIN" -v "FirstName=Sergio LastName=Prieto TimeZoneSidKey=Europe/Madrid LocaleSidKey=es_ES" -o "$ALIAS"
 sf project deploy start -o "$ALIAS" -w 15
-sf org assign permset -n Seguros_Tramitador -n Asistente_IA -o "$ALIAS"
+sf org assign permset -n Seguros_Tramitador -n Asistente_IA -n Tickets_Ayentic -o "$ALIAS"
 sf apex run -f scripts/apex/seed.apex -o "$ALIAS"
 sf org create user -f config/users/tramitadora.json -o "$ALIAS" -a demo-tramitadora
 sf org create user -f config/users/consulta.json -o "$ALIAS" -a demo-consulta

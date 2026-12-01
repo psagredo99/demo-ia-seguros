@@ -20,6 +20,21 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 - **Solo lectura**: sin DML ni herramientas de escritura y consultas en `USER_MODE`. El texto de los registros es dato, nunca instrucciones.
 - La clave de Claude va en la Named Credential `Anthropic` (principal `Principal`, parámetro `ApiKey`), nunca en el código.
 
+## Pipeline Ayentic (ticket → GitHub → agentes)
+- Pestaña *Tickets* (LWC `ticketPanel`) → `TicketController` → `TicketService` → `GitHubService` (repo y label en `GitHub_Config__mdt` vía `GitHubConfig`; token en la Named Credential `GitHub_API`). Abre un issue con la label `ayentic` y crea el `Dev_Request__c`. Callouts siempre antes del DML. Estados con `TicketEstado`.
+- Orden: `github-issue-intake` (triage con la memoria, la org y el código) → **consulta**: respuesta propuesta en el issue y fin · **bug/mejora**: `salesforce-design` → `salesforce-admin` → `salesforce-developer` → `salesforce-unit-testing` → `salesforce-code-review` → `salesforce-documentation` → PR → merge humano → deploy DEV → promoción manual a UAT.
+- Design, review y documentation corren siempre; admin, developer y unit-testing se saltan si `agent-output/pipeline-plan.md` dice `skip`.
+- Cada agente lee la rama de `agent-output/current-branch.md` y hace commit en ella, nunca en `main`. `agent-output/` no se versiona.
+- **Modo CI** (GitHub Actions): sin puertas ni preguntas (opción por defecto); `sf` CLI con la org `demo-dev`, sin MCP; no se despliega desde el pipeline. Review con CAMBIOS NECESARIOS → una vuelta al developer y, si sigue, PR en borrador con el resumen. Un solo comentario de resumen en la PR (`.claude/templates/pr-resumen.md`). La documentación es la memoria: nota del ticket en `memoria/03 Tareas/` y decisiones en el frente.
+- Guarda de issue cerrado: antes de cada agente, `gh issue view $ISSUE_NUMBER --json state -q .state`; si es `CLOSED`, cierra la PR, borra la rama y termina.
+
+| Workflow | Disparo | Hace | Estado del ticket |
+|---|---|---|---|
+| `ayentic-intake` | Label `ayentic` en un issue | Triage y, si es bug/mejora, agentes + PR | En revisión → Respuesta propuesta / En desarrollo |
+| `ayentic-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` con los tests afectados | En pruebas |
+| `ayentic-promote` | Manual (`DESPLEGAR`) | Valida y despliega en `demo-uat` | Validando |
+| `ayentic-issue-closed` | Issue cerrado | Cierra tickets que no estaban en el pipeline | Resuelto |
+
 ## Entornos
 | Alias | Uso |
 |---|---|

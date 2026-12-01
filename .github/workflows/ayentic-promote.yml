@@ -1,0 +1,96 @@
+name: Ayentic · promote DEV → UAT
+
+# Promoción MANUAL de main a demo-uat: la lanza una persona desde Actions (workflow_dispatch)
+# escribiendo DESPLEGAR. Primero valida (dry-run + tests) y después despliega. El job de
+# despliegue usa el Environment "uat": si se le añaden revisores, pide aprobación.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Rama o commit a promocionar"
+        required: true
+        default: "main"
+      confirm:
+        description: "Escribe DESPLEGAR para promocionar a UAT"
+        required: true
+        default: ""
+      issue:
+        description: "Nº de issue del ticket que pasa a 'Validando' (opcional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ayentic-promote
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: ${{ inputs.confirm == 'DESPLEGAR' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli@latest
+      - name: Authenticate to demo-uat
+        env:
+          SF_UAT_AUTH_URL: ${{ secrets.SF_UAT_AUTH_URL }}
+        run: |
+          echo "$SF_UAT_AUTH_URL" > /tmp/uat.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/uat.txt --alias demo-uat --set-default
+          rm -f /tmp/uat.txt
+      - name: Validate (dry-run + tests)
+        run: |
+          sf project deploy start --target-org demo-uat --source-dir force-app \
+            --dry-run --test-level RunLocalTests --ignore-conflicts --wait 30
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: uat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli@latest
+      - name: Authenticate to demo-uat and demo-dev
+        env:
+          SF_UAT_AUTH_URL: ${{ secrets.SF_UAT_AUTH_URL }}
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: |
+          echo "$SF_UAT_AUTH_URL" > /tmp/uat.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/uat.txt --alias demo-uat --set-default
+          rm -f /tmp/uat.txt
+          echo "$SFDX_AUTH_URL" > /tmp/dev.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/dev.txt --alias demo-dev
+          rm -f /tmp/dev.txt
+      - name: Deploy to demo-uat
+        id: uat
+        run: |
+          sf project deploy start --target-org demo-uat --source-dir force-app \
+            --test-level RunLocalTests --ignore-conflicts --wait 30
+
+      - name: Job summary + ticket status
+        if: always()
+        env:
+          ISSUE: ${{ inputs.issue }}
+          REF: ${{ inputs.ref }}
+        run: |
+          if [ "${{ steps.uat.outcome }}" != "success" ]; then
+            echo "❌ **Falló la promoción a UAT** desde \`$REF\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "✅ **Promocionado a UAT** (\`demo-uat\`) desde \`$REF\`: validación y tests superados." >> "$GITHUB_STEP_SUMMARY"
+          if printf '%s' "$ISSUE" | grep -qE '^[0-9]+$'; then
+            printf "List<Dev_Request__c> rs=[SELECT Id FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Status__c=TicketEstado.VALIDANDO; update rs[0];}" "$ISSUE" > /tmp/upd.apex
+            sf apex run --file /tmp/upd.apex --target-org demo-dev || true
+          fi

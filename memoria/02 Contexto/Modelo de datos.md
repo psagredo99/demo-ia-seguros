@@ -49,8 +49,19 @@ Oferta de una campaña a un asegurado sobre una póliza; se ve en la ficha del c
 
 El gestor que la trabaja es su `Owner`.
 
+## Dev_Request__c · Ticket
+Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (label `ayentic`) que procesa el pipeline de agentes Ayentic; los workflows devuelven aquí el estado.
+| Campo | Notas |
+|---|---|
+| `Name` | Autonumérico `DR-0000` |
+| `Type__c` | Incidencia · Propuesta de mejora (pista; la categoría real la decide el triage) |
+| `Status__c` | Recibido → En revisión → Respuesta propuesta (consulta) o En desarrollo → En pruebas → Validando → Resuelto |
+| `GitHub_Issue_Number__c`, `GitHub_URL__c` | Issue vinculado |
+| `Resolution__c`, `Resolution_Type__c` | Respuesta propuesta o resolución al cerrar |
+
 ## Configuración
 - `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 2.000 €, resto Baja.
+- `GitHub_Config__mdt`: repositorio y label donde el panel abre los issues.
 - `Tipologia_Campana__mdt`: por tipología, canal de activación, estado inicial y prioridad por defecto. Renovación (Service, Media) · Retención (Service, Alta) · Fidelización (Marketing Cloud, Baja) · Venta cruzada (Service, Media).
 
 ## Mapa del código
@@ -60,6 +71,7 @@ El gestor que la trabaja es su `Owner`.
 - `SiniestroTrigger` → `SiniestroTriggerHandler` — reglas de alta y cambio de siniestros
 - `ResumenAseguradoController` → LWC `resumenAsegurado` — vista 360 del asegurado
 - `ClaudeChatController` + `ClaudeChatHerramientas` → LWC `claudeChat` — asistente con IA para funcionales (solo lectura: sin DML, consultas en `USER_MODE`)
+- `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Ayentic
 
 ## Permisos
 | Permission set | Quién | Acceso |
@@ -67,3 +79,4 @@ El gestor que la trabaja es su `Owner`.
 | `Seguros_Tramitador` | Tramitadores | Completo |
 | `Seguros_Consulta` | Consulta | Solo lectura |
 | `Asistente_IA` | Quien usa el asistente | Llamadas a la API de Claude |
+| `Tickets_Ayentic` | Quien abre tickets | Pestaña *Tickets* y llamadas a GitHub |

@@ -1,0 +1,117 @@
+name: Ayentic · deploy DEV
+
+# Despliega en demo-dev SOLO cuando se mergea a main una PR que toca force-app/**.
+# El merge de la PR es la aprobación humana. demo-dev es una scratch org: no puede crear
+# scratch orgs de validación, así que el propio despliegue (atómico, con tests si hay Apex)
+# es la validación.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths:
+      - "force-app/**"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ayentic-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@latest
+
+      - name: Authenticate to Salesforce (demo-dev)
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: |
+          echo "$SFDX_AUTH_URL" > /tmp/sfdx_auth_url.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/sfdx_auth_url.txt --alias demo-dev --set-default
+          rm -f /tmp/sfdx_auth_url.txt
+
+      - name: Select tests from changed Apex
+        run: |
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+          APEX_PROD=$(printf '%s\n' "$CHANGED" | grep 'force-app/.*\.cls$' | grep -v 'Test\.cls' || true)
+          APEX_TEST=$(printf '%s\n' "$CHANGED" | grep 'force-app/.*Test\.cls$' || true)
+          TRIGGERS=$(printf '%s\n' "$CHANGED" | grep 'force-app/.*\.trigger$' || true)
+          if [ -z "$APEX_PROD" ] && [ -z "$APEX_TEST" ] && [ -z "$TRIGGERS" ]; then
+            echo "TEST_LEVEL=NoTestRun" >> "$GITHUB_ENV"
+            echo "No Apex changes — NoTestRun"
+            exit 0
+          fi
+          TESTS=""
+          for f in $APEX_PROD; do
+            CLS=$(basename "$f" .cls)
+            [ -f "force-app/main/default/classes/${CLS}Test.cls" ] && TESTS="$TESTS ${CLS}Test"
+          done
+          for f in $TRIGGERS; do
+            TRG=$(basename "$f" .trigger)
+            for CAND in "${TRG}HandlerTest" "${TRG}Test"; do
+              [ -f "force-app/main/default/classes/${CAND}.cls" ] && TESTS="$TESTS $CAND" && break
+            done
+          done
+          for f in $APEX_TEST; do
+            TESTS="$TESTS $(basename "$f" .cls)"
+          done
+          TEST_CLASSES=$(echo "$TESTS" | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ',' | sed 's/,$//')
+          if [ -n "$TEST_CLASSES" ]; then
+            echo "TEST_LEVEL=RunSpecifiedTests" >> "$GITHUB_ENV"
+            echo "TEST_CLASSES=$TEST_CLASSES" >> "$GITHUB_ENV"
+            echo "Apex changed — will run: $TEST_CLASSES"
+          else
+            echo "TEST_LEVEL=RunLocalTests" >> "$GITHUB_ENV"
+            echo "Apex changed but no matching test class — RunLocalTests"
+          fi
+
+      - name: Deploy to demo-dev
+        id: deploy
+        run: |
+          if [ "$TEST_LEVEL" = "RunSpecifiedTests" ]; then
+            sf project deploy start --target-org demo-dev --source-dir force-app \
+              --test-level RunSpecifiedTests --tests "$TEST_CLASSES" --ignore-conflicts --wait 30
+          else
+            sf project deploy start --target-org demo-dev --source-dir force-app \
+              --test-level "$TEST_LEVEL" --ignore-conflicts --wait 30
+          fi
+
+      - name: Report result (PR comment + ticket status)
+        if: always()
+        run: |
+          TEST_DETAIL="${TEST_LEVEL}${TEST_CLASSES:+ ($TEST_CLASSES)}"
+          if [ "${{ steps.deploy.outcome }}" = "success" ]; then
+            RESULT="✅ **Desplegado en DEV** (\`demo-dev\`) — tests: \`$TEST_DETAIL\`."
+          else
+            RESULT="❌ **Falló el despliegue en DEV** — ver el [run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+          fi
+          echo "$RESULT" >> "$GITHUB_STEP_SUMMARY"
+          [ -z "$PR" ] && exit 0
+          gh pr comment "$PR" --repo "${{ github.repository }}" --body "$RESULT" || true
+          [ "${{ steps.deploy.outcome }}" = "success" ] || exit 0
+          ISSUE=$(gh pr view "$PR" --repo "${{ github.repository }}" \
+            --json closingIssuesReferences -q '.closingIssuesReferences[0].number' 2>/dev/null || true)
+          if [ -n "$ISSUE" ] && [ "$ISSUE" != "null" ]; then
+            echo "Dev_Request__c for issue #$ISSUE -> Deployed (DEV)"
+            printf "List<Dev_Request__c> rs=[SELECT Id FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Status__c=TicketEstado.EN_PRUEBAS; update rs[0];}" "$ISSUE" > /tmp/upd.apex
+            sf apex run --file /tmp/upd.apex --target-org demo-dev || true
+          fi

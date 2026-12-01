@@ -1,0 +1,38 @@
+name: Ayentic · issue closed
+
+# Issue cerrado → Dev_Request__c a 'Done', solo si el ticket no estaba en el pipeline:
+#  - 'Answer Proposed': lo cierra el usuario al aceptar desde Salesforce (ya queda en Done).
+#  - 'PR Open' / 'Deployed (DEV)' / 'Promoted (UAT)': el merge de la PR cierra el issue, pero el
+#    estado lo siguen llevando deploy y promote; el usuario lo resuelve desde el panel al validar.
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  mark-done:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@latest
+
+      - name: Authenticate to Salesforce (demo-dev)
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: |
+          echo "$SFDX_AUTH_URL" > /tmp/sfdx_auth_url.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/sfdx_auth_url.txt --alias demo-dev --set-default
+          rm -f /tmp/sfdx_auth_url.txt
+
+      - name: Mark Dev_Request__c as Done
+        run: |
+          ISSUE="${{ github.event.issue.number }}"
+          printf "List<Dev_Request__c> rs=[SELECT Id, Status__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty() && (rs[0].Status__c==TicketEstado.RECIBIDO || rs[0].Status__c==TicketEstado.EN_REVISION)){rs[0].Status__c=TicketEstado.RESUELTO; update rs[0];}" "$ISSUE" > /tmp/close.apex
+          sf apex run --file /tmp/close.apex --target-org demo-dev || true

@@ -5,7 +5,8 @@
   "profileName": "Standard User",
   "permsets": [
     "Seguros_Tramitador",
-    "Asistente_IA"
+    "Asistente_IA",
+    "Tickets_Ayentic"
   ],
   "TimeZoneSidKey": "Europe/Madrid",
   "LocaleSidKey": "es_ES",

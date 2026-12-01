@@ -13,5 +13,6 @@
     <tabs>Siniestro__c</tabs>
     <tabs>Mediador__c</tabs>
     <tabs>Asistente_IA</tabs>
+    <tabs>Tickets</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

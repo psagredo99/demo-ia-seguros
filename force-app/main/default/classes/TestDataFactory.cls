@@ -3,6 +3,9 @@
  */
 @IsTest
 public class TestDataFactory {
+    /** Contador para que ClaveMiembro__c sea única entre llamadas de un mismo test. */
+    private static Integer secuenciaAcciones = 0;
+
     /**
      * Asegurado de prueba.
      * @return cuenta insertada
@@ -50,5 +53,31 @@ public class TestDataFactory {
             FechaOcurrencia__c = Date.today().addDays(-1),
             ImporteReclamado__c = importe
         );
+    }
+
+    /**
+     * Acciones comerciales sin insertar, con ClaveMiembro__c única por registro.
+     * @param numero cuántas
+     * @param aseguradoId cuenta
+     * @param polizaId póliza (puede ser null)
+     * @param tipologia valor de Tipologia__c
+     * @param estado valor de Estado__c (usar AccionComercialEstado)
+     * @param finVigencia fecha de fin de vigencia (puede ser null)
+     * @return acciones sin insertar
+     */
+    public static List<Accion_Comercial__c> construirAcciones(Integer numero, Id aseguradoId, Id polizaId, String tipologia, String estado, Date finVigencia) {
+        List<Accion_Comercial__c> acciones = new List<Accion_Comercial__c>();
+        for (Integer i = 0; i < numero; i++) {
+            secuenciaAcciones++;
+            acciones.add(new Accion_Comercial__c(
+                Asegurado__c = aseguradoId,
+                Poliza__c = polizaId,
+                Tipologia__c = tipologia,
+                Estado__c = estado,
+                FinVigencia__c = finVigencia,
+                ClaveMiembro__c = tipologia + '-TEST-' + secuenciaAcciones
+            ));
+        }
+        return acciones;
     }
 }

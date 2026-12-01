@@ -6,6 +6,22 @@
                 <lightning-datatable key-field="Id" data={resumen.data.polizas} columns={columnasPolizas} hide-checkbox-column></lightning-datatable>
                 <h3 class="slds-text-heading_small slds-m-vertical_x-small">Siniestros abiertos</h3>
                 <lightning-datatable key-field="Id" data={resumen.data.siniestros} columns={columnasSiniestros} hide-checkbox-column></lightning-datatable>
+                <h3 class="slds-text-heading_small slds-m-vertical_x-small">Acciones comerciales abiertas</h3>
+                <template lwc:if={hayAcciones}>
+                    <p>Acciones abiertas: <strong>{resumen.data.accionesAbiertas}</strong></p>
+                    <template lwc:if={proximaAccion}>
+                        <p>
+                            Próxima a vencer: {proximaAccion.Tipologia__c} —
+                            <template lwc:if={proximaAccion.FinVigencia__c}>
+                                <lightning-formatted-date-time value={proximaAccion.FinVigencia__c} year="numeric" month="2-digit" day="2-digit" time-zone="UTC"></lightning-formatted-date-time>
+                            </template>
+                            <template lwc:else>Sin fecha de fin</template>
+                        </p>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p>No hay acciones comerciales abiertas.</p>
+                </template>
             </div>
         </template>
         <template lwc:elseif={resumen.error}>

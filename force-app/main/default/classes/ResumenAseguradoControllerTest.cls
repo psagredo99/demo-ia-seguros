@@ -2,47 +2,6 @@
 private class ResumenAseguradoControllerTest {
     private static final String PERMSET_CONSULTA = 'Seguros_Consulta';
 
-    /** Usuario con Seguros_Consulta (solo lectura). */
-    private static User crearUsuario(String alias, Set<String> permissionSets) {
-        Profile perfil = [SELECT Id FROM Profile WHERE Name IN ('Minimum Access - Salesforce', 'Standard User') ORDER BY Name DESC LIMIT 1];
-        User usuario = new User(
-            Alias = alias, Username = alias + System.currentTimeMillis() + '@test.seguros.demo',
-            Email = alias + '@test.seguros.demo', LastName = alias, ProfileId = perfil.Id,
-            TimeZoneSidKey = 'Europe/Madrid', LocaleSidKey = 'es_ES', EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'es'
-        );
-        insert usuario;
-        List<PermissionSetAssignment> asignaciones = new List<PermissionSetAssignment>();
-        for (PermissionSet ps : [SELECT Id FROM PermissionSet WHERE Name IN :permissionSets]) {
-            asignaciones.add(new PermissionSetAssignment(AssigneeId = usuario.Id, PermissionSetId = ps.Id));
-        }
-        insert asignaciones;
-        return usuario;
-    }
-
-    /** Permission set con los permisos de Seguros_Consulta salvo Accion_Comercial__c. */
-    private static void crearPermissionSetSinAcciones() {
-        PermissionSet origen = [SELECT Id FROM PermissionSet WHERE Name = :PERMSET_CONSULTA LIMIT 1];
-        PermissionSet nuevo = new PermissionSet(Name = 'Test_Sin_Acciones', Label = 'Test sin acciones');
-        insert nuevo;
-        List<ObjectPermissions> objetos = new List<ObjectPermissions>();
-        for (ObjectPermissions op : [
-            SELECT SobjectType, PermissionsRead FROM ObjectPermissions
-            WHERE ParentId = :origen.Id AND SobjectType != 'Accion_Comercial__c'
-        ]) {
-            objetos.add(new ObjectPermissions(ParentId = nuevo.Id, SobjectType = op.SobjectType, PermissionsRead = op.PermissionsRead));
-        }
-        insert objetos;
-        List<FieldPermissions> campos = new List<FieldPermissions>();
-        for (FieldPermissions fp : [
-            SELECT SobjectType, Field, PermissionsRead FROM FieldPermissions
-            WHERE ParentId = :origen.Id AND SobjectType != 'Accion_Comercial__c'
-        ]) {
-            campos.add(new FieldPermissions(ParentId = nuevo.Id, SobjectType = fp.SobjectType, Field = fp.Field, PermissionsRead = fp.PermissionsRead, PermissionsEdit = false));
-        }
-        insert campos;
-    }
-
     private static Account asegurado() {
         return [SELECT Id FROM Account LIMIT 1];
     }
@@ -154,7 +113,7 @@ private class ResumenAseguradoControllerTest {
     static void usuarioSoloLecturaVeLasAcciones() {
         Account a = asegurado();
         insert TestDataFactory.construirAcciones(2, a.Id, null, 'Renovacion', AccionComercialEstado.OFERTADO, Date.today().addDays(5));
-        User lector = crearUsuario('lect', new Set<String>{ PERMSET_CONSULTA });
+        User lector = TestDataFactory.crearUsuarioConPermisos('lect', new Set<String>{ PERMSET_CONSULTA });
 
         ResumenAseguradoController.Resumen r;
         Test.startTest();
@@ -173,8 +132,8 @@ private class ResumenAseguradoControllerTest {
         insert TestDataFactory.construirAcciones(2, a.Id, null, 'Renovacion', AccionComercialEstado.OFERTADO, Date.today().addDays(5));
         User sinAcceso;
         System.runAs(new User(Id = UserInfo.getUserId())) {
-            crearPermissionSetSinAcciones();
-            sinAcceso = crearUsuario('sinacc', new Set<String>{ 'Test_Sin_Acciones' });
+            TestDataFactory.crearPermissionSetSinObjeto(PERMSET_CONSULTA, 'Test_Sin_Acciones', 'Accion_Comercial__c');
+            sinAcceso = TestDataFactory.crearUsuarioConPermisos('sinacc', new Set<String>{ 'Test_Sin_Acciones' });
         }
 
         ResumenAseguradoController.Resumen r;

@@ -80,4 +80,75 @@ public class TestDataFactory {
         }
         return acciones;
     }
+
+    /**
+     * Perfil base para usuarios de prueba: 'Standard User' (da lectura de Account, que los permission sets
+     * de seguros no incluyen). Si no existe, el primer perfil estándar de licencia Salesforce sin Modify All
+     * Data, ordenado por nombre para que sea determinista.
+     * @return perfil
+     */
+    public static Profile perfilBaseUsuarioPrueba() {
+        List<Profile> estandar = [SELECT Id, Name FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        if (!estandar.isEmpty()) {
+            return estandar[0];
+        }
+        return [
+            SELECT Id, Name FROM Profile
+            WHERE UserLicense.Name = 'Salesforce' AND UserType = 'Standard'
+                AND PermissionsModifyAllData = false AND PermissionsViewAllData = false
+            ORDER BY Name ASC LIMIT 1
+        ];
+    }
+
+    /**
+     * Usuario de prueba con el perfil base y los permission sets indicados.
+     * @param alias alias (también base del username y el email)
+     * @param permissionSets nombres de los permission sets a asignar
+     * @return usuario insertado
+     */
+    public static User crearUsuarioConPermisos(String alias, Set<String> permissionSets) {
+        User usuario = new User(
+            Alias = alias, Username = alias + System.currentTimeMillis() + '@test.seguros.demo',
+            Email = alias + '@test.seguros.demo', LastName = alias, ProfileId = perfilBaseUsuarioPrueba().Id,
+            TimeZoneSidKey = 'Europe/Madrid', LocaleSidKey = 'es_ES', EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'es'
+        );
+        insert usuario;
+        List<PermissionSetAssignment> asignaciones = new List<PermissionSetAssignment>();
+        for (PermissionSet ps : [SELECT Id FROM PermissionSet WHERE Name IN :permissionSets]) {
+            asignaciones.add(new PermissionSetAssignment(AssigneeId = usuario.Id, PermissionSetId = ps.Id));
+        }
+        insert asignaciones;
+        return usuario;
+    }
+
+    /**
+     * Copia de lectura de un permission set sin los permisos de un objeto.
+     * @param origenName permission set de origen
+     * @param nuevoName nombre del permission set que se crea
+     * @param objetoExcluido API name del objeto que se quita
+     * @return permission set insertado
+     */
+    public static PermissionSet crearPermissionSetSinObjeto(String origenName, String nuevoName, String objetoExcluido) {
+        PermissionSet origen = [SELECT Id FROM PermissionSet WHERE Name = :origenName LIMIT 1];
+        PermissionSet nuevo = new PermissionSet(Name = nuevoName, Label = nuevoName);
+        insert nuevo;
+        List<ObjectPermissions> objetos = new List<ObjectPermissions>();
+        for (ObjectPermissions op : [
+            SELECT SobjectType, PermissionsRead FROM ObjectPermissions
+            WHERE ParentId = :origen.Id AND SobjectType != :objetoExcluido
+        ]) {
+            objetos.add(new ObjectPermissions(ParentId = nuevo.Id, SobjectType = op.SobjectType, PermissionsRead = op.PermissionsRead));
+        }
+        insert objetos;
+        List<FieldPermissions> campos = new List<FieldPermissions>();
+        for (FieldPermissions fp : [
+            SELECT SobjectType, Field, PermissionsRead FROM FieldPermissions
+            WHERE ParentId = :origen.Id AND SobjectType != :objetoExcluido
+        ]) {
+            campos.add(new FieldPermissions(ParentId = nuevo.Id, SobjectType = fp.SobjectType, Field = fp.Field, PermissionsRead = fp.PermissionsRead, PermissionsEdit = false));
+        }
+        insert campos;
+        return nuevo;
+    }
 }

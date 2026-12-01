@@ -43,6 +43,10 @@ public with sharing class ResumenAseguradoController {
                 resumen.accionesAbiertas = abiertas;
                 resumen.proximaAccion = proximas.isEmpty() ? null : proximas[0];
             }
+        } catch (SecurityException e) {
+            // USER_MODE sin acceso al objeto o a un campo: la sección queda vacía.
+            resumen.accionesAbiertas = 0;
+            resumen.proximaAccion = null;
         } catch (QueryException e) {
             resumen.accionesAbiertas = 0;
             resumen.proximaAccion = null;

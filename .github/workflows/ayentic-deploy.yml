@@ -39,7 +39,7 @@ jobs:
           node-version: "22"
 
       - name: Install Salesforce CLI
-        run: npm install --global @salesforce/cli@latest
+        run: npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
 
       - name: Authenticate to Salesforce (demo-dev)
         env:

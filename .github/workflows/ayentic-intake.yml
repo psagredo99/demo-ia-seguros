@@ -52,7 +52,7 @@ jobs:
           node-version: "22"
 
       - name: Install Salesforce CLI
-        run: npm install --global @salesforce/cli@latest
+        run: npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
 
       - name: Authenticate to Salesforce (demo-dev)
         env:
@@ -194,6 +194,10 @@ jobs:
             echo "category=$CAT"    >> "$GITHUB_OUTPUT"
             if [ "$ASISTIDO" = true ]; then
               MODEL="Claude Code en local (modo asistido)"
+              # El ticket queda visible como asignado a desarrollo asistido: label en el issue y estado En desarrollo
+              gh issue edit "$ISSUE_NUMBER" --add-label modo-asistido >/dev/null 2>&1 || true
+              printf "List<Dev_Request__c> rs=[SELECT Id FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Status__c=TicketEstado.EN_DESARROLLO; update rs[0];}" "$ISSUE_NUMBER" > /tmp/asistido.apex
+              sf apex run -f /tmp/asistido.apex -o demo-dev >/dev/null 2>&1 || echo "::warning::No se pudo marcar el ticket como En desarrollo"
             else
               MODEL="\`$MODEL_DEV\` (diseño y desarrollo) · \`$MODEL_TRIAGE\` (triage y agentes ligeros)"
             fi
@@ -286,7 +290,7 @@ jobs:
           node-version: "22"
 
       - name: Install Salesforce CLI
-        run: npm install --global @salesforce/cli@latest
+        run: npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
 
       - name: Authenticate to Salesforce (demo-dev)
         env:

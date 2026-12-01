@@ -45,7 +45,9 @@ jobs:
         env:
           SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
         run: |
-          echo "$SFDX_AUTH_URL" > /tmp/sfdx_auth_url.txt
+          # El secreto puede llegar con CR/LF si se guardó desde Windows: se limpia y se valida sin mostrarlo
+          printf '%s' "$SFDX_AUTH_URL" | tr -d '\r\n\t ' > /tmp/sfdx_auth_url.txt
+          grep -q '^force://' /tmp/sfdx_auth_url.txt || { echo "::error::El secreto SFDX_AUTH_URL está vacío o no empieza por force://"; exit 1; }
           sf org login sfdx-url --sfdx-url-file /tmp/sfdx_auth_url.txt --alias demo-dev --set-default
           rm -f /tmp/sfdx_auth_url.txt
 

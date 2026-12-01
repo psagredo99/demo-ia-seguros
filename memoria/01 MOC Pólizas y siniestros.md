@@ -15,6 +15,7 @@ actualizado: 2026-12-01
 | POL-03 | Modelo de pólizas, mediadores y vista 360 del asegurado | Hecho |
 | [[SIN-04 Alta de siniestro]] | Estado, fecha de declaración y prioridad automáticos | Hecho |
 | AC-01 | Acción comercial en la ficha del cliente y tipologías de campaña | Hecho |
+| [[DR-0003 Vencen en 90 días con suspendidas]] | La lista «Vencen en 90 días» incluye pólizas suspendidas y columna Estado | Hecho |
 | POL-12 | Acción comercial de renovación | **Pendiente** |
 
 ## Frentes

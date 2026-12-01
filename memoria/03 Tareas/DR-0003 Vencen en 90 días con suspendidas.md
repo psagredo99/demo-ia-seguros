@@ -1,7 +1,7 @@
 ---
 tipo: tarea
 ticket: DR-0003
-estado: en curso
+estado: hecho
 frente: "[[Pólizas]]"
 issue: https://github.com/psagredo99/demo-ia-seguros/issues/5
 actualizado: 2026-12-01
@@ -17,15 +17,21 @@ La lista de pólizas «Vencen en 90 días» (`Vencen_en_90_dias`) solo filtra `E
 - *apiName del valor* → `Suspendida` (verificado en `Poliza__c.Estado__c`).
 
 ## Spec · criterios de aceptación
-- [ ] Filtro de `Estado__c`: `equals` con `En_vigor,Suspendida`.
-- [ ] Se mantienen los filtros de vencimiento (hoy … +90 días) y el alcance Everything.
-- [ ] El nombre API sigue siendo `Vencen_en_90_dias`; label «En vigor o suspendidas que vencen en 90 días».
-- [ ] `Estado__c` se añade a las columnas.
-- [ ] POL-000027 aparece en la lista; las Anuladas y Vencidas no.
-- [ ] Sin cambios en Apex, LWC ni permisos.
+- [x] Filtro de `Estado__c`: `equals` con `En_vigor,Suspendida`.
+- [x] Se mantienen los filtros de vencimiento (hoy … +90 días) y el alcance Everything.
+- [x] El nombre API sigue siendo `Vencen_en_90_dias`; label «En vigor o suspendidas que vencen en 90 días».
+- [x] `Estado__c` se añade a las columnas.
+- [x] POL-000027 aparece en la lista; las Anuladas y Vencidas no.
+- [x] Sin cambios en Apex, LWC ni permisos.
 
 ## Decisiones
 - 2026-12-01 · La lista de vencimientos incluye las pólizas Suspendidas, además de las En vigor.
+- 2026-12-01 · Se mantiene el nombre API; el label describe el nuevo criterio y se añade la columna `Estado__c` para distinguir ambos casos.
+- 2026-12-01 · Solo metadata: developer y unit-testing se saltaron (sin Apex que probar). Los estados van en el filtro de la list view, no en código, así que no aplica `PolizaEstado`.
 
 ## Resultado
-Rama `feature/DR-0003-vencen-90d-suspendidas`. Pendiente de admin, review y documentación.
+- Componente: list view `Poliza__c.Vencen_en_90_dias` (filtro `Estado__c` = `En_vigor,Suspendida`, columna `Estado__c` tras `Ramo__c`, label nuevo). Filtros de fecha y alcance intactos.
+- Sin cambios en Apex, LWC ni permisos; sin tests nuevos.
+- Code review: **APROBADO** (0 críticos, 0 avisos). Sugerencia: validar con `--dry-run` antes de promover a UAT.
+- Verificación en demo-dev: POL-000027 (Suspendida, vence 2026-12-10) entra en el filtro.
+- Origen: issue #5 · ticket DR-0003 · PR #6 (borrador). Pendiente de merge humano y deploy DEV.

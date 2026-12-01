@@ -67,9 +67,9 @@ Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (la
 ## Mapa del código
 - `PolizaEstado`, `SiniestroEstado` — valores de estado
 - `UmbralPrioridadConfig` — lectura de los umbrales
-- `PolizaSelector`, `SiniestroSelector` — todas las SOQL
+- `PolizaSelector`, `SiniestroSelector`, `AccionComercialSelector` — todas las SOQL (`AccionComercialEstado` fija las abiertas)
 - `SiniestroTrigger` → `SiniestroTriggerHandler` — reglas de alta y cambio de siniestros
-- `ResumenAseguradoController` → LWC `resumenAsegurado` — vista 360 del asegurado
+- `ResumenAseguradoController` → LWC `resumenAsegurado` — vista 360 del asegurado (pólizas, siniestros y acciones comerciales abiertas)
 - `ClaudeChatController` + `ClaudeChatHerramientas` → LWC `claudeChat` — asistente con IA para funcionales (solo lectura: sin DML, consultas en `USER_MODE`)
 - `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Ayentic
 

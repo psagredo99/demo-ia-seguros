@@ -1,0 +1,207 @@
+/* Estilos compartidos de los LWC Ayentic. Se importan con @import 'c/ayenticStyles'; */
+
+/* lightning-card: bordes redondeados y sombra suave mediante sus styling hooks */
+:host {
+    display: block;
+    --slds-c-card-radius-border: var(--slds-g-radius-border-4, 1rem);
+    --slds-c-card-shadow: var(--slds-g-shadow-1, 0 2px 6px rgba(3, 45, 96, 0.08));
+    --slds-c-card-color-border: var(--slds-g-color-border-1, #e5e5e5);
+}
+
+/* Cabecera de página: icono + título + descripción breve */
+.c-page-header {
+    display: flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-4, 1rem);
+    padding: var(--slds-g-spacing-4, 1rem) var(--slds-g-spacing-5, 1.5rem);
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+    border-radius: var(--slds-g-radius-border-4, 1rem);
+    box-shadow: var(--slds-g-shadow-1, 0 2px 6px rgba(3, 45, 96, 0.08));
+}
+.c-page-header__body {
+    flex: 1;
+    min-width: 0;
+}
+.c-page-header__title {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-3, 1.25rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    line-height: var(--slds-g-font-line-height-2, 1.25);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+.c-page-header__subtitle {
+    margin: var(--slds-g-spacing-1, 0.25rem) 0 0;
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    max-width: 70ch;
+}
+
+/* Jerarquía tipográfica */
+.c-eyebrow {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+.c-meta {
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+/* Pill de estado del ticket: punto + texto (el color nunca va solo) */
+.c-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-1, 0.25rem);
+    padding: 0.125rem var(--slds-g-spacing-2, 0.5rem);
+    border-radius: var(--slds-g-radius-border-pill, 15rem);
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.c-pill::before {
+    content: '';
+    width: var(--slds-g-sizing-3, 0.5rem);
+    height: var(--slds-g-sizing-3, 0.5rem);
+    border-radius: var(--slds-g-radius-border-circle, 50%);
+    background: currentColor;
+}
+/* Recibido: gris */
+.c-pill_new {
+    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    color: var(--slds-g-color-neutral-base-30, #444444);
+}
+/* En revisión: azul */
+.c-pill_review {
+    background: var(--slds-g-color-palette-blue-95, #eef4ff);
+    color: var(--slds-g-color-palette-blue-30, #0b2d6f);
+}
+/* Respuesta propuesta: ámbar */
+.c-pill_answer {
+    background: var(--slds-g-color-palette-yellow-95, #fbf3e0);
+    color: var(--slds-g-color-palette-yellow-30, #5f3e02);
+}
+/* En desarrollo: violeta */
+.c-pill_dev {
+    background: var(--slds-g-color-palette-purple-95, #f6f2fb);
+    color: var(--slds-g-color-palette-purple-30, #401075);
+}
+/* En pruebas / Validando: cian */
+.c-pill_test {
+    background: var(--slds-g-color-palette-cloud-blue-95, #eaf5fe);
+    color: var(--slds-g-color-palette-cloud-blue-30, #084968);
+}
+/* Resuelto: verde */
+.c-pill_done {
+    background: var(--slds-g-color-palette-green-95, #ebf7e6);
+    color: var(--slds-g-color-palette-green-30, #194e31);
+}
+
+/* Error de conexión: rojo */
+.c-pill_error {
+    background: var(--slds-g-color-palette-red-95, #fef1ee);
+    color: var(--slds-g-color-palette-red-30, #8e030f);
+}
+
+/* Icono redondo del tipo de ticket */
+.c-type-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--slds-g-radius-border-circle, 50%);
+}
+.c-type-icon_incidencia {
+    background: var(--slds-g-color-palette-red-95, #fef1ee);
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-palette-red-40, #ba0517);
+}
+.c-type-icon_mejora {
+    background: var(--slds-g-color-palette-green-95, #ebf7e6);
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-palette-green-40, #2e844a);
+}
+
+/* Indicador de salud: punto de color + texto */
+.c-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--slds-g-radius-border-circle, 50%);
+    background: var(--slds-g-color-neutral-base-60, #939393);
+}
+.c-dot_ok {
+    background: var(--slds-g-color-success-1, #2e844a);
+}
+.c-dot_error {
+    background: var(--slds-g-color-error-1, #ea001e);
+}
+
+/* Bloque destacado dentro de una tarjeta */
+.c-callout {
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+/* Tarjetas seleccionables (tipo de ticket, modelo): <button aria-pressed> */
+.c-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+.c-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    width: 100%;
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    text-align: left;
+    font: inherit;
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-2, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.c-choice:hover {
+    border-color: var(--slds-g-color-accent-1, #0176d3);
+}
+.c-choice:focus-visible {
+    outline: 2px solid var(--slds-g-color-accent-1, #0176d3);
+    outline-offset: 2px;
+}
+.c-choice_selected {
+    border: 2px solid var(--slds-g-color-accent-1, #0176d3);
+    background: var(--slds-g-color-palette-blue-95, #eef4ff);
+    box-shadow: var(--slds-g-shadow-1, 0 2px 6px rgba(3, 45, 96, 0.08));
+}
+.c-choice__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+.c-choice__title {
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+
+/* Etiqueta de grupo de campos */
+.c-section-title {
+    margin: var(--slds-g-spacing-5, 1.5rem) 0 var(--slds-g-spacing-2, 0.5rem);
+    padding-bottom: var(--slds-g-spacing-1, 0.25rem);
+    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+}
+
+/* Foco visible en elementos interactivos propios */
+.c-focusable:focus-visible {
+    outline: 2px solid var(--slds-g-color-accent-1, #0176d3);
+    outline-offset: 2px;
+}

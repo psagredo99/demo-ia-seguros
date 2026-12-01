@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Parámetros del pipeline Ayentic, editables en la pestaña Configuración IA. El workflow ayentic-intake lee el registro de la organización con sf data query; sin registro, usa los valores por defecto de AyenticConfig.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>Configuración Ayentic</label>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -69,15 +69,32 @@ public with sharing class TicketController {
     }
 
     /**
-     * El usuario indica que la respuesta propuesta no resuelve su caso.
+     * La respuesta propuesta sirve: resuelve el ticket y cierra el issue.
      * @param ticketId Id del ticket
      */
     @AuraEnabled
-    public static void rejectProposedAnswer(Id ticketId) {
+    public static void acceptProposedAnswer(Id ticketId) {
         try {
-            TicketService.rechazarRespuesta(ticketId);
+            TicketService.aceptarRespuesta(ticketId);
         } catch (Exception e) {
-            throw new AuraHandledException('No se pudo reabrir el ticket: ' + e.getMessage());
+            throw new AuraHandledException('No se pudo aceptar la respuesta: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * La respuesta propuesta no resuelve el caso: vuelve a revisión y se relanza el triage.
+     * @param ticketId Id del ticket
+     * @param reason motivo del rechazo (obligatorio)
+     */
+    @AuraEnabled
+    public static void rejectProposedAnswer(Id ticketId, String reason) {
+        if (String.isBlank(reason)) {
+            throw new AuraHandledException('Indica por qué la respuesta no resuelve tu caso.');
+        }
+        try {
+            TicketService.rechazarRespuesta(ticketId, reason);
+        } catch (Exception e) {
+            throw new AuraHandledException('No se pudo rechazar la respuesta: ' + e.getMessage());
         }
     }
 

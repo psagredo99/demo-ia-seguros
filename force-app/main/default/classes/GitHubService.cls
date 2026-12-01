@@ -48,6 +48,22 @@ public with sharing class GitHubService {
         send('PATCH', '/issues/' + issueNumber, '{"state":"closed"}', new Set<Integer>{ 200 });
     }
 
+    /** Añade labels a un issue. Volver a poner la label de intake relanza el triage. */
+    public static void addLabels(Integer issueNumber, List<String> labels) {
+        send(
+            'POST',
+            '/issues/' + issueNumber + '/labels',
+            JSON.serialize(new Map<String, Object>{ 'labels' => labels }),
+            new Set<Integer>{ 200 }
+        );
+    }
+
+    /** @return owner/repo del repositorio configurado; lanza GitHubException si no hay acceso. */
+    public static String getRepoFullName() {
+        HttpResponse res = send('GET', '', null, new Set<Integer>{ 200 });
+        return (String) ((Map<String, Object>) JSON.deserializeUntyped(res.getBody())).get('full_name');
+    }
+
     /** Quita una label de un issue (idempotente: 404 tolerado). */
     public static void removeLabel(Integer issueNumber, String labelName) {
         send(

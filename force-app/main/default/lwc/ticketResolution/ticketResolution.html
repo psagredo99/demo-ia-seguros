@@ -1,0 +1,93 @@
+<template>
+    <template lwc:if={isAnswerProposed}>
+        <section class={panelClass}>
+            <header class="c-res__header">
+                <span class="c-res__icon c-res__icon_answer">
+                    <lightning-icon icon-name="utility:comments" size="x-small" alternative-text=""></lightning-icon>
+                </span>
+                <div>
+                    <h2 class="c-res__title">Respuesta propuesta</h2>
+                    <p class="c-meta">La IA no ve necesario un cambio de código. ¿Resuelve tu caso?</p>
+                </div>
+            </header>
+            <p class="c-res__text">{answer}</p>
+
+            <template lwc:if={rejecting}>
+                <lightning-textarea
+                    label="¿Por qué no resuelve tu caso?"
+                    placeholder="Ej.: sigo sin poder dar de alta el siniestro aunque la póliza está en vigor."
+                    value={reason}
+                    onchange={handleReason}
+                    max-length="2000"
+                    message-when-value-missing="Cuéntanos qué sigue fallando."
+                    required
+                ></lightning-textarea>
+                <p class="c-meta slds-m-top_x-small">
+                    El ticket vuelve a revisión y la IA lo reanaliza como incidencia confirmada, con tu motivo.
+                </p>
+                <div class="c-res__actions">
+                    <lightning-button
+                        variant="destructive"
+                        label="Enviar rechazo"
+                        onclick={handleReject}
+                        disabled={busy}
+                    ></lightning-button>
+                    <lightning-button label="Cancelar" onclick={cancelReject} disabled={busy}></lightning-button>
+                </div>
+            </template>
+            <template lwc:else>
+                <div class="c-res__actions">
+                    <lightning-button
+                        variant="brand"
+                        label="La respuesta me sirve"
+                        icon-name="utility:check"
+                        onclick={handleAccept}
+                        disabled={busy}
+                    ></lightning-button>
+                    <lightning-button
+                        label="No resuelve mi caso"
+                        icon-name="utility:close"
+                        onclick={startReject}
+                        disabled={busy}
+                    ></lightning-button>
+                </div>
+            </template>
+            <template lwc:if={busy}>
+                <lightning-spinner size="small" alternative-text="Procesando"></lightning-spinner>
+            </template>
+        </section>
+    </template>
+
+    <template lwc:elseif={isResolved}>
+        <section class={panelClass}>
+            <header class="c-res__header">
+                <span class="c-res__icon c-res__icon_done">
+                    <lightning-icon icon-name="utility:check" size="x-small" alternative-text=""></lightning-icon>
+                </span>
+                <div>
+                    <h2 class="c-res__title">Ticket resuelto</h2>
+                    <span class="c-pill c-pill_done">{resolutionType}</span>
+                </div>
+            </header>
+            <template lwc:if={answer}>
+                <p class="c-res__text">{answer}</p>
+            </template>
+        </section>
+    </template>
+
+    <template lwc:elseif={showPending}>
+        <section class={panelClass}>
+            <header class="c-res__header">
+                <span class="c-res__icon">
+                    <lightning-icon icon-name="utility:clock" size="x-small" alternative-text=""></lightning-icon>
+                </span>
+                <div>
+                    <h2 class="c-res__title">En curso</h2>
+                    <p class="c-meta">
+                        El pipeline Ayentic está trabajando en el ticket. Aquí verás la respuesta propuesta o la resolución.
+                    </p>
+                </div>
+            </header>
+        </section>
+    </template>
+</template>

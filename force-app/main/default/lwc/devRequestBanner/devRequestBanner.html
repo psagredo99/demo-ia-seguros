@@ -1,0 +1,50 @@
+<template>
+    <template lwc:if={record}>
+        <section class="c-banner">
+            <div class="c-banner__top">
+                <span class={tipo.css}>
+                    <lightning-icon icon-name={tipo.icon} size="small" alternative-text={tipo.label}></lightning-icon>
+                </span>
+                <div class="c-banner__titles">
+                    <p class="c-eyebrow">{name} · {tipo.label}</p>
+                    <h1 class="c-banner__title">{summary}</h1>
+                </div>
+                <div class="c-banner__aside">
+                    <span class={estado.pill}>{estado.label}</span>
+                    <template lwc:if={issueUrl}>
+                        <a
+                            class="slds-button slds-button_neutral c-focusable"
+                            href={issueUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <lightning-icon
+                                icon-name="utility:new_window"
+                                size="xx-small"
+                                class="slds-m-right_x-small"
+                                alternative-text=""
+                            ></lightning-icon>
+                            Issue #{issueNumber} en GitHub
+                        </a>
+                    </template>
+                </div>
+            </div>
+            <div class="c-banner__path">
+                <lightning-progress-indicator type="path" variant="base" current-step={status}>
+                    <template for:each={steps} for:item="s">
+                        <lightning-progress-step key={s.value} label={s.label} value={s.value}></lightning-progress-step>
+                    </template>
+                </lightning-progress-indicator>
+            </div>
+            <p class="c-meta c-banner__hint">
+                <lightning-icon
+                    icon-name="utility:info"
+                    size="xx-small"
+                    class="slds-m-right_x-small"
+                    alternative-text=""
+                ></lightning-icon>
+                {caminoTexto}
+            </p>
+        </section>
+    </template>
+</template>

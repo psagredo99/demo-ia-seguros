@@ -1,0 +1,114 @@
+import { LightningElement, api, wire } from 'lwc';
+import { getRecord, getFieldValue, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import acceptProposedAnswer from '@salesforce/apex/TicketController.acceptProposedAnswer';
+import rejectProposedAnswer from '@salesforce/apex/TicketController.rejectProposedAnswer';
+import STATUS from '@salesforce/schema/Dev_Request__c.Status__c';
+import RESOLUTION from '@salesforce/schema/Dev_Request__c.Resolution__c';
+import RESOLUTION_TYPE from '@salesforce/schema/Dev_Request__c.Resolution_Type__c';
+import { RESPUESTA_PROPUESTA, RESUELTO, mensajeError } from 'c/ayenticUi';
+
+/**
+ * Respuesta propuesta (aceptar / rechazar con motivo) o resolución del ticket.
+ * Se usa en la ficha del ticket y dentro de "Mis tickets" (ticketPanel, embedded): una sola lógica.
+ */
+export default class TicketResolution extends LightningElement {
+    @api recordId;
+    @api embedded = false;
+    record;
+    rejecting = false;
+    reason = '';
+    busy = false;
+
+    @wire(getRecord, { recordId: '$recordId', fields: [STATUS, RESOLUTION, RESOLUTION_TYPE] })
+    wired({ data }) {
+        if (data) {
+            this.record = data;
+        }
+    }
+
+    get status() {
+        return this.record ? getFieldValue(this.record, STATUS) : null;
+    }
+
+    get answer() {
+        return this.record ? getFieldValue(this.record, RESOLUTION) : null;
+    }
+
+    get resolutionType() {
+        return (this.record && getFieldValue(this.record, RESOLUTION_TYPE)) || 'Resuelto';
+    }
+
+    get isAnswerProposed() {
+        return this.status === RESPUESTA_PROPUESTA;
+    }
+
+    get isResolved() {
+        return this.status === RESUELTO;
+    }
+
+    get showPending() {
+        return !!this.record && !this.embedded;
+    }
+
+    get panelClass() {
+        return this.embedded ? 'c-res c-res_embedded' : 'c-res';
+    }
+
+    startReject() {
+        this.rejecting = true;
+    }
+
+    cancelReject() {
+        this.rejecting = false;
+        this.reason = '';
+    }
+
+    handleReason(event) {
+        this.reason = event.target.value;
+    }
+
+    handleAccept() {
+        this.run(
+            () => acceptProposedAnswer({ ticketId: this.recordId }),
+            'Respuesta aceptada',
+            'Ticket resuelto e issue cerrado en GitHub.',
+            'success'
+        );
+    }
+
+    handleReject() {
+        const motivo = this.template.querySelector('lightning-textarea');
+        if (!motivo.reportValidity()) {
+            return;
+        }
+        this.run(
+            () => rejectProposedAnswer({ ticketId: this.recordId, reason: this.reason.trim() }),
+            'Respuesta rechazada',
+            'El ticket vuelve a revisión y la IA lo reanaliza con tu motivo.',
+            'info'
+        );
+    }
+
+    async run(llamada, title, message, variant) {
+        this.busy = true;
+        try {
+            await llamada();
+            this.rejecting = false;
+            this.reason = '';
+            this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+            notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+            this.dispatchEvent(new CustomEvent('ticketchange'));
+        } catch (e) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: mensajeError(e, 'No se pudo completar la acción.'),
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.busy = false;
+        }
+    }
+}

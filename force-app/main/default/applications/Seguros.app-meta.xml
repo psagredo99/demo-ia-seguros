@@ -14,5 +14,6 @@
     <tabs>Mediador__c</tabs>
     <tabs>Asistente_IA</tabs>
     <tabs>Tickets</tabs>
+    <tabs>Configuracion_IA</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

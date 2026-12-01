@@ -1,333 +1,322 @@
 <template>
-    <div class="ticket-app">
-        <!-- Hero header -->
-        <div class="ticket-hero">
-            <div class="ticket-hero__icon">🎫</div>
-            <div>
-                <h1 class="ticket-hero__title">Centro de tickets</h1>
-                <p class="ticket-hero__subtitle">
-                    Crea una incidencia o propuesta de mejora. Cada ticket abre un issue en GitHub y arranca el pipeline de agentes Ayentic.
+    <div class="c-tickets">
+        <header class="c-page-header">
+            <lightning-icon icon-name="standard:case" size="medium" alternative-text="Tickets"></lightning-icon>
+            <div class="c-page-header__body">
+                <h1 class="c-page-header__title">Centro de tickets</h1>
+                <p class="c-page-header__subtitle">
+                    Abre una incidencia o una propuesta de mejora. Cada ticket crea un issue en GitHub y la IA lo analiza:
+                    responde la consulta o lo lleva por el pipeline de agentes hasta una PR.
                 </p>
             </div>
-        </div>
+        </header>
 
-        <lightning-layout multiple-rows class="slds-m-top_small">
-            <!-- LEFT: form -->
-            <lightning-layout-item size="12" large-device-size="5" padding="around-small">
-                <article class="card">
-                    <header class="card__header">
-                        <lightning-icon icon-name="standard:case" size="small"></lightning-icon>
-                        <span class="card__title">Nuevo ticket</span>
-                    </header>
-                    <div class="card__body">
-                        <lightning-radio-group
-                            name="ticketType"
-                            label="Tipo"
-                            type="button"
-                            options={typeOptions}
-                            value={ticketType}
-                            onchange={handleChange}
-                        ></lightning-radio-group>
+        <div class="c-tickets__grid">
+            <!-- Nuevo ticket -->
+            <lightning-card title="Nuevo ticket" icon-name="standard:record_create">
+                <div class="slds-p-horizontal_medium">
+                    <div role="group" aria-label="Tipo de ticket" class="c-choices">
+                        <template for:each={typeChoices} for:item="t">
+                            <button
+                                key={t.value}
+                                type="button"
+                                class={t.css}
+                                aria-pressed={t.pressed}
+                                data-value={t.value}
+                                onclick={handleTypeSelect}
+                            >
+                                <span class={t.iconCss}>
+                                    <lightning-icon icon-name={t.icon} size="x-small" alternative-text=""></lightning-icon>
+                                </span>
+                                <span class="c-choice__body">
+                                    <span class="c-choice__title">{t.title}</span>
+                                    <span class="c-meta">{t.desc}</span>
+                                </span>
+                            </button>
+                        </template>
+                    </div>
 
-                        <lightning-input
-                            class="slds-m-top_small"
-                            name="title"
-                            label="Título"
-                            placeholder="Resume el ticket en una frase"
-                            value={title}
-                            onchange={handleChange}
-                            max-length="255"
-                            required
-                        ></lightning-input>
+                    <p class="c-eyebrow c-section-title">Qué necesitas</p>
+                    <lightning-input
+                        data-id="title"
+                        name="title"
+                        label="Título"
+                        placeholder="Resume el ticket en una frase"
+                        value={title}
+                        onchange={handleChange}
+                        max-length="255"
+                        message-when-value-missing="Escribe un título para el ticket."
+                        required
+                    ></lightning-input>
+                    <lightning-textarea
+                        class="slds-m-top_x-small"
+                        name="description"
+                        label={descriptionLabel}
+                        placeholder="Detalla qué necesitas o qué falla"
+                        value={description}
+                        onchange={handleChange}
+                    ></lightning-textarea>
 
+                    <template lwc:if={isIncident}>
+                        <p class="c-eyebrow c-section-title">Cómo reproducirlo</p>
+                        <ol class="c-steps">
+                            <template for:each={stepRows} for:item="s">
+                                <li key={s.key} class="c-step">
+                                    <span class="c-step__num" aria-hidden="true">{s.number}</span>
+                                    <lightning-input
+                                        class="c-step__input"
+                                        label={s.label}
+                                        variant="label-hidden"
+                                        data-key={s.key}
+                                        value={s.value}
+                                        onchange={handleStepChange}
+                                        placeholder="Describe el paso"
+                                    ></lightning-input>
+                                    <lightning-button-icon
+                                        icon-name="utility:close"
+                                        variant="bare"
+                                        alternative-text={s.removeLabel}
+                                        data-key={s.key}
+                                        onclick={removeStep}
+                                    ></lightning-button-icon>
+                                </li>
+                            </template>
+                        </ol>
+                        <lightning-button
+                            label="Añadir paso"
+                            icon-name="utility:add"
+                            variant="base"
+                            onclick={addStep}
+                        ></lightning-button>
                         <lightning-textarea
-                            name="description"
-                            label={descriptionLabel}
-                            placeholder="Detalla qué necesitas o qué falla"
-                            value={description}
+                            name="expectedResult"
+                            label="Resultado esperado"
+                            placeholder="Qué debería ocurrir"
+                            value={expectedResult}
                             onchange={handleChange}
                         ></lightning-textarea>
 
-                        <template lwc:if={isIncident}>
-                            <div class="detail-box detail-box_incident">
-                                <p class="detail-box__title">🐞 Detalles de la incidencia</p>
-                                <label class="slds-form-element__label">Pasos para reproducir</label>
-                                <template for:each={stepRows} for:item="s">
-                                    <div key={s.key} class="step-row">
-                                        <span class="step-num">{s.number}</span>
-                                        <lightning-input
-                                            variant="label-hidden"
-                                            data-key={s.key}
-                                            value={s.value}
-                                            onchange={handleStepChange}
-                                            placeholder="Describe el paso"
-                                        ></lightning-input>
-                                        <button
-                                            type="button"
-                                            class="step-x"
-                                            data-key={s.key}
-                                            onclick={removeStep}
-                                            title="Quitar paso"
-                                        >×</button>
-                                    </div>
-                                </template>
-                                <lightning-button
-                                    class="slds-m-top_xx-small"
-                                    label="Añadir paso"
-                                    icon-name="utility:add"
-                                    variant="base"
-                                    onclick={addStep}
-                                ></lightning-button>
-                                <lightning-textarea
-                                    name="expectedResult"
-                                    label="Resultado esperado"
-                                    placeholder="Qué debería ocurrir"
-                                    value={expectedResult}
-                                    onchange={handleChange}
-                                ></lightning-textarea>
-                                <label class="slds-form-element__label slds-m-top_x-small">Registros afectados</label>
-                                <div class="affected-picker">
-                                    <lightning-combobox
-                                        class="affected-picker__object"
-                                        label="Objeto"
-                                        variant="label-hidden"
-                                        value={affectedObject}
-                                        options={objectOptions}
-                                        onchange={handleObjectChange}
-                                    ></lightning-combobox>
-                                    <lightning-record-picker
-                                        class="affected-picker__record"
-                                        label="Buscar registro"
-                                        variant="label-hidden"
-                                        placeholder="Busca un registro..."
-                                        object-api-name={affectedObject}
-                                        onchange={handleRecordSelect}
-                                    ></lightning-record-picker>
-                                    <lightning-button
-                                        label="Añadir"
-                                        icon-name="utility:add"
-                                        onclick={handleAddAffected}
-                                        disabled={canAddAffected}
-                                    ></lightning-button>
-                                </div>
-                                <template lwc:if={hasAffected}>
-                                    <div class="chips">
-                                        <template for:each={affectedRecords} for:item="r">
-                                            <span key={r.key} class="chip">
-                                                {r.display}
-                                                <button
-                                                    type="button"
-                                                    class="chip__x"
-                                                    data-key={r.key}
-                                                    onclick={handleRemoveAffected}
-                                                    title="Quitar"
-                                                >×</button>
-                                            </span>
-                                        </template>
-                                    </div>
-                                </template>
-                                <div class="slds-m-top_small">
-                                    <label class="slds-form-element__label">Adjuntar archivo (máx. 3 MB)</label>
-                                    <div class="file-upload">
-                                        <input type="file" onchange={handleFile} class="hidden-file" />
-                                        <lightning-button
-                                            label="Seleccionar archivo"
-                                            icon-name="utility:upload"
-                                            variant="neutral"
-                                            onclick={openFileDialog}
-                                        ></lightning-button>
-                                        <template lwc:if={fileName}>
-                                            <span class="file-pill">
-                                                📎 {fileName}
-                                                <button
-                                                    type="button"
-                                                    class="chip__x"
-                                                    onclick={removeFile}
-                                                    title="Quitar archivo"
-                                                >×</button>
-                                            </span>
-                                        </template>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
-
-                        <template lwc:else>
-                            <div class="detail-box detail-box_improvement">
-                                <p class="detail-box__title">✨ Detalles de la propuesta</p>
-                                <lightning-textarea
-                                    name="acceptanceCriteria"
-                                    label="Criterios de aceptación"
-                                    placeholder="Cómo sabremos que está bien hecho"
-                                    value={acceptanceCriteria}
-                                    onchange={handleChange}
-                                ></lightning-textarea>
-                            </div>
-                        </template>
-
-                        <div class="slds-m-top_medium card__actions">
+                        <p class="c-eyebrow c-section-title">Contexto</p>
+                        <div class="c-affected">
+                            <lightning-combobox
+                                class="c-affected__object"
+                                label="Objeto"
+                                value={affectedObject}
+                                options={objectOptions}
+                                onchange={handleObjectChange}
+                            ></lightning-combobox>
+                            <lightning-record-picker
+                                class="c-affected__record"
+                                label="Registro afectado"
+                                placeholder="Busca un registro..."
+                                object-api-name={affectedObject}
+                                onchange={handleRecordSelect}
+                            ></lightning-record-picker>
                             <lightning-button
-                                variant="brand"
-                                label="Crear ticket"
+                                class="c-affected__add"
+                                label="Añadir"
                                 icon-name="utility:add"
-                                onclick={handleCreate}
-                                disabled={isSubmitting}
+                                onclick={handleAddAffected}
+                                disabled={canAddAffected}
                             ></lightning-button>
-                            <template lwc:if={isSubmitting}>
-                                <lightning-spinner alternative-text="Creando..." size="small"></lightning-spinner>
-                            </template>
                         </div>
-                    </div>
-                </article>
-            </lightning-layout-item>
-
-            <!-- RIGHT: my tickets -->
-            <lightning-layout-item size="12" large-device-size="7" padding="around-small">
-                <article class="card">
-                    <header class="card__header card__header_spread">
-                        <span>
-                            <lightning-icon icon-name="standard:work_order_item" size="small"></lightning-icon>
-                            <span class="card__title">Mis tickets</span>
-                            <span class="count-pill">{ticketCount}</span>
-                        </span>
-                        <lightning-button-icon
-                            icon-name="utility:refresh"
-                            alternative-text="Actualizar"
-                            variant="border-filled"
-                            onclick={handleRefresh}
-                        ></lightning-button-icon>
-                    </header>
-                    <div class="card__body">
-                        <div class="filters">
-                            <lightning-input
-                                type="search"
-                                variant="label-hidden"
-                                placeholder="Buscar ticket..."
-                                value={searchText}
-                                onchange={handleSearch}
-                                class="filters__search"
-                            ></lightning-input>
-                            <lightning-combobox
-                                variant="label-hidden"
-                                value={filterType}
-                                options={filterTypeOptions}
-                                onchange={handleFilterType}
-                                class="filters__combo"
-                            ></lightning-combobox>
-                            <lightning-combobox
-                                variant="label-hidden"
-                                value={filterStatus}
-                                options={filterStatusOptions}
-                                onchange={handleFilterStatus}
-                                class="filters__combo"
-                            ></lightning-combobox>
-                        </div>
-                        <template lwc:if={hasTickets}>
-                            <ul class="tile-list">
-                                <template for:each={tickets} for:item="t">
-                                    <li key={t.Id} class="tile">
-                                        <div class="tile__top">
-                                            <a href={t.recordUrl} target="_blank" class="tile__name">{t.Name}</a>
-                                            <span class={t.badgeClass}>{t.statusLabel}</span>
-                                        </div>
-                                        <p class="tile__summary">{t.typeIcon} {t.Summary__c}</p>
-                                        <div class="tile__meta">
-                                            <span>{t.typeLabel}</span>
-                                            <span class="tile__dot">•</span>
-                                            <span>{t.createdLabel}</span>
-                                            <template lwc:if={t.hasIssue}>
-                                                <span class="tile__dot">•</span>
-                                                <a href={t.GitHub_URL__c} target="_blank">Issue #{t.GitHub_Issue_Number__c}</a>
-                                            </template>
-                                        </div>
-                                        <div class="tile__actions">
-                                            <template lwc:if={t.isAnswerProposed}>
-                                                <div class="answer-box">
-                                                    <p class="answer-box__title">💡 Respuesta propuesta</p>
-                                                    <p class="answer-box__text">{t.Resolution__c}</p>
-                                                    <div class="tile__actions-row">
-                                                        <lightning-button
-                                                            variant="brand"
-                                                            label="La respuesta me sirve"
-                                                            icon-name="utility:check"
-                                                            data-id={t.Id}
-                                                            onclick={handleAcceptAnswer}
-                                                        ></lightning-button>
-                                                        <lightning-button
-                                                            variant="neutral"
-                                                            label="No resuelve mi caso"
-                                                            data-id={t.Id}
-                                                            onclick={handleRejectAnswer}
-                                                        ></lightning-button>
-                                                    </div>
-                                                </div>
-                                            </template>
-                                            <template lwc:elseif={t.isClosing}>
-                                                <div class="resolution-box">
-                                                    <lightning-combobox
-                                                        label="Tipo de resolución"
-                                                        value={resolutionType}
-                                                        options={resolutionTypeOptions}
-                                                        onchange={handleResolutionTypeChange}
-                                                    ></lightning-combobox>
-                                                    <lightning-textarea
-                                                        label="Nota (opcional)"
-                                                        placeholder="¿Qué se hizo? p. ej. se corrigió el valor del campo X en el registro Y."
-                                                        value={resolutionNote}
-                                                        onchange={handleResolutionNoteChange}
-                                                    ></lightning-textarea>
-                                                    <div class="tile__actions-row">
-                                                        <lightning-button
-                                                            variant="destructive"
-                                                            label="Confirmar cierre"
-                                                            data-id={t.Id}
-                                                            onclick={confirmClose}
-                                                        ></lightning-button>
-                                                        <lightning-button
-                                                            variant="neutral"
-                                                            label="Cancelar"
-                                                            onclick={cancelClose}
-                                                        ></lightning-button>
-                                                    </div>
-                                                </div>
-                                            </template>
-                                            <template lwc:else>
-                                                <div class="tile__actions-row">
-                                                    <template lwc:if={t.canClose}>
-                                                        <lightning-button
-                                                            variant="neutral"
-                                                            label="Cerrar"
-                                                            icon-name="utility:close"
-                                                            data-id={t.Id}
-                                                            onclick={openClose}
-                                                        ></lightning-button>
-                                                    </template>
-                                                </div>
-                                            </template>
-                                        </div>
-                                    </li>
+                        <template lwc:if={hasAffected}>
+                            <div class="c-pills">
+                                <template for:each={affectedRecords} for:item="r">
+                                    <lightning-pill
+                                        key={r.key}
+                                        name={r.key}
+                                        label={r.display}
+                                        onremove={handleRemoveAffected}
+                                    ></lightning-pill>
                                 </template>
-                            </ul>
-                            <template lwc:if={hasMore}>
-                                <div class="show-more">
-                                    <lightning-button
-                                        variant="base"
-                                        label={showMoreLabel}
-                                        icon-name="utility:chevrondown"
-                                        onclick={handleShowAll}
-                                    ></lightning-button>
-                                </div>
-                            </template>
-                        </template>
-                        <template lwc:else>
-                            <div class="empty-state">
-                                <div class="empty-state__icon">📭</div>
-                                <p>Aún no has creado tickets.<br />Crea el primero en el formulario.</p>
                             </div>
                         </template>
+                        <lightning-input
+                            class="slds-m-top_small"
+                            type="file"
+                            label="Adjuntar archivo (máx. 3 MB)"
+                            onchange={handleFile}
+                        ></lightning-input>
+                        <template lwc:if={fileName}>
+                            <div class="c-pills">
+                                <lightning-pill label={fileName} onremove={removeFile}>
+                                    <lightning-icon icon-name="doctype:attachment" alternative-text="Adjunto"></lightning-icon>
+                                </lightning-pill>
+                            </div>
+                        </template>
+                    </template>
+
+                    <template lwc:else>
+                        <p class="c-eyebrow c-section-title">Cómo sabremos que está hecho</p>
+                        <lightning-textarea
+                            name="acceptanceCriteria"
+                            label="Criterios de aceptación"
+                            placeholder="Una línea por criterio"
+                            value={acceptanceCriteria}
+                            onchange={handleChange}
+                        ></lightning-textarea>
+                    </template>
+                </div>
+                <div slot="footer" class="c-form-footer">
+                    <template lwc:if={isSubmitting}>
+                        <lightning-spinner size="small" alternative-text="Creando ticket"></lightning-spinner>
+                    </template>
+                    <lightning-button
+                        variant="brand"
+                        label="Crear ticket"
+                        icon-name="utility:send"
+                        onclick={handleCreate}
+                        disabled={isSubmitting}
+                    ></lightning-button>
+                </div>
+            </lightning-card>
+
+            <!-- Mis tickets -->
+            <lightning-card icon-name="standard:work_order_item">
+                <h2 slot="title" class="c-card-title">
+                    Mis tickets <span class="c-count">{ticketCount}</span>
+                </h2>
+                <lightning-button-icon
+                    slot="actions"
+                    icon-name="utility:refresh"
+                    alternative-text="Actualizar"
+                    variant="border-filled"
+                    onclick={handleRefresh}
+                ></lightning-button-icon>
+                <div class="slds-p-horizontal_medium">
+                    <div class="c-filters">
+                        <lightning-input
+                            class="c-filters__search"
+                            type="search"
+                            label="Buscar ticket"
+                            variant="label-hidden"
+                            placeholder="Buscar por número o título..."
+                            value={searchText}
+                            onchange={handleSearch}
+                        ></lightning-input>
+                        <lightning-combobox
+                            class="c-filters__combo"
+                            label="Tipo"
+                            variant="label-hidden"
+                            value={filterType}
+                            options={filterTypeOptions}
+                            onchange={handleFilterType}
+                        ></lightning-combobox>
+                        <lightning-combobox
+                            class="c-filters__combo"
+                            label="Estado"
+                            variant="label-hidden"
+                            value={filterStatus}
+                            options={filterStatusOptions}
+                            onchange={handleFilterStatus}
+                        ></lightning-combobox>
                     </div>
-                </article>
-            </lightning-layout-item>
-        </lightning-layout>
+
+                    <template lwc:if={hasTickets}>
+                        <ul class="c-list">
+                            <template for:each={tickets} for:item="t">
+                                <li key={t.Id} class="c-ticket">
+                                    <span class={t.tipo.css}>
+                                        <lightning-icon
+                                            icon-name={t.tipo.icon}
+                                            size="x-small"
+                                            alternative-text={t.tipo.label}
+                                        ></lightning-icon>
+                                    </span>
+                                    <div class="c-ticket__main">
+                                        <div class="c-ticket__top">
+                                            <a href={t.recordUrl} class="c-ticket__name">{t.Name}</a>
+                                            <span class={t.pill}>{t.statusLabel}</span>
+                                        </div>
+                                        <p class="c-ticket__summary">{t.Summary__c}</p>
+                                        <p class="c-meta c-ticket__meta">
+                                            <span>{t.tipo.label}</span>
+                                            <span aria-hidden="true">·</span>
+                                            <lightning-relative-date-time value={t.created}></lightning-relative-date-time>
+                                            <template lwc:if={t.hasIssue}>
+                                                <span aria-hidden="true">·</span>
+                                                <a href={t.GitHub_URL__c} target="_blank" rel="noopener noreferrer">
+                                                    Issue #{t.GitHub_Issue_Number__c}
+                                                </a>
+                                            </template>
+                                        </p>
+
+                                        <template lwc:if={t.isAnswerProposed}>
+                                            <c-ticket-resolution
+                                                record-id={t.Id}
+                                                embedded
+                                                onticketchange={handleTicketChange}
+                                            ></c-ticket-resolution>
+                                        </template>
+                                        <template lwc:elseif={t.isClosing}>
+                                            <div class="c-close-box">
+                                                <lightning-combobox
+                                                    label="Tipo de resolución"
+                                                    value={resolutionType}
+                                                    options={resolutionTypeOptions}
+                                                    onchange={handleResolutionTypeChange}
+                                                ></lightning-combobox>
+                                                <lightning-textarea
+                                                    label="Nota (opcional)"
+                                                    placeholder="¿Qué se hizo? P. ej.: se corrigió el valor del campo X en el registro Y."
+                                                    value={resolutionNote}
+                                                    onchange={handleResolutionNoteChange}
+                                                ></lightning-textarea>
+                                                <div class="c-actions">
+                                                    <lightning-button
+                                                        variant="brand"
+                                                        label="Confirmar cierre"
+                                                        data-id={t.Id}
+                                                        onclick={confirmClose}
+                                                    ></lightning-button>
+                                                    <lightning-button label="Cancelar" onclick={cancelClose}></lightning-button>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template lwc:elseif={t.canClose}>
+                                            <div class="c-actions">
+                                                <lightning-button
+                                                    label="Cerrar ticket"
+                                                    icon-name="utility:check"
+                                                    data-id={t.Id}
+                                                    onclick={openClose}
+                                                ></lightning-button>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                        <template lwc:if={hasMore}>
+                            <div class="c-more">
+                                <lightning-button
+                                    variant="base"
+                                    label={showMoreLabel}
+                                    icon-name="utility:chevrondown"
+                                    onclick={handleShowAll}
+                                ></lightning-button>
+                            </div>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <div class="c-empty">
+                            <span class="c-empty__icon">
+                                <lightning-icon icon-name="utility:inbox" size="medium" alternative-text=""></lightning-icon>
+                            </span>
+                            <p class="c-empty__title">{emptyTitle}</p>
+                            <p class="c-meta">{emptyText}</p>
+                            <template lwc:if={hasFilters}>
+                                <lightning-button
+                                    class="slds-m-top_small"
+                                    label="Quitar filtros"
+                                    onclick={handleClearFilters}
+                                ></lightning-button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </lightning-card>
+        </div>
     </div>
 </template>

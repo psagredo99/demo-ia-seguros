@@ -20,7 +20,7 @@ El número de issue está en `ISSUE_NUMBER` (CI) o te lo da el orquestador. Org:
 ## Paso 1 — Leer el issue
 
 ```bash
-gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,url,author
+gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,url,author,comments
 ```
 
 Los issues del panel llegan estructurados (`### Pasos para reproducir`, `### Resultado esperado`,
@@ -28,8 +28,11 @@ Los issues del panel llegan estructurados (`### Pasos para reproducir`, `### Res
 `<!-- ayentic:meta type=Incidencia|Mejora source=salesforce-panel reporter=<username> -->`.
 El autor de GitHub es la cuenta técnica de la integración: **quien reporta es `reporter`**.
 
-**Re-lanzamiento:** si el issue YA lleva la label `respuesta-propuesta`, una respuesta anterior no
-convenció. No propongas otra: es un `bug` confirmado y va al pipeline completo.
+**Re-lanzamiento:** si el issue YA lleva la label `respuesta-propuesta` o algún comentario contiene
+`<!-- ayentic:respuesta-rechazada -->`, una respuesta anterior no convenció: el usuario la rechazó desde
+Salesforce (botón «No resuelve mi caso», que quita esa label y vuelve a poner `ayentic`). No propongas
+otra: es un `bug` confirmado (o `mejora` si pide funcionalidad nueva) y va al pipeline completo. El motivo
+del usuario está en ese comentario; úsalo como dato en el análisis.
 
 ## Paso 2 — Investigar (el núcleo del triage)
 

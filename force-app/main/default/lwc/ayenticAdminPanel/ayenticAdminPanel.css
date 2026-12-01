@@ -1,0 +1,217 @@
+@import 'c/ayenticStyles';
+
+.c-admin {
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem) var(--slds-g-spacing-6, 2rem);
+}
+
+/* Pipeline + Salud en dos columnas en pantallas anchas; Integraciones a todo el ancho */
+.c-admin__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--slds-g-spacing-4, 1rem);
+    margin-top: var(--slds-g-spacing-4, 1rem);
+}
+@media (min-width: 64em) {
+    .c-admin__grid {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .c-area_wide {
+        grid-column: 1 / -1;
+    }
+}
+
+.c-field {
+    margin: 0 0 var(--slds-g-spacing-5, 1.5rem);
+    padding: 0;
+    border: 0;
+}
+.c-meta-strong {
+    margin-top: var(--slds-g-spacing-2, 0.5rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+}
+
+/* Escala 1-5 bajo el slider: autónomo / asistido */
+.c-scale {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--slds-g-spacing-1, 0.25rem);
+    margin: var(--slds-g-spacing-2, 0.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+}
+.c-scale__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--slds-g-spacing-1, 0.25rem);
+    border-radius: var(--slds-g-radius-border-2, 0.5rem);
+    background: var(--slds-g-color-palette-green-95, #ebf7e6);
+    color: var(--slds-g-color-palette-green-30, #194e31);
+}
+.c-scale__item_assisted {
+    background: var(--slds-g-color-palette-purple-95, #f6f2fb);
+    color: var(--slds-g-color-palette-purple-30, #401075);
+}
+.c-scale__n {
+    font-weight: var(--slds-g-font-weight-bold, 700);
+}
+.c-scale__label {
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-readonly {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-6, 2rem);
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+}
+.c-readonly__value {
+    font-family: var(--slds-g-font-family-monospace, monospace);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+.c-readonly__note {
+    display: flex;
+    align-items: center;
+    flex-basis: 100%;
+}
+
+.c-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+/* Salud */
+.c-health {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+}
+.c-health__body {
+    flex: 1 1 10rem;
+}
+.c-health__title {
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+.c-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    margin-top: var(--slds-g-spacing-4, 1rem);
+}
+.c-kpi {
+    display: flex;
+    flex-direction: column;
+    padding: var(--slds-g-spacing-3, 0.75rem);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+}
+.c-kpi__value {
+    font-size: var(--slds-g-font-scale-5, 1.75rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    line-height: 1.1;
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+.c-status-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.c-status-row {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    padding: var(--slds-g-spacing-1, 0.25rem) 0;
+}
+.c-status-row__count {
+    text-align: right;
+    font-weight: var(--slds-g-font-weight-bold, 700);
+}
+.c-bar {
+    display: block;
+    height: var(--slds-g-sizing-3, 0.5rem);
+    border-radius: var(--slds-g-radius-border-pill, 15rem);
+    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    overflow: hidden;
+}
+.c-bar__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--slds-g-color-accent-1, #0176d3);
+}
+
+/* Integraciones */
+.c-int-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+.c-int {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    padding: var(--slds-g-spacing-4, 1rem);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+}
+.c-int__head {
+    display: flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+.c-int__name {
+    flex: 1;
+    margin: 0;
+    font-size: var(--slds-g-font-scale-1, 1rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+.c-int__desc {
+    flex: 1;
+}
+.c-int__summary {
+    font-family: var(--slds-g-font-family-monospace, monospace);
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    overflow-wrap: anywhere;
+}
+.c-int__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+.c-int-editor {
+    margin-top: var(--slds-g-spacing-4, 1rem);
+    padding: var(--slds-g-spacing-4, 1rem);
+    border: 2px solid var(--slds-g-color-accent-1, #0176d3);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+}
+.c-int-editor__title {
+    margin: 0 0 var(--slds-g-spacing-3, 0.75rem);
+    font-size: var(--slds-g-font-scale-1, 1rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+}
+.c-int-editor__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+.c-secret {
+    display: flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    margin: var(--slds-g-spacing-4, 1rem) 0;
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+}

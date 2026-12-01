@@ -1,0 +1,259 @@
+<template>
+    <div class="c-admin">
+        <header class="c-page-header">
+            <lightning-icon icon-name="standard:settings" size="medium" alternative-text="Configuración"></lightning-icon>
+            <div class="c-page-header__body">
+                <h1 class="c-page-header__title">Configuración IA</h1>
+                <p class="c-page-header__subtitle">
+                    Parámetros del pipeline Ayentic, conexión con el gestor de tickets y salud del sistema. El workflow
+                    de GitHub lee estos valores en cada triage.
+                </p>
+            </div>
+        </header>
+
+        <div class="c-admin__grid">
+            <!-- Pipeline -->
+            <lightning-card class="c-area" title="Pipeline" icon-name="standard:flow">
+                <div slot="actions">
+                    <template lwc:if={isDirty}>
+                        <span class="c-pill c-pill_answer">Cambios sin guardar</span>
+                    </template>
+                </div>
+                <div class="slds-p-horizontal_medium">
+                    <template lwc:if={config}>
+                        <div class="c-field">
+                            <lightning-slider
+                                label="Umbral de modo asistido (score de complejidad)"
+                                min="1"
+                                max="5"
+                                step="1"
+                                value={draft.umbral}
+                                onchange={handleUmbral}
+                            ></lightning-slider>
+                            <ol class="c-scale" aria-label="Destino de cada score">
+                                <template for:each={escala} for:item="e">
+                                    <li key={e.n} class={e.css}>
+                                        <span class="c-scale__n">{e.n}</span>
+                                        <span class="c-scale__label">{e.label}</span>
+                                    </li>
+                                </template>
+                            </ol>
+                            <p class="c-callout c-meta-strong">{umbralTexto}</p>
+                        </div>
+
+                        <fieldset class="c-field">
+                            <legend class="c-eyebrow slds-m-bottom_x-small">Modelo de diseño y desarrollo</legend>
+                            <div class="c-choices">
+                                <template for:each={modelos} for:item="m">
+                                    <button
+                                        key={m.value}
+                                        type="button"
+                                        class={m.css}
+                                        aria-pressed={m.pressed}
+                                        data-value={m.value}
+                                        onclick={handleModelo}
+                                    >
+                                        <span class="c-choice__body">
+                                            <span class="c-choice__title">{m.label}</span>
+                                            <span class="c-meta">{m.desc}</span>
+                                        </span>
+                                    </button>
+                                </template>
+                            </div>
+                            <p class="c-meta slds-m-top_x-small">
+                                El triage y los agentes ligeros usan siempre Claude Sonnet 5.5.
+                            </p>
+                        </fieldset>
+
+                        <div class="c-field">
+                            <lightning-input
+                                type="toggle"
+                                label="Auto-escalado a desarrollo"
+                                checked={draft.autoEscalado}
+                                message-toggle-active="Activado"
+                                message-toggle-inactive="Desactivado"
+                                onchange={handleAuto}
+                            ></lightning-input>
+                            <p class="c-meta slds-m-top_x-small">
+                                Desactivado: ningún bug ni mejora lanza el pipeline autónomo, todos van a modo asistido.
+                                Las consultas se siguen respondiendo. Con gravedad crítica o si el advisor lo recomienda,
+                                el ticket va siempre a modo asistido.
+                            </p>
+                        </div>
+
+                        <div class="c-field c-readonly">
+                            <div>
+                                <p class="c-eyebrow">Repositorio</p>
+                                <p class="c-readonly__value">{config.repositorio}</p>
+                            </div>
+                            <div>
+                                <p class="c-eyebrow">Label de intake</p>
+                                <p class="c-readonly__value">{config.label}</p>
+                            </div>
+                            <p class="c-meta c-readonly__note">
+                                <lightning-icon
+                                    icon-name="utility:lock"
+                                    size="xx-small"
+                                    class="slds-m-right_xx-small"
+                                    alternative-text=""
+                                ></lightning-icon>
+                                Solo lectura: Custom Metadata GitHub_Config__mdt. El workflow escucha esa label.
+                            </p>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <lightning-spinner size="small" alternative-text="Cargando configuración"></lightning-spinner>
+                    </template>
+                </div>
+                <div slot="footer" class="c-footer">
+                    <lightning-button label="Descartar" onclick={handleDescartar} disabled={isPristine}></lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Guardar"
+                        icon-name="utility:save"
+                        onclick={handleGuardar}
+                        disabled={isPristine}
+                    ></lightning-button>
+                </div>
+            </lightning-card>
+
+            <!-- Salud -->
+            <lightning-card class="c-area" title="Salud del sistema" icon-name="standard:dashboard">
+                <lightning-button-icon
+                    slot="actions"
+                    icon-name="utility:refresh"
+                    alternative-text="Actualizar"
+                    variant="border-filled"
+                    onclick={handleRefreshHealth}
+                ></lightning-button-icon>
+                <div class="slds-p-horizontal_medium">
+                    <div class="c-health">
+                        <span class={github.dot}></span>
+                        <div class="c-health__body">
+                            <p class="c-health__title">GitHub · {github.label}</p>
+                            <p class="c-meta">
+                                <span class="slds-m-right_xx-small">Última prueba:</span>
+                                <template lwc:if={github.fecha}>
+                                    <lightning-relative-date-time value={github.fecha}></lightning-relative-date-time>
+                                </template>
+                                <template lwc:else>nunca</template>
+                            </p>
+                        </div>
+                        <lightning-button
+                            label="Probar conexión"
+                            icon-name="utility:connected_apps"
+                            onclick={handleTest}
+                            disabled={testing}
+                        ></lightning-button>
+                    </div>
+
+                    <div class="c-kpis">
+                        <template for:each={kpis} for:item="k">
+                            <div key={k.key} class="c-kpi">
+                                <span class="c-kpi__value">{k.value}</span>
+                                <span class="c-meta">{k.label}</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <p class="c-eyebrow slds-m-top_medium slds-m-bottom_x-small">Tickets por estado</p>
+                    <ul class="c-status-list">
+                        <template for:each={estadoRows} for:item="r">
+                            <li key={r.value} class="c-status-row">
+                                <span class={r.pill}>{r.label}</span>
+                                <span class="c-bar"><span class="c-bar__fill" style={r.barStyle}></span></span>
+                                <span class="c-status-row__count">{r.count}</span>
+                            </li>
+                        </template>
+                    </ul>
+                    <p class="c-meta slds-m-top_small">
+                        El token de GitHub solo tiene permiso sobre Issues: el estado de Actions se consulta en GitHub.
+                    </p>
+                </div>
+            </lightning-card>
+
+            <!-- Integraciones -->
+            <lightning-card class="c-area c-area_wide" title="Integraciones" icon-name="standard:apps">
+                <div class="slds-p-horizontal_medium">
+                    <p class="c-meta slds-m-bottom_small">
+                        Ayentic trabaja hoy con GitHub y puede conectarse con el gestor que use el cliente. Las credenciales
+                        nunca se guardan en registros: van en una Named Credential.
+                    </p>
+                    <div class="c-int-grid">
+                        <template for:each={integrationCards} for:item="i">
+                            <article key={i.name} class="c-int">
+                                <div class="c-int__head">
+                                    <lightning-icon icon-name={i.icon} size="small" alternative-text=""></lightning-icon>
+                                    <h3 class="c-int__name">{i.name}</h3>
+                                    <span class={i.pill}>{i.status}</span>
+                                </div>
+                                <p class="c-meta c-int__desc">{i.desc}</p>
+                                <template lwc:if={i.summary}>
+                                    <p class="c-int__summary">{i.summary}</p>
+                                </template>
+                                <div class="c-int__actions">
+                                    <template lwc:if={i.isGitHub}>
+                                        <lightning-button
+                                            label="Probar conexión"
+                                            icon-name="utility:connected_apps"
+                                            onclick={handleTest}
+                                            disabled={testing}
+                                        ></lightning-button>
+                                    </template>
+                                    <template lwc:else>
+                                        <lightning-button
+                                            label="Configurar"
+                                            icon-name="utility:settings"
+                                            data-name={i.name}
+                                            onclick={handleConfigure}
+                                        ></lightning-button>
+                                        <lightning-button label="Probar conexión" disabled></lightning-button>
+                                    </template>
+                                </div>
+                                <template lwc:if={i.secret}>
+                                    <p class="c-meta">La prueba se habilita al crear su Named Credential.</p>
+                                </template>
+                            </article>
+                        </template>
+                    </div>
+
+                    <template lwc:if={editing}>
+                        <section class="c-int-editor">
+                            <h3 class="c-int-editor__title">Configurar {editing}</h3>
+                            <div class="c-int-editor__fields">
+                                <template for:each={editingFields} for:item="f">
+                                    <lightning-input
+                                        key={f.key}
+                                        label={f.label}
+                                        type={f.type}
+                                        placeholder={f.placeholder}
+                                        value={f.value}
+                                        data-key={f.key}
+                                        max-length="255"
+                                        onchange={handleFormField}
+                                    ></lightning-input>
+                                </template>
+                            </div>
+                            <div class="c-secret">
+                                <lightning-icon icon-name="utility:lock" size="x-small" alternative-text=""></lightning-icon>
+                                <div>
+                                    <p class="c-eyebrow">{editingMeta.secret}</p>
+                                    <p>Se configura en una Named Credential</p>
+                                </div>
+                            </div>
+                            <div class="c-footer">
+                                <lightning-button label="Cancelar" onclick={handleCancelIntegration}></lightning-button>
+                                <lightning-button
+                                    variant="brand"
+                                    label="Guardar"
+                                    onclick={handleSaveIntegration}
+                                    disabled={saving}
+                                ></lightning-button>
+                            </div>
+                        </section>
+                    </template>
+                </div>
+            </lightning-card>
+        </div>
+    </div>
+</template>

@@ -112,6 +112,12 @@ jobs:
               7. BUG/MEJORA: escribe también agent-output/design-requirements.md. No empieces el diseño.
             Sé conciso.
 
+      - name: Decisión — gravedad, complejidad y modo (advisor tool)
+        if: steps.guard.outputs.open == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: bash .github/scripts/ayentic-decision.sh
+
       - name: Decide model and continuation
         id: decide
         if: steps.guard.outputs.open == 'true'
@@ -132,7 +138,22 @@ jobs:
           CAT=${CAT:-bug}
           TIER=${TIER:-medium}
           SCORE=${SCORE:-3}
-          echo "::notice::Triage #$ISSUE_NUMBER -> CATEGORY=$CAT TIER=$TIER SCORE=$SCORE"
+          # Si el paso del advisor decidió, manda su gravedad, complejidad y modo sobre la estimación del triage
+          GRAVEDAD=""; JUST=""; DECISOR=""; FORZAR_ASISTIDO=false
+          DEC=agent-output/decision.json
+          if [ "$CAT" != "consulta" ] && [ -s "$DEC" ]; then
+            TIER=$(jq -r '.complejidad' "$DEC")
+            SCORE=$(jq -r '.score' "$DEC")
+            GRAVEDAD=$(jq -r '.gravedad' "$DEC")
+            JUST=$(jq -r '.justificacion' "$DEC" | tr '\n|' '  ')
+            [ "$(jq -r '.modo' "$DEC")" = "asistido" ] && FORZAR_ASISTIDO=true
+            if [ "$(jq -r '.advisor_consultado' "$DEC")" = "true" ]; then
+              DECISOR="\`claude-sonnet-5-5\` + advisor \`claude-opus-5-5\` ✅ consultado"
+            else
+              DECISOR="\`claude-sonnet-5-5\` (no consultó al advisor)"
+            fi
+          fi
+          echo "::notice::Triage #$ISSUE_NUMBER -> CATEGORY=$CAT TIER=$TIER SCORE=$SCORE GRAVEDAD=${GRAVEDAD:-?}"
           if [ "$CAT" != "consulta" ]; then
             case "$TIER" in
               low)  MODEL="$MODEL_LOW" ;;
@@ -140,9 +161,11 @@ jobs:
               *)    MODEL="$MODEL_MEDIUM" ;;
             esac
             [ -z "$MODEL" ] && MODEL="$MODEL_MEDIUM"
-            # Gobierno: la complejidad alta (score 4-5) no va al pipeline autónomo; se trabaja en modo asistido
+            # Gobierno: complejidad alta (score 4-5) o gravedad crítica no van al pipeline autónomo: modo asistido
             ASISTIDO=false
             [ "$SCORE" -ge 4 ] && ASISTIDO=true
+            [ "$GRAVEDAD" = "critica" ] && ASISTIDO=true
+            [ "$FORZAR_ASISTIDO" = true ] && ASISTIDO=true
             echo "proceed=$([ "$ASISTIDO" = true ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
             echo "model=$MODEL"     >> "$GITHUB_OUTPUT"
             echo "tier=$TIER"       >> "$GITHUB_OUTPUT"
@@ -180,15 +203,31 @@ jobs:
           MEM=$(grep -iE '^\*\*Memoria' "$PLAN" | head -1 | sed -E 's/^\*\*Memoria[^*]*\*\* *//' | tr '|' '/' || true)
           MEM_LINE=""
           [ -n "$MEM" ] && MEM_LINE="| **Memoria consultada** | $MEM |"
+          case "$GRAVEDAD" in
+            critica) GRAV_LINE="| **Gravedad** | 🔴 Crítica |" ;;
+            alta)    GRAV_LINE="| **Gravedad** | 🟠 Alta |" ;;
+            media)   GRAV_LINE="| **Gravedad** | 🟡 Media |" ;;
+            baja)    GRAV_LINE="| **Gravedad** | 🟢 Baja |" ;;
+            *)       GRAV_LINE="" ;;
+          esac
+          DEC_LINE=""
+          [ -n "$DECISOR" ] && DEC_LINE="| **Decisión** | $DECISOR |"
+          JUST_LINE=""
+          [ -n "$JUST" ] && JUST_LINE="> 🧠 $JUST\n\n"
           if [ "$CAT" = "consulta" ]; then
             FOOTER="> 🔍 Clasificado como consulta: la respuesta propuesta está arriba. No se gasta el pipeline de desarrollo."
           elif [ "${ASISTIDO:-false}" = true ]; then
-            FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🧑‍💻 **Complejidad alta: modo asistido.** Este ticket lo desarrolla una persona con la IA, partiendo de este pre-análisis. El pipeline autónomo no se lanza; la PR llegará desde la rama del desarrollador."
+            FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🧑‍💻 **Complejidad alta o gravedad crítica: modo asistido.** Este ticket lo desarrolla una persona con la IA, partiendo de este pre-análisis. El pipeline autónomo no se lanza; la PR llegará desde la rama del desarrollador."
           else
             FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🚀 Pipeline en cola: si otro ticket se está construyendo, este espera su turno antes de diseñar → implementar → revisar. La PR llegará en unos minutos."
           fi
-          printf '## 🤖 Ayentic · Pre-análisis\n\n| Campo | Valor |\n|---|---|\n| **Categoría** | %s |\n| **Complejidad** | %s |\n| **Score** | %s `%s / 5` |\n| **Modelo asignado** | %s |\n%s\n%s\n\n%b\n' \
-            "$CAT_ICON" "$TIER_ICON" "$BAR" "$SCORE" "$MODEL" "$DR_LINE" "$MEM_LINE" "$FOOTER" > /tmp/score_comment.md
+          ROWS="| **Categoría** | $CAT_ICON |"
+          for L in "$GRAV_LINE" "| **Complejidad** | $TIER_ICON |" "| **Score** | $BAR \`$SCORE / 5\` |" \
+                   "| **Modelo asignado** | $MODEL |" "$DEC_LINE" "$DR_LINE" "$MEM_LINE"; do
+            [ -n "$L" ] && ROWS="$ROWS"$'\n'"$L"
+          done
+          printf '## 🤖 Ayentic · Pre-análisis\n\n| Campo | Valor |\n|---|---|\n%s\n\n%b%b\n' \
+            "$ROWS" "$JUST_LINE" "$FOOTER" > /tmp/score_comment.md
           gh issue comment "$ISSUE_NUMBER" --body-file /tmp/score_comment.md || true
 
       - name: Upload triage output

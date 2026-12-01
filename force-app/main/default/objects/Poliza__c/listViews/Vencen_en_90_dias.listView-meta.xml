@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Vencen_en_90_dias</fullName>
+    <columns>NAME</columns>
+    <columns>Asegurado__c</columns>
+    <columns>Ramo__c</columns>
+    <columns>FechaVencimiento__c</columns>
+    <columns>Mediador__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Estado__c</field>
+        <operation>equals</operation>
+        <value>En_vigor</value>
+    </filters>
+    <filters>
+        <field>FechaVencimiento__c</field>
+        <operation>lessOrEqual</operation>
+        <value>NEXT_N_DAYS:90</value>
+    </filters>
+    <filters>
+        <field>FechaVencimiento__c</field>
+        <operation>greaterOrEqual</operation>
+        <value>TODAY</value>
+    </filters>
+    <label>En vigor que vencen en 90 días</label>
+</ListView>

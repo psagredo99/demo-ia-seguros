@@ -1,0 +1,32 @@
+---
+tipo: frente
+area: Pólizas
+estado: activo
+actualizado: 2026-12-01
+---
+# Frente · Pólizas
+
+## Estado
+- POL-03 Modelo de pólizas y vista 360 — **hecho**
+- [[SIN-04 Alta de siniestro]] — **hecho**
+- AC-01 Acción comercial en la ficha del cliente y tipologías de campaña — **hecho**
+- POL-12 Acción comercial de renovación — **pendiente**
+
+## Decisiones
+- **2026-11-18** · Las reglas que cambian por ramo van en Custom Metadata, no en el código.
+- **2026-11-20** · Rechazado, Pagado y Cerrado son estados finales de siniestro.
+- **2026-11-24** · Los avisos para el equipo se asignan al gestor de la póliza (propietario del registro), no al mediador.
+- **2026-11-26** · Las acciones de campaña van en un objeto propio (`Accion_Comercial__c`), no en CampaignMember: un asegurado puede tener varias acciones de la misma campaña, una por póliza.
+- **2026-11-26** · Una acción se identifica por su clave de miembro (`TIPOLOGÍA-PÓLIZA`): un reenvío actualiza, nunca duplica.
+- **2026-11-27** · Los parámetros de cada tipología (canal, estado inicial, prioridad por defecto) van en `Tipologia_Campana__mdt`. Nada de lógica específica por campaña: dar de alta una tipología es configurar.
+- **2026-12-01** · El asistente IA pasa a ser el chat `claudeChat` reutilizado de otro proyecto y adaptado a seguros (sustituye a `asistenteFuncional`). Sigue siendo de solo lectura: sin DML y consultas en `USER_MODE`.
+
+## POL-12 · Petición de negocio
+> «Se nos pasan renovaciones. Queremos que cada noche, cuando una póliza entre en su ventana de renovación, aparezca en la ficha del asegurado una acción comercial de renovación para que el gestor la trabaje. La antelación no es la misma en todos los ramos, y si la póliza tiene siniestros abiertos hay que revisarla antes de ofrecer la renovación.»
+
+## Dudas abiertas (POL-12)
+- ¿Qué estados de póliza entran?
+- Antelación por ramo y valor por defecto.
+- ¿Con qué estado, prioridad y fin de vigencia nace la acción? ¿Cambia si hay siniestros abiertos?
+- ¿Qué pasa si el asegurado ya tiene una acción de renovación para esa póliza?
+- ¿Cuándo se ejecuta y con qué volumen?

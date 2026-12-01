@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PolizaObligatoria</fullName>
+    <active>true</active>
+    <errorConditionFormula>ISBLANK(Poliza__c)</errorConditionFormula>
+    <errorDisplayField>Poliza__c</errorDisplayField>
+    <errorMessage>Todo siniestro debe estar asociado a una póliza.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,14 @@
+{
+  "FirstName": "Laura",
+  "LastName": "Martín",
+  "Alias": "lmartin",
+  "profileName": "Standard User",
+  "permsets": [
+    "Seguros_Tramitador",
+    "Asistente_IA"
+  ],
+  "TimeZoneSidKey": "Europe/Madrid",
+  "LocaleSidKey": "es_ES",
+  "LanguageLocaleKey": "es",
+  "generatePassword": false
+}

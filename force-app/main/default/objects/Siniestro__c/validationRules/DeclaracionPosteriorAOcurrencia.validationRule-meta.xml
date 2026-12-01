@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DeclaracionPosteriorAOcurrencia</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(FechaOcurrencia__c)), NOT(ISBLANK(FechaDeclaracion__c)), FechaDeclaracion__c &lt; FechaOcurrencia__c)</errorConditionFormula>
+    <errorDisplayField>FechaDeclaracion__c</errorDisplayField>
+    <errorMessage>La fecha de declaración no puede ser anterior a la de ocurrencia.</errorMessage>
+</ValidationRule>

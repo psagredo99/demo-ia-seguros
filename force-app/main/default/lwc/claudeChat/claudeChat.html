@@ -1,0 +1,98 @@
+<template>
+    <div class="c-chat">
+        <header class="c-header">
+            <div class="c-avatar c-avatar_lg" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="small" variant="inverse" alternative-text=""></lightning-icon></div>
+            <div class="c-header-text">
+                <div class="c-title">Asistente funcional</div>
+                <div class="c-subtitle">Registros · Configuración · Código y automatizaciones</div>
+            </div>
+            <lightning-button-icon icon-name="utility:add" variant="border-filled" size="medium"
+                alternative-text="Nueva conversación" title="Nueva conversación"
+                onclick={reset} disabled={busy}></lightning-button-icon>
+        </header>
+
+        <div class="c-scroll" role="log" aria-live="polite" aria-label="Conversación con el asistente" onclick={onScrollClick}>
+            <template if:true={isEmpty}>
+                <div class="c-welcome">
+                    <div class="c-avatar c-avatar_xl" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="medium" variant="inverse" alternative-text=""></lightning-icon></div>
+                    <h2 class="c-welcome-title">¿En qué te ayudo?</h2>
+                    <p class="c-welcome-text">Consulto el entorno en directo y cito de dónde sale cada dato. Si algo no consta, te lo digo en lugar de inventarlo.</p>
+                    <ul class="c-sources">
+                        <li class="c-source c-source_reg">
+                            <span class="c-source-name">Registros de Salesforce</span>
+                            <span class="c-source-desc">Pólizas, siniestros, mediadores y asegurados. Solo lectura y según tus permisos.</span>
+                        </li>
+                        <li class="c-source c-source_conf">
+                            <span class="c-source-name">Configuración</span>
+                            <span class="c-source-desc">Objetos, campos, valores de listas, permisos y usuarios del entorno.</span>
+                        </li>
+                        <li class="c-source c-source_code">
+                            <span class="c-source-name">Código y automatizaciones</span>
+                            <span class="c-source-desc">Triggers, clases Apex y flows: qué se ejecuta y qué hace.</span>
+                        </li>
+                    </ul>
+                    <p class="c-suggest-title">Prueba con una de estas preguntas</p>
+                    <div class="c-suggest">
+                        <template for:each={suggestions} for:item="s">
+                            <button key={s} type="button" class="c-chip" data-q={s}>{s}</button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template for:each={items} for:item="m">
+                <div key={m.id} class={m.rowCls}>
+                    <template if:false={m.isUser}>
+                        <div class="c-avatar" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="x-small" variant="inverse" alternative-text=""></lightning-icon></div>
+                    </template>
+                    <div class="c-col">
+                        <div class={m.bubbleCls} lwc:dom="manual" data-id={m.id}></div>
+                        <template if:true={m.hasQueries}>
+                            <details class="c-queries">
+                                <summary>{m.queriesLabel}</summary>
+                                <template for:each={m.consultas} for:item="c">
+                                    <code key={c.id}>{c.texto}</code>
+                                </template>
+                            </details>
+                        </template>
+                        <div class="c-meta">
+                            <span>{m.time}</span>
+                            <template if:true={m.isError}>
+                                <button type="button" class="c-act" data-retry="1">Reintentar</button>
+                            </template>
+                            <template if:true={m.isAgent}>
+                                <button type="button" class="c-act" data-copy={m.id}>Copiar</button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={busy}>
+                <div class="c-row c-row_agent" role="status" aria-live="polite">
+                    <div class="c-avatar" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="x-small" variant="inverse" alternative-text=""></lightning-icon></div>
+                    <div class="c-col">
+                        <div class="c-bubble c-bubble_agent c-typing">
+                            <span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span>
+                            <span class="c-status">{status}</span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <footer class="c-composer-wrap">
+            <div class="c-composer">
+                <textarea class="c-input" rows="1" maxlength="4000" aria-label="Escribe tu pregunta"
+                    placeholder="Escribe tu pregunta…" onkeydown={onKey} oninput={onInput} disabled={busy}></textarea>
+                <lightning-button-icon icon-name="utility:send" variant="brand" size="large"
+                    alternative-text="Enviar" title="Enviar" onclick={send} disabled={cannotSend}></lightning-button-icon>
+            </div>
+            <div class="c-hint">
+                <span>Intro envía · Mayús+Intro salto de línea</span>
+                <template if:true={nearLimit}><span>{count}/4000</span></template>
+            </div>
+            <div class="c-hint c-hint_warn">Solo lectura · usa tus permisos de Salesforce · datos ficticios</div>
+        </footer>
+    </div>
+</template>

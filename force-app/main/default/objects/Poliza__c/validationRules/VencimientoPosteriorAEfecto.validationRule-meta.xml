@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VencimientoPosteriorAEfecto</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(FechaEfecto__c)), NOT(ISBLANK(FechaVencimiento__c)), FechaVencimiento__c &lt;= FechaEfecto__c)</errorConditionFormula>
+    <errorDisplayField>FechaVencimiento__c</errorDisplayField>
+    <errorMessage>La fecha de vencimiento debe ser posterior a la de efecto.</errorMessage>
+</ValidationRule>

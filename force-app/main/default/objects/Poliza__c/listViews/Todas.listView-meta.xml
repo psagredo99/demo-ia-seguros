@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Todas</fullName>
+    <columns>NAME</columns>
+    <columns>Asegurado__c</columns>
+    <columns>Ramo__c</columns>
+    <columns>Estado__c</columns>
+    <columns>FechaVencimiento__c</columns>
+    <columns>PrimaAnual__c</columns>
+    <columns>Mediador__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>Todas</label>
+</ListView>

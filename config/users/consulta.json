@@ -1,0 +1,14 @@
+{
+  "FirstName": "Carlos",
+  "LastName": "Ruiz",
+  "Alias": "cruiz",
+  "profileName": "Standard Platform User",
+  "permsets": [
+    "Seguros_Consulta",
+    "Asistente_IA"
+  ],
+  "TimeZoneSidKey": "Europe/Madrid",
+  "LocaleSidKey": "es_ES",
+  "LanguageLocaleKey": "es",
+  "generatePassword": false
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tipologia__c</fullName>
+    <description>Parámetros por tipología en Tipologia_Campana__mdt (mismo DeveloperName).</description>
+    <label>Tipología</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Renovacion</fullName><default>false</default><label>Renovación</label></value>
+            <value><fullName>Retencion</fullName><default>false</default><label>Retención</label></value>
+            <value><fullName>Fidelizacion</fullName><default>false</default><label>Fidelización</label></value>
+            <value><fullName>VentaCruzada</fullName><default>false</default><label>Venta cruzada</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

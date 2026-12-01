@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Abiertos</fullName>
+    <columns>NAME</columns>
+    <columns>Poliza__c</columns>
+    <columns>Tipo__c</columns>
+    <columns>Estado__c</columns>
+    <columns>Prioridad__c</columns>
+    <columns>ImporteReclamado__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Estado__c</field>
+        <operation>equals</operation>
+        <value>Abierto,En_peritacion,Aceptado</value>
+    </filters>
+    <label>Abiertos</label>
+</ListView>

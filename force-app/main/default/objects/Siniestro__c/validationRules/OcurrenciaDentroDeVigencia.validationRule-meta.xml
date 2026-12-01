@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OcurrenciaDentroDeVigencia</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(Poliza__c)), NOT(ISBLANK(FechaOcurrencia__c)), OR(FechaOcurrencia__c &lt; Poliza__r.FechaEfecto__c, FechaOcurrencia__c &gt; Poliza__r.FechaVencimiento__c))</errorConditionFormula>
+    <errorDisplayField>FechaOcurrencia__c</errorDisplayField>
+    <errorMessage>El siniestro debe ocurrir dentro de la vigencia de la póliza.</errorMessage>
+</ValidationRule>

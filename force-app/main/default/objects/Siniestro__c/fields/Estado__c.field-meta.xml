@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Estado__c</fullName>
+    <label>Estado</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Abierto</fullName><default>true</default><label>Abierto</label></value>
+            <value><fullName>En_peritacion</fullName><default>false</default><label>En peritación</label></value>
+            <value><fullName>Aceptado</fullName><default>false</default><label>Aceptado</label></value>
+            <value><fullName>Rechazado</fullName><default>false</default><label>Rechazado</label></value>
+            <value><fullName>Pagado</fullName><default>false</default><label>Pagado</label></value>
+            <value><fullName>Cerrado</fullName><default>false</default><label>Cerrado</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

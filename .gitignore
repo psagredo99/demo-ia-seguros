@@ -1,0 +1,6 @@
+.sf/
+.sfdx/
+.localdevserver/
+node_modules/
+.claude/settings.local.json
+.obsidian/workspace*.json

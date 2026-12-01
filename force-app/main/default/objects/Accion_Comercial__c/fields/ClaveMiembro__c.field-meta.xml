@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ClaveMiembro__c</fullName>
+    <description>TIPOLOGÍA-PÓLIZA (p. ej. RENOVACION-POL-000012). Identifica la acción: un reenvío actualiza, no duplica.</description>
+    <label>Clave de miembro</label>
+    <length>80</length>
+    <required>false</required>
+    <type>Text</type>
+    <externalId>true</externalId>
+    <unique>true</unique>
+    <caseSensitive>false</caseSensitive>
+</CustomField>

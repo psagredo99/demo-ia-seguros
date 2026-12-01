@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Acción comercial de una campaña sobre un asegurado (y su póliza). En producción la crearía la activación de campañas; el gestor la trabaja desde la ficha del cliente.</description>
+    <enableActivities>true</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Acción comercial</label>
+    <nameField>
+        <displayFormat>AC-{000000}</displayFormat>
+        <label>Número</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Acciones comerciales</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

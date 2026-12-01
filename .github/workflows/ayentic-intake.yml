@@ -4,14 +4,16 @@ name: Ayentic · intake (Anthropic)
 # Aquí no se despliega nada.
 #
 # Dos jobs:
-#   triage — modelo ligero (MODEL_TRIAGE). Solo el paso 0 (github-issue-intake): memoria del
+#   triage — modelo de triage (MODEL_TRIAGE). Solo el paso 0 (github-issue-intake): memoria del
 #            proyecto (memoria/) → consultas a la org → código → categoría, complejidad y score.
 #            Una consulta se responde aquí y el pipeline termina. El paso "decide" lee
-#            agent-output/pipeline-plan.md y la configuración de Salesforce (Ayentic_Config__c:
-#            umbral de modo asistido, modelo de desarrollo y auto-escalado) y comenta el
-#            pre-análisis en el issue.
+#            agent-output/pipeline-plan.md y las reglas de .github/ayentic.json (umbral de modo
+#            asistido, modelos, auto-escalado y advisor) y comenta el pre-análisis en el issue.
 #   build  — solo bug/mejora. Design → Admin → Developer → Unit Testing → Code Review →
 #            Documentation con el modelo configurado; abre la PR. Uno a la vez en todo el repo.
+#
+# Las reglas se cambian por PR en .github/ayentic.json; Salesforce solo muestra un espejo
+# (workflow ayentic-config-sync).
 on:
   issues:
     types: [labeled]
@@ -38,13 +40,20 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ISSUE_NUMBER: ${{ github.event.issue.number }}
-      # Triage y agentes ligeros: Sonnet. Diseño y desarrollo: MODEL_DEV, configurado en Salesforce.
-      MODEL_TRIAGE: "claude-sonnet-5-5"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Reglas del pipeline (.github/ayentic.json)
+        run: |
+          # Fuente de verdad en el repo (se cambia por PR). El script valida cada valor y aplica los de
+          # por defecto si el fichero falta o está mal: umbral 4, desarrollo claude-opus-5-5, triage
+          # claude-sonnet-5-5, auto-escalado activado y advisor claude-opus-5-5 activo.
+          bash .github/scripts/ayentic-reglas.sh > /tmp/reglas.env
+          cat /tmp/reglas.env >> "$GITHUB_ENV"
+          echo "::notice::Reglas del pipeline: $(tr '\n' ' ' < /tmp/reglas.env)"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -114,24 +123,6 @@ jobs:
               7. BUG/MEJORA: escribe también agent-output/design-requirements.md. No empieces el diseño.
             Sé conciso.
 
-      - name: Configuración del pipeline (Salesforce)
-        if: steps.guard.outputs.open == 'true'
-        run: |
-          # Ayentic_Config__c (pestaña Configuración IA), registro de la organización (SetupOwnerId 00D...).
-          # Si la consulta falla o no hay registro: valores por defecto (los mismos que AyenticConfig).
-          Q="SELECT SetupOwnerId, Scoring_Threshold__c, Default_Model__c, Auto_Escalate__c FROM Ayentic_Config__c"
-          REC=$(sf data query -o demo-dev --json -q "$Q" 2>/dev/null \
-            | jq -c '[.result.records[]? | select(.SetupOwnerId | startswith("00D"))][0] // {}') || REC='{}'
-          [ -n "$REC" ] || REC='{}'
-          UMBRAL=$(printf '%s' "$REC" | jq -r '.Scoring_Threshold__c // 4 | floor') || UMBRAL=4
-          MODELO=$(printf '%s' "$REC" | jq -r '.Default_Model__c // "claude-opus-5-5"') || MODELO=""
-          AUTO=$(printf '%s' "$REC" | jq -r 'if .Auto_Escalate__c == false then "false" else "true" end') || AUTO=true
-          case "$UMBRAL" in [1-5]) ;; *) UMBRAL=4 ;; esac
-          case "$MODELO" in claude-opus-5-5|claude-sonnet-5-5) ;; *) MODELO=claude-opus-5-5 ;; esac
-          [ "$AUTO" = false ] || AUTO=true
-          { echo "UMBRAL_ASISTIDO=$UMBRAL"; echo "MODEL_DEV=$MODELO"; echo "AUTO_ESCALADO=$AUTO"; } >> "$GITHUB_ENV"
-          echo "::notice::Configuración Salesforce: umbral asistido=$UMBRAL · modelo=$MODELO · auto-escalado=$AUTO"
-
       - name: Decisión — gravedad, complejidad y modo (advisor tool)
         if: steps.guard.outputs.open == 'true'
         env:
@@ -170,17 +161,19 @@ jobs:
             JUST=$(jq -r '.justificacion' "$DEC" | tr '\n|' '  ')
             [ "$(jq -r '.modo' "$DEC")" = "asistido" ] && FORZAR_ASISTIDO=true
             if [ "$(jq -r '.advisor_consultado' "$DEC")" = "true" ]; then
-              DECISOR="\`claude-sonnet-5-5\` + advisor \`claude-opus-5-5\` ✅ consultado"
+              DECISOR="\`claude-sonnet-5-5\` + advisor \`$ADVISOR_MODELO\` ✅ consultado"
+            elif [ "$ADVISOR_ACTIVO" = false ]; then
+              DECISOR="\`claude-sonnet-5-5\` (advisor desactivado en .github/ayentic.json)"
             else
               DECISOR="\`claude-sonnet-5-5\` (no consultó al advisor)"
             fi
           fi
           echo "::notice::Triage #$ISSUE_NUMBER -> CATEGORY=$CAT TIER=$TIER SCORE=$SCORE GRAVEDAD=${GRAVEDAD:-?}"
           if [ "$CAT" != "consulta" ]; then
-            # Gobierno (pestaña Configuración IA): score >= umbral, gravedad crítica, advisor o
+            # Gobierno (.github/ayentic.json): score >= umbral, gravedad crítica, advisor o
             # auto-escalado desactivado → modo asistido; no se lanza el pipeline autónomo.
             MOTIVO=""
-            [ "$AUTO_ESCALADO" = false ] && MOTIVO="$MOTIVO · auto-escalado desactivado en Salesforce"
+            [ "$AUTO_ESCALADO" = false ] && MOTIVO="$MOTIVO · auto-escalado desactivado en .github/ayentic.json"
             [ "$SCORE" -ge "$UMBRAL_ASISTIDO" ] && MOTIVO="$MOTIVO · score $SCORE ≥ umbral $UMBRAL_ASISTIDO"
             [ "$GRAVEDAD" = "critica" ] && MOTIVO="$MOTIVO · gravedad crítica"
             [ "$FORZAR_ASISTIDO" = true ] && MOTIVO="$MOTIVO · recomendación del advisor"

@@ -1,28 +1,39 @@
 // Estados de Dev_Request__c compartidos por ticketPanel, devRequestBanner, ticketResolution y ayenticAdminPanel.
-// Mismos valores API que TicketEstado (Apex). Las clases c-pill_* están en c/ayenticStyles.
+// Mismos valores API que TicketEstado (Apex). Las clases c-badge_* están en c/ayenticStyles.
+import { loadStyle } from 'lightning/platformResourceLoader';
+import GEIST from '@salesforce/resourceUrl/Geist';
+
 export const RESPUESTA_PROPUESTA = 'Answer Proposed';
+export const EN_DESARROLLO = 'PR Open';
 export const RESUELTO = 'Done';
 
 export const ESTADOS = [
-    { value: 'New', label: 'Recibido', pill: 'c-pill c-pill_new' },
-    { value: 'In Progress', label: 'En revisión', pill: 'c-pill c-pill_review' },
-    { value: RESPUESTA_PROPUESTA, label: 'Respuesta propuesta', pill: 'c-pill c-pill_answer' },
-    { value: 'PR Open', label: 'En desarrollo', pill: 'c-pill c-pill_dev' },
-    { value: 'Deployed (DEV)', label: 'En pruebas', pill: 'c-pill c-pill_test' },
-    { value: 'Promoted (UAT)', label: 'Validando', pill: 'c-pill c-pill_test' },
-    { value: RESUELTO, label: 'Resuelto', pill: 'c-pill c-pill_done' }
+    { value: 'New', label: 'Recibido', badge: 'c-badge c-badge_new' },
+    { value: 'In Progress', label: 'En revisión', badge: 'c-badge c-badge_review' },
+    { value: RESPUESTA_PROPUESTA, label: 'Respuesta propuesta', badge: 'c-badge c-badge_answer' },
+    { value: EN_DESARROLLO, label: 'En desarrollo', badge: 'c-badge c-badge_dev' },
+    { value: 'Deployed (DEV)', label: 'En pruebas', badge: 'c-badge c-badge_test' },
+    { value: 'Promoted (UAT)', label: 'Validando', badge: 'c-badge c-badge_test' },
+    { value: RESUELTO, label: 'Resuelto', badge: 'c-badge c-badge_done' }
 ];
 
+// "En desarrollo" en filtros y KPIs: PR abierta, pruebas en DEV y validación en UAT
+export const FASE_DESARROLLO = [EN_DESARROLLO, 'Deployed (DEV)', 'Promoted (UAT)'];
+
 export function estado(value) {
-    return ESTADOS.find((e) => e.value === value) || { value, label: value || '', pill: 'c-pill c-pill_new' };
+    return ESTADOS.find((e) => e.value === value) || { value, label: value || '', badge: 'c-badge c-badge_new' };
 }
 
 export function tipoTicket(value) {
-    return value === 'Mejora'
-        ? { label: 'Propuesta de mejora', icon: 'utility:magicwand', css: 'c-type-icon c-type-icon_mejora' }
-        : { label: 'Incidencia', icon: 'utility:bug', css: 'c-type-icon c-type-icon_incidencia' };
+    return value === 'Mejora' ? { label: 'Mejora', largo: 'Propuesta de mejora' } : { label: 'Incidencia', largo: 'Incidencia' };
 }
 
 export function mensajeError(e, porDefecto) {
     return (e && e.body && e.body.message) || porDefecto;
+}
+
+// Fuente Geist (recurso estático Geist, OFL). loadStyle no carga dos veces la misma URL; si falla, queda la
+// pila de respaldo de c/ayenticStyles (Inter, system-ui).
+export function cargarFuente(cmp) {
+    loadStyle(cmp, `${GEIST}/geist.css`).catch(() => {});
 }

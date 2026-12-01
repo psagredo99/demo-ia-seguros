@@ -1,207 +1,593 @@
-/* Estilos compartidos de los LWC Ayentic. Se importan con @import 'c/ayenticStyles'; */
+/* Estilo Ayentic: tokens y patrones de shadcn/ui (paleta zinc) portados a CSS plano, sin Tailwind.
+   Se importa con @import 'c/ayenticStyles'; la fuente Geist la carga cargarFuente() de c/ayenticUi. */
 
-/* lightning-card: bordes redondeados y sombra suave mediante sus styling hooks */
 :host {
+    --ay-background: #ffffff;
+    --ay-muted: #f4f4f5;
+    --ay-muted-soft: #fafafa;
+    --ay-border: #e4e4e7;
+    --ay-border-soft: #f4f4f5;
+    --ay-foreground: #09090b;
+    --ay-text: #3f3f46;
+    --ay-secondary-foreground: #52525b;
+    --ay-muted-foreground: #71717a;
+    --ay-primary: #18181b;
+    --ay-primary-hover: #27272a;
+    --ay-primary-foreground: #fafafa;
+    --ay-destructive: #dc2626;
+    --ay-destructive-hover: #b91c1c;
+    --ay-radius: 12px;
+    --ay-radius-sm: 8px;
+    --ay-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --ay-ring: 0 0 0 3px rgba(24, 24, 27, 0.14);
+    --ay-font: Geist, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --ay-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* lightning-record-picker (único componente base de formulario): mismo aspecto que .c-input */
+    --slds-c-input-radius-border: var(--ay-radius-sm);
+    --slds-c-input-color-border: var(--ay-border);
+    --slds-c-input-color-border-focus: var(--ay-primary);
+    --slds-c-input-shadow: var(--ay-shadow);
+    --slds-c-input-shadow-focus: var(--ay-ring);
+    --slds-c-input-text-color: var(--ay-foreground);
+    --slds-c-input-color-background: var(--ay-background);
+
     display: block;
-    --slds-c-card-radius-border: var(--slds-g-radius-border-4, 1rem);
-    --slds-c-card-shadow: var(--slds-g-shadow-1, 0 2px 6px rgba(3, 45, 96, 0.08));
-    --slds-c-card-color-border: var(--slds-g-color-border-1, #e5e5e5);
+    color: var(--ay-foreground);
+    font-family: var(--ay-font);
+    font-size: 14px;
+    line-height: 1.43;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Cabecera de página: icono + título + descripción breve */
-.c-page-header {
-    display: flex;
-    align-items: center;
-    gap: var(--slds-g-spacing-4, 1rem);
-    padding: var(--slds-g-spacing-4, 1rem) var(--slds-g-spacing-5, 1.5rem);
-    background: var(--slds-g-color-surface-container-1, #ffffff);
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
-    border-radius: var(--slds-g-radius-border-4, 1rem);
-    box-shadow: var(--slds-g-shadow-1, 0 2px 6px rgba(3, 45, 96, 0.08));
-}
-.c-page-header__body {
-    flex: 1;
-    min-width: 0;
-}
-.c-page-header__title {
+/* ---------- Tipografía ---------- */
+.c-h1 {
     margin: 0;
-    font-size: var(--slds-g-font-scale-3, 1.25rem);
-    font-weight: var(--slds-g-font-weight-bold, 700);
-    line-height: var(--slds-g-font-line-height-2, 1.25);
-    color: var(--slds-g-color-on-surface-3, #03234d);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
 }
-.c-page-header__subtitle {
-    margin: var(--slds-g-spacing-1, 0.25rem) 0 0;
-    color: var(--slds-g-color-on-surface-1, #5c5c5c);
-    max-width: 70ch;
-}
-
-/* Jerarquía tipográfica */
-.c-eyebrow {
+.c-h2 {
     margin: 0;
-    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
-    font-weight: var(--slds-g-font-weight-bold, 700);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
 }
-.c-meta {
-    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
-    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+.c-h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
 }
-
-/* Pill de estado del ticket: punto + texto (el color nunca va solo) */
-.c-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--slds-g-spacing-1, 0.25rem);
-    padding: 0.125rem var(--slds-g-spacing-2, 0.5rem);
-    border-radius: var(--slds-g-radius-border-pill, 15rem);
-    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
-    font-weight: var(--slds-g-font-weight-bold, 700);
-    line-height: 1.5;
+.c-lead {
+    margin: 4px 0 0;
+    color: var(--ay-muted-foreground);
+}
+.c-muted {
+    color: var(--ay-muted-foreground);
+}
+.c-mono {
+    font-family: var(--ay-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+}
+.c-small {
+    font-size: 12px;
+}
+.c-p {
+    margin: 0;
+    line-height: 1.55;
+    color: var(--ay-text);
+}
+.c-link {
+    color: var(--ay-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.c-link:hover {
+    color: var(--ay-secondary-foreground);
+}
+.c-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
     white-space: nowrap;
+    border: 0;
 }
-.c-pill::before {
-    content: '';
-    width: var(--slds-g-sizing-3, 0.5rem);
-    height: var(--slds-g-sizing-3, 0.5rem);
-    border-radius: var(--slds-g-radius-border-circle, 50%);
-    background: currentColor;
-}
-/* Recibido: gris */
-.c-pill_new {
-    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
-    color: var(--slds-g-color-neutral-base-30, #444444);
-}
-/* En revisión: azul */
-.c-pill_review {
-    background: var(--slds-g-color-palette-blue-95, #eef4ff);
-    color: var(--slds-g-color-palette-blue-30, #0b2d6f);
-}
-/* Respuesta propuesta: ámbar */
-.c-pill_answer {
-    background: var(--slds-g-color-palette-yellow-95, #fbf3e0);
-    color: var(--slds-g-color-palette-yellow-30, #5f3e02);
-}
-/* En desarrollo: violeta */
-.c-pill_dev {
-    background: var(--slds-g-color-palette-purple-95, #f6f2fb);
-    color: var(--slds-g-color-palette-purple-30, #401075);
-}
-/* En pruebas / Validando: cian */
-.c-pill_test {
-    background: var(--slds-g-color-palette-cloud-blue-95, #eaf5fe);
-    color: var(--slds-g-color-palette-cloud-blue-30, #084968);
-}
-/* Resuelto: verde */
-.c-pill_done {
-    background: var(--slds-g-color-palette-green-95, #ebf7e6);
-    color: var(--slds-g-color-palette-green-30, #194e31);
+.c-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
 }
 
-/* Error de conexión: rojo */
-.c-pill_error {
-    background: var(--slds-g-color-palette-red-95, #fef1ee);
-    color: var(--slds-g-color-palette-red-30, #8e030f);
-}
-
-/* Icono redondo del tipo de ticket */
-.c-type-icon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--slds-g-radius-border-circle, 50%);
-}
-.c-type-icon_incidencia {
-    background: var(--slds-g-color-palette-red-95, #fef1ee);
-    --slds-c-icon-color-foreground-default: var(--slds-g-color-palette-red-40, #ba0517);
-}
-.c-type-icon_mejora {
-    background: var(--slds-g-color-palette-green-95, #ebf7e6);
-    --slds-c-icon-color-foreground-default: var(--slds-g-color-palette-green-40, #2e844a);
-}
-
-/* Indicador de salud: punto de color + texto */
-.c-dot {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: var(--slds-g-radius-border-circle, 50%);
-    background: var(--slds-g-color-neutral-base-60, #939393);
-}
-.c-dot_ok {
-    background: var(--slds-g-color-success-1, #2e844a);
-}
-.c-dot_error {
-    background: var(--slds-g-color-error-1, #ea001e);
-}
-
-/* Bloque destacado dentro de una tarjeta */
-.c-callout {
-    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
-    border-radius: var(--slds-g-radius-border-3, 0.75rem);
-    background: var(--slds-g-color-surface-container-2, #f3f3f3);
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-}
-
-/* Tarjetas seleccionables (tipo de ticket, modelo): <button aria-pressed> */
-.c-choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    gap: var(--slds-g-spacing-3, 0.75rem);
-}
-.c-choice {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--slds-g-spacing-3, 0.75rem);
-    width: 100%;
-    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
-    text-align: left;
-    font: inherit;
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-    background: var(--slds-g-color-surface-container-1, #ffffff);
-    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-2, #c9c9c9);
-    border-radius: var(--slds-g-radius-border-3, 0.75rem);
-    cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-.c-choice:hover {
-    border-color: var(--slds-g-color-accent-1, #0176d3);
-}
-.c-choice:focus-visible {
-    outline: 2px solid var(--slds-g-color-accent-1, #0176d3);
-    outline-offset: 2px;
-}
-.c-choice_selected {
-    border: 2px solid var(--slds-g-color-accent-1, #0176d3);
-    background: var(--slds-g-color-palette-blue-95, #eef4ff);
-    box-shadow: var(--slds-g-shadow-1, 0 2px 6px rgba(3, 45, 96, 0.08));
-}
-.c-choice__body {
+/* ---------- Página ---------- */
+.c-page {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 20px;
+    min-height: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+    background: var(--ay-background);
+    border: 1px solid var(--ay-border);
+    border-radius: var(--ay-radius);
 }
-.c-choice__title {
-    font-weight: var(--slds-g-font-weight-bold, 700);
-    color: var(--slds-g-color-on-surface-3, #03234d);
+.c-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
 }
 
-/* Etiqueta de grupo de campos */
-.c-section-title {
-    margin: var(--slds-g-spacing-5, 1.5rem) 0 var(--slds-g-spacing-2, 0.5rem);
-    padding-bottom: var(--slds-g-spacing-1, 0.25rem);
-    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+/* ---------- Card ---------- */
+.c-card {
+    min-width: 0;
+    background: var(--ay-background);
+    border: 1px solid var(--ay-border);
+    border-radius: var(--ay-radius);
+    box-shadow: var(--ay-shadow);
+}
+.c-card_padded {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+.c-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+.c-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
-/* Foco visible en elementos interactivos propios */
-.c-focusable:focus-visible {
-    outline: 2px solid var(--slds-g-color-accent-1, #0176d3);
+/* ---------- Button ---------- */
+.c-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--ay-radius-sm);
+    font: inherit;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+}
+.c-btn:focus-visible,
+.c-tab:focus-visible,
+.c-choice:focus-visible,
+.c-row-title:focus-visible,
+.c-link:focus-visible,
+.c-file:focus-within {
+    outline: 2px solid var(--ay-primary);
     outline-offset: 2px;
+}
+.c-btn:hover {
+    text-decoration: none;
+}
+.c-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.c-btn_primary {
+    background: var(--ay-primary);
+    color: var(--ay-primary-foreground);
+}
+.c-btn_primary:hover:not(:disabled) {
+    background: var(--ay-primary-hover);
+    color: var(--ay-primary-foreground);
+}
+.c-btn_outline {
+    background: var(--ay-background);
+    border-color: var(--ay-border);
+    color: var(--ay-foreground);
+    box-shadow: var(--ay-shadow);
+}
+.c-btn_outline:hover:not(:disabled) {
+    background: var(--ay-muted);
+    color: var(--ay-foreground);
+}
+.c-btn_ghost {
+    background: transparent;
+    color: var(--ay-foreground);
+}
+.c-btn_ghost:hover:not(:disabled) {
+    background: var(--ay-muted);
+    color: var(--ay-foreground);
+}
+.c-btn_destructive {
+    background: var(--ay-destructive);
+    color: #ffffff;
+}
+.c-btn_destructive:hover:not(:disabled) {
+    background: var(--ay-destructive-hover);
+    color: #ffffff;
+}
+.c-btn_sm {
+    padding: 5px 10px;
+    font-size: 13px;
+}
+.c-btn_icon {
+    padding: 7px;
+}
+.c-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ---------- Input, Textarea, Select, Label ---------- */
+.c-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+.c-label {
+    font-weight: 500;
+    line-height: 1.25;
+}
+.c-req {
+    margin-left: 2px;
+    color: var(--ay-destructive);
+}
+.c-input,
+.c-textarea,
+.c-select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid var(--ay-border);
+    border-radius: var(--ay-radius-sm);
+    background: var(--ay-background);
+    color: var(--ay-foreground);
+    font: inherit;
+    line-height: 20px;
+    box-shadow: var(--ay-shadow);
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+}
+.c-textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+.c-select {
+    appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+}
+.c-input::placeholder,
+.c-textarea::placeholder {
+    color: var(--ay-muted-foreground);
+}
+.c-input:focus-visible,
+.c-textarea:focus-visible,
+.c-select:focus-visible {
+    outline: none;
+    border-color: var(--ay-primary);
+    box-shadow: var(--ay-ring);
+}
+.c-input[aria-invalid='true'],
+.c-textarea[aria-invalid='true'] {
+    border-color: var(--ay-destructive);
+}
+.c-help {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ay-muted-foreground);
+}
+.c-error {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ay-destructive);
+}
+
+/* ---------- Badge (outline con punto de estado) ---------- */
+.c-badge {
+    --ay-dot: #a1a1aa;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--ay-border);
+    border-radius: 999px;
+    background: var(--ay-background);
+    color: var(--ay-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+}
+.c-badge::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ay-dot);
+}
+.c-badge_review {
+    --ay-dot: #2563eb;
+}
+.c-badge_dev {
+    --ay-dot: #7c3aed;
+}
+.c-badge_test {
+    --ay-dot: #0891b2;
+}
+.c-badge_done {
+    --ay-dot: #16a34a;
+}
+.c-badge_error {
+    --ay-dot: #dc2626;
+}
+/* Respuesta propuesta: espera al usuario, relleno ámbar como en la maqueta */
+.c-badge_answer {
+    --ay-dot: #d97706;
+    border-color: #fef3c7;
+    background: #fef3c7;
+    color: #78350f;
+}
+.c-badge_plain::before {
+    display: none;
+}
+
+/* ---------- Tabs (lista con fondo muted, pestaña activa en blanco) ---------- */
+.c-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--ay-muted);
+}
+.c-tab {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ay-secondary-foreground);
+    font: inherit;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+}
+.c-tab:hover {
+    color: var(--ay-foreground);
+}
+.c-tab[aria-selected='true'],
+.c-tab[aria-pressed='true'] {
+    background: var(--ay-background);
+    color: var(--ay-foreground);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.c-tab__count {
+    margin-left: 6px;
+    color: var(--ay-muted-foreground);
+    font-size: 12px;
+}
+
+/* ---------- Table (cabecera muted) ---------- */
+.c-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.c-table th {
+    padding: 10px 16px;
+    background: var(--ay-muted-soft);
+    border-bottom: 1px solid var(--ay-border);
+    color: var(--ay-muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+}
+.c-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--ay-border-soft);
+    vertical-align: middle;
+}
+.c-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ---------- Alert ---------- */
+.c-alert {
+    display: flex;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--ay-border);
+    border-radius: 10px;
+    background: var(--ay-background);
+}
+.c-alert__icon {
+    flex: none;
+    margin-top: 1px;
+}
+.c-alert__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 600;
+}
+.c-alert__text {
+    margin: 4px 0 0;
+    line-height: 1.55;
+    color: var(--ay-text);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.c-alert_amber {
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+.c-alert_amber .c-alert__title {
+    color: #78350f;
+}
+.c-alert_muted {
+    background: var(--ay-muted-soft);
+}
+
+/* ---------- Datos clave (rejilla 2 x 2 con bordes) ---------- */
+.c-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border: 1px solid var(--ay-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.c-fact {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ay-border);
+}
+.c-fact:nth-child(odd) {
+    border-right: 1px solid var(--ay-border);
+}
+.c-fact:nth-last-child(-n + 2) {
+    border-bottom: 0;
+}
+.c-fact dt {
+    color: var(--ay-muted-foreground);
+    font-size: 12px;
+}
+.c-fact dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Switch (solo visual) ---------- */
+.c-switch {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #d4d4d8;
+}
+.c-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.c-switch_on {
+    background: var(--ay-primary);
+}
+.c-switch_on::after {
+    left: 18px;
+}
+
+/* ---------- Estado vacío ---------- */
+.c-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 40px 16px;
+    text-align: center;
+}
+.c-empty__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    border: 1px solid var(--ay-border);
+    border-radius: 10px;
+    color: var(--ay-secondary-foreground);
+    box-shadow: var(--ay-shadow);
+}
+
+/* ---------- Pasos (camino del ticket) ---------- */
+.c-steps {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+.c-step {
+    flex: 1 1 0;
+    min-width: 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--ay-muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+}
+.c-step__track {
+    display: flex;
+    align-items: center;
+}
+.c-step__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 2px solid #d4d4d8;
+    border-radius: 50%;
+    background: var(--ay-background);
+}
+.c-step__line {
+    flex: 1;
+    height: 2px;
+    margin: 0 4px;
+    background: var(--ay-border);
+}
+.c-step_done .c-step__dot {
+    border-color: var(--ay-primary);
+    background: var(--ay-primary);
+}
+.c-step_done .c-step__line {
+    background: var(--ay-primary);
+}
+.c-step_current {
+    color: var(--ay-foreground);
+    font-weight: 600;
+}
+.c-step_current .c-step__dot {
+    border-color: var(--ay-primary);
+    box-shadow: var(--ay-ring);
+}
+.c-step:last-child .c-step__line {
+    display: none;
 }

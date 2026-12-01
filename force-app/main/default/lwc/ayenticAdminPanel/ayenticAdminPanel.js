@@ -1,112 +1,77 @@
 import { LightningElement, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getConfig from '@salesforce/apex/AyenticAdminController.getConfig';
-import saveConfig from '@salesforce/apex/AyenticAdminController.saveConfig';
-import getIntegrations from '@salesforce/apex/AyenticAdminController.getIntegrations';
-import saveIntegration from '@salesforce/apex/AyenticAdminController.saveIntegration';
+import getPipelineRules from '@salesforce/apex/AyenticAdminController.getPipelineRules';
+import getGitHubStatus from '@salesforce/apex/AyenticAdminController.getGitHubStatus';
 import testGitHubConnection from '@salesforce/apex/AyenticAdminController.testGitHubConnection';
 import getTicketCounts from '@salesforce/apex/AyenticAdminController.getTicketCounts';
-import { ESTADOS, RESPUESTA_PROPUESTA, RESUELTO, mensajeError } from 'c/ayenticUi';
+import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente } from 'c/ayenticUi';
 
-const MODELOS = [
-    { value: 'claude-opus-5-5', label: 'Claude Opus 5.5', desc: 'Máxima calidad en diseño y código. Recomendado.' },
-    { value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', desc: 'Más rápido y económico para cambios acotados.' }
-];
+// Las reglas viven en GitHub; Salesforce muestra el espejo que escribe el workflow ayentic-config-sync.
+const FICHERO = '.github/ayentic.json';
+
+const MODELOS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5' };
 
 const UMBRAL_TEXTO = {
     1: 'Todos los bugs y mejoras van a modo asistido.',
     2: 'Solo los cambios triviales (score 1) van al pipeline autónomo.',
     3: 'Score 1-2 al pipeline autónomo; desde 3, modo asistido.',
-    4: 'Recomendado: score 1-3 al pipeline autónomo; 4-5, modo asistido.',
+    4: 'Score 1-3 al pipeline autónomo; 4-5, modo asistido.',
     5: 'Solo la complejidad máxima (score 5) va a modo asistido.'
 };
 
-// GitHub es la integración activa (repo en GitHub_Config__mdt). El resto se muestran como disponibles:
-// solo datos no secretos; las credenciales van en una Named Credential.
-const INTEGRACIONES = [
-    {
-        name: 'GitHub',
-        icon: 'standard:code_playground',
-        desc: 'Issues, pipeline de agentes y pull requests. Integración activa del pipeline.'
-    },
-    {
-        name: 'Jira',
-        icon: 'standard:task',
-        desc: 'Crear y sincronizar incidencias con el proyecto de Jira del cliente.',
-        secret: 'Email y API Token',
-        fields: [
-            { key: 'baseUrl', label: 'URL de Jira', placeholder: 'https://empresa.atlassian.net', type: 'url' },
-            { key: 'projectKey', label: 'Clave del proyecto', placeholder: 'SEG' },
-            { key: 'issueType', label: 'Tipo de issue', placeholder: 'Bug' }
-        ]
-    },
-    {
-        name: 'ServiceNow',
-        icon: 'standard:incident',
-        desc: 'Abrir incidencias ITSM y seguir su estado.',
-        secret: 'Usuario y contraseña',
-        fields: [
-            {
-                key: 'instanceUrl',
-                label: 'URL de la instancia',
-                placeholder: 'https://empresa.service-now.com',
-                type: 'url'
-            },
-            { key: 'assignmentGroup', label: 'Grupo de asignación', placeholder: 'Soporte Salesforce' },
-            { key: 'category', label: 'Categoría', placeholder: 'Software' }
-        ]
-    },
-    {
-        name: 'Slack',
-        icon: 'standard:live_chat',
-        desc: 'Avisos al equipo cuando cambia el estado de un ticket.',
-        secret: 'Bot Token',
-        fields: [{ key: 'channel', label: 'Canal', placeholder: '#soporte-salesforce' }]
-    },
-    {
-        name: 'Azure DevOps',
-        icon: 'standard:work_order',
-        desc: 'Work items y sprints en Azure Boards.',
-        secret: 'Personal Access Token (PAT)',
-        fields: [
-            { key: 'organization', label: 'Organización', placeholder: 'empresa' },
-            { key: 'project', label: 'Proyecto', placeholder: 'Seguros' },
-            { key: 'workItemType', label: 'Tipo de work item', placeholder: 'Bug' }
-        ]
-    }
+const PESTANAS = [
+    { value: 'resumen', label: 'Resumen' },
+    { value: 'reglas', label: 'Reglas del pipeline' },
+    { value: 'integraciones', label: 'Integraciones' }
+];
+
+// Gestores con los que Ayentic puede conectarse: solo informativo, sin formularios.
+const DISPONIBLES = [
+    { name: 'Jira', initials: 'J', desc: 'Crear y sincronizar incidencias con el proyecto de Jira del cliente.' },
+    { name: 'ServiceNow', initials: 'SN', desc: 'Abrir incidencias ITSM y seguir su estado.' },
+    { name: 'Slack', initials: 'S', desc: 'Avisos al equipo cuando cambia el estado de un ticket.' },
+    { name: 'Azure DevOps', initials: 'AZ', desc: 'Work items y sprints en Azure Boards.' }
 ];
 
 export default class AyenticAdminPanel extends LightningElement {
-    config;
-    draft = {};
-    integrations = {};
+    tab = 'resumen';
+    focusTab = false;
+    reglas;
+    prueba;
     counts = {};
-    wiredConfig;
-    wiredIntegrations;
+    wiredReglas;
+    wiredPrueba;
     wiredCounts;
-    editing = null;
-    form = {};
-    saving = false;
     testing = false;
+    disponibles = DISPONIBLES;
+    fichero = FICHERO;
 
-    @wire(getConfig)
-    wiredCfg(result) {
-        this.wiredConfig = result;
-        if (result.data) {
-            this.config = result.data;
-            this.resetDraft();
-        } else if (result.error) {
-            this.toast('Error', mensajeError(result.error, 'No se pudo leer la configuración.'), 'error');
+    connectedCallback() {
+        cargarFuente(this);
+    }
+
+    renderedCallback() {
+        if (this.focusTab) {
+            this.focusTab = false;
+            this.template.querySelector('[role="tab"][aria-selected="true"]').focus();
         }
     }
 
-    @wire(getIntegrations)
-    wiredInt(result) {
-        this.wiredIntegrations = result;
+    @wire(getPipelineRules)
+    wiredRules(result) {
+        this.wiredReglas = result;
         if (result.data) {
-            this.integrations = Object.fromEntries(result.data.map((r) => [r.Name, r]));
+            this.reglas = result.data;
+        } else if (result.error) {
+            this.toast('Error', mensajeError(result.error, 'No se pudieron leer las reglas.'), 'error');
         }
+    }
+
+    @wire(getGitHubStatus)
+    wiredStatus(result) {
+        this.wiredPrueba = result;
+        this.prueba = result.data;
     }
 
     @wire(getTicketCounts)
@@ -117,97 +82,79 @@ export default class AyenticAdminPanel extends LightningElement {
         }
     }
 
-    resetDraft() {
-        const { umbral, modelo, autoEscalado } = this.config;
-        this.draft = { umbral, modelo, autoEscalado };
-    }
-
-    // ---------- Pipeline ----------
-    get isDirty() {
-        const c = this.config || {};
-        const d = this.draft;
-        return d.umbral !== c.umbral || d.modelo !== c.modelo || d.autoEscalado !== c.autoEscalado;
-    }
-
-    get isPristine() {
-        return !this.isDirty || this.saving;
-    }
-
-    get umbralTexto() {
-        return this.draft.autoEscalado
-            ? UMBRAL_TEXTO[this.draft.umbral]
-            : 'Auto-escalado desactivado: todos los bugs y mejoras van a modo asistido, sea cual sea el score.';
-    }
-
-    get escala() {
-        return [1, 2, 3, 4, 5].map((n) => {
-            const asistido = !this.draft.autoEscalado || n >= this.draft.umbral;
-            return {
-                n,
-                label: asistido ? 'Asistido' : 'Autónomo',
-                css: asistido ? 'c-scale__item c-scale__item_assisted' : 'c-scale__item'
-            };
+    // ---------- Pestañas (patrón ARIA tabs: flechas izquierda y derecha) ----------
+    get tabs() {
+        return PESTANAS.map((p) => {
+            const sel = p.value === this.tab;
+            return { ...p, selected: String(sel), tabindex: sel ? '0' : '-1' };
         });
     }
 
-    get modelos() {
-        return MODELOS.map((m) => {
-            const selected = m.value === this.draft.modelo;
-            return {
-                ...m,
-                pressed: String(selected),
-                css: selected ? 'c-choice c-choice_selected' : 'c-choice'
-            };
-        });
+    get tabLabel() {
+        return PESTANAS.find((p) => p.value === this.tab).label;
     }
 
-    handleUmbral(event) {
-        this.draft = { ...this.draft, umbral: Number(event.target.value) };
+    get isResumen() {
+        return this.tab === 'resumen';
     }
 
-    handleModelo(event) {
-        this.draft = { ...this.draft, modelo: event.currentTarget.dataset.value };
+    get isReglas() {
+        return this.tab === 'reglas';
     }
 
-    handleAuto(event) {
-        this.draft = { ...this.draft, autoEscalado: event.target.checked };
+    get isIntegraciones() {
+        return this.tab === 'integraciones';
     }
 
-    handleDescartar() {
-        this.resetDraft();
+    handleTab(event) {
+        this.tab = event.currentTarget.dataset.value;
     }
 
-    async handleGuardar() {
-        this.saving = true;
-        try {
-            await saveConfig({ ...this.draft });
-            this.toast('Configuración guardada', 'El próximo triage usará estos valores.', 'success');
-            await refreshApex(this.wiredConfig);
-        } catch (e) {
-            this.toast('Error', mensajeError(e, 'No se pudo guardar la configuración.'), 'error');
-        } finally {
-            this.saving = false;
+    handleTabKey(event) {
+        const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!delta) {
+            return;
         }
+        event.preventDefault();
+        const i = PESTANAS.findIndex((p) => p.value === this.tab);
+        this.tab = PESTANAS[(i + delta + PESTANAS.length) % PESTANAS.length].value;
+        this.focusTab = true;
     }
 
-    // ---------- Salud ----------
+    // ---------- Resumen ----------
+    get repositorio() {
+        return this.reglas ? this.reglas.repositorio : '';
+    }
+
+    get label() {
+        return this.reglas ? this.reglas.label : '';
+    }
+
     get github() {
-        const r = this.integrations.GitHub || {};
-        const estado = {
-            ok: { label: 'Conectado', dot: 'c-dot c-dot_ok', pill: 'c-pill c-pill_done' },
-            error: { label: 'Error de conexión', dot: 'c-dot c-dot_error', pill: 'c-pill c-pill_error' }
-        }[r.Last_Test_Status__c] || { label: 'Sin probar', dot: 'c-dot', pill: 'c-pill c-pill_new' };
-        return { ...estado, fecha: r.Last_Test_Date__c ? new Date(r.Last_Test_Date__c).getTime() : null };
+        const r = this.prueba || {};
+        const e = {
+            ok: { label: 'Conectado', badge: 'c-badge c-badge_done' },
+            error: { label: 'Error de conexión', badge: 'c-badge c-badge_error' }
+        }[r.Last_Test_Status__c] || { label: 'Sin probar', badge: 'c-badge c-badge_new' };
+        return { ...e, fecha: r.Last_Test_Date__c ? new Date(r.Last_Test_Date__c).getTime() : null };
+    }
+
+    get testLabel() {
+        return this.testing ? 'Probando…' : 'Probar conexión';
     }
 
     get kpis() {
-        const total = ESTADOS.reduce((s, e) => s + (this.counts[e.value] || 0), 0);
-        const resueltos = this.counts[RESUELTO] || 0;
+        const n = (v) => this.counts[v] || 0;
         return [
-            { key: 'total', label: 'Tickets', value: total },
-            { key: 'abiertos', label: 'Abiertos', value: total - resueltos },
-            { key: 'respuesta', label: 'Esperan al usuario', value: this.counts[RESPUESTA_PROPUESTA] || 0 },
-            { key: 'resueltos', label: 'Resueltos', value: resueltos }
+            { key: 'total', label: 'Tickets', value: ESTADOS.reduce((s, e) => s + n(e.value), 0), hint: 'Todos los estados' },
+            { key: 'usuario', label: 'Esperan al usuario', value: n(RESPUESTA_PROPUESTA), hint: 'Con respuesta propuesta' },
+            {
+                key: 'desarrollo',
+                label: 'En desarrollo',
+                value: FASE_DESARROLLO.reduce((s, v) => s + n(v), 0),
+                hint: 'PR, pruebas y validación'
+            },
+            { key: 'resueltos', label: 'Resueltos', value: n(RESUELTO), hint: 'Cerrados' }
         ];
     }
 
@@ -219,9 +166,58 @@ export default class AyenticAdminPanel extends LightningElement {
         });
     }
 
-    handleRefreshHealth() {
+    // ---------- Reglas (solo lectura) ----------
+    get espejo() {
+        return this.reglas ? this.reglas.espejo : null;
+    }
+
+    get urlEditar() {
+        return this.repositorio ? `https://github.com/${this.repositorio}/blob/main/${FICHERO}` : null;
+    }
+
+    get urlCommit() {
+        return this.espejo ? `https://github.com/${this.repositorio}/commit/${this.espejo.Commit_SHA__c}` : null;
+    }
+
+    get syncFecha() {
+        return this.espejo ? new Date(this.espejo.Last_Sync__c).getTime() : null;
+    }
+
+    get regla() {
+        const e = this.espejo;
+        if (!e) {
+            return null;
+        }
+        const umbral = Math.min(5, Math.max(1, Number(e.Scoring_Threshold__c) || 4));
+        const pct = ((umbral - 1) / 4) * 100;
+        const advisor = MODELOS[e.Advisor_Model__c] || e.Advisor_Model__c;
+        return {
+            umbral,
+            umbralTexto: e.Auto_Escalate__c
+                ? UMBRAL_TEXTO[umbral]
+                : 'Auto-escalado desactivado: todos los bugs y mejoras van a modo asistido, sea cual sea el score.',
+            fillStyle: `width: ${pct}%`,
+            thumbStyle: `left: calc(${pct}% - 9px)`,
+            marks: [1, 2, 3, 4, 5].map((n) => ({ n, css: n === umbral ? 'c-scale__mark c-scale__mark_on' : 'c-scale__mark' })),
+            modeloDesarrollo: MODELOS[e.Default_Model__c] || e.Default_Model__c,
+            modeloDesarrolloId: e.Default_Model__c,
+            modeloTriage: MODELOS[e.Triage_Model__c] || e.Triage_Model__c,
+            modeloTriageId: e.Triage_Model__c,
+            autoCss: e.Auto_Escalate__c ? 'c-switch c-switch_on' : 'c-switch',
+            autoTexto: e.Auto_Escalate__c ? 'Activado' : 'Desactivado',
+            advisorCss: e.Advisor_Enabled__c ? 'c-switch c-switch_on' : 'c-switch',
+            advisorTexto: e.Advisor_Enabled__c ? `Activo · ${advisor}` : 'Desactivado',
+            advisorAyuda: e.Advisor_Enabled__c
+                ? `Sonnet 5.5 consulta a ${advisor} antes de fijar gravedad, complejidad y modo.`
+                : 'Sonnet 5.5 decide solo la gravedad, la complejidad y el modo.'
+        };
+    }
+
+    // ---------- Acciones ----------
+    handleRefresh() {
+        refreshApex(this.wiredReglas);
+        refreshApex(this.wiredPrueba);
         refreshApex(this.wiredCounts);
-        refreshApex(this.wiredIntegrations);
     }
 
     async handleTest() {
@@ -229,83 +225,11 @@ export default class AyenticAdminPanel extends LightningElement {
         try {
             const r = await testGitHubConnection();
             this.toast(r.ok ? 'GitHub conectado' : 'Fallo de conexión', r.mensaje, r.ok ? 'success' : 'error');
-            await refreshApex(this.wiredIntegrations);
+            await refreshApex(this.wiredPrueba);
         } catch (e) {
             this.toast('Error', mensajeError(e, 'No se pudo probar la conexión.'), 'error');
         } finally {
             this.testing = false;
-        }
-    }
-
-    // ---------- Integraciones ----------
-    get integrationCards() {
-        return INTEGRACIONES.map((i) => {
-            if (i.name === 'GitHub') {
-                return {
-                    ...i,
-                    isGitHub: true,
-                    status: this.github.label,
-                    pill: this.github.pill,
-                    summary: this.config ? `${this.config.repositorio} · label ${this.config.label}` : ''
-                };
-            }
-            const saved = this.savedConfig(i.name);
-            const configured = Object.keys(saved).length > 0;
-            return {
-                ...i,
-                isGitHub: false,
-                status: configured ? 'Configurada' : 'Disponible',
-                pill: configured ? 'c-pill c-pill_review' : 'c-pill c-pill_new',
-                summary: Object.values(saved).join(' · ')
-            };
-        });
-    }
-
-    get editingMeta() {
-        return INTEGRACIONES.find((i) => i.name === this.editing);
-    }
-
-    get editingFields() {
-        return this.editingMeta.fields.map((f) => ({ ...f, type: f.type || 'text', value: this.form[f.key] || '' }));
-    }
-
-    savedConfig(name) {
-        const r = this.integrations[name];
-        try {
-            return r && r.Config_JSON__c ? JSON.parse(r.Config_JSON__c) : {};
-        } catch (e) {
-            return {};
-        }
-    }
-
-    handleConfigure(event) {
-        this.editing = event.currentTarget.dataset.name;
-        this.form = this.savedConfig(this.editing);
-    }
-
-    handleFormField(event) {
-        this.form = { ...this.form, [event.target.dataset.key]: event.target.value };
-    }
-
-    handleCancelIntegration() {
-        this.editing = null;
-    }
-
-    async handleSaveIntegration() {
-        const inputs = [...this.template.querySelectorAll('.c-int-editor lightning-input')];
-        if (!inputs.every((i) => i.reportValidity())) {
-            return;
-        }
-        this.saving = true;
-        try {
-            await saveIntegration({ tipo: this.editing, configJson: JSON.stringify(this.form) });
-            this.toast('Integración guardada', `${this.editing}: datos guardados (sin credenciales).`, 'success');
-            this.editing = null;
-            await refreshApex(this.wiredIntegrations);
-        } catch (e) {
-            this.toast('Error', mensajeError(e, 'No se pudo guardar la integración.'), 'error');
-        } finally {
-            this.saving = false;
         }
     }
 

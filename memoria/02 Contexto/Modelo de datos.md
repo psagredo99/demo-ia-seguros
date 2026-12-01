@@ -62,13 +62,22 @@ Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (la
 En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y cerrado) o la **rechaza** con motivo obligatorio (En revisión, se relanza el triage y se trata como defecto confirmado). Ficha: `Ticket_Record_Page`.
 
 ## Ayentic_Integration__c · Integración Ayentic
-Una por gestor (`Name`: GitHub, Jira, ServiceNow, Slack, Azure DevOps). `Config_JSON__c` solo con datos **no secretos** (URL, proyecto, canal); las credenciales van en Named Credentials. `Last_Test_Status__c` (ok/error) y `Last_Test_Date__c`: última prueba de conexión (solo GitHub).
+Última prueba de conexión por integración (hoy solo `Name` = GitHub): `Last_Test_Status__c` (ok/error) y `Last_Test_Date__c`. Sin secretos: el token va en la Named Credential `GitHub_API`. Jira, ServiceNow, Slack y Azure DevOps se muestran como "Disponible", sin configuración guardada.
 
 ## Configuración
 - `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 2.000 €, resto Baja.
 - `GitHub_Config__mdt`: repositorio y label donde el panel abre los issues.
-- `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización; pestaña *Configuración IA*): `Scoring_Threshold__c` (umbral de modo asistido, 1-5, por defecto 4), `Default_Model__c` (`claude-opus-5-5` o `claude-sonnet-5-5`), `Auto_Escalate__c` (desactivado = todo bug o mejora a modo asistido). La lee el workflow `ayentic-intake`.
 - `Tipologia_Campana__mdt`: por tipología, canal de activación, estado inicial y prioridad por defecto. Renovación (Service, Media) · Retención (Service, Alta) · Fidelización (Marketing Cloud, Baja) · Venta cruzada (Service, Media).
+- **Reglas del pipeline Ayentic: `.github/ayentic.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `ayentic-config-sync` y lo muestra la pestaña *Administración IA*.
+
+| Campo | Clave en `ayentic.json` | Notas |
+|---|---|---|
+| `Scoring_Threshold__c` | `umbralAsistido` | Score 1-5 desde el que un bug o mejora va a modo asistido (por defecto 4) |
+| `Default_Model__c` | `modeloDesarrollo` | Diseño y desarrollo (`claude-opus-5-5` o `claude-sonnet-5-5`) |
+| `Triage_Model__c` | `modeloTriage` | Triage y agentes ligeros |
+| `Auto_Escalate__c` | `autoEscalado` | Desactivado = todo bug o mejora a modo asistido |
+| `Advisor_Enabled__c`, `Advisor_Model__c` | `advisor.activo`, `advisor.modelo` | Advisor de la decisión; inactivo = decide Sonnet solo |
+| `Last_Sync__c`, `Commit_SHA__c` | — | Fecha de la sincronización y SHA corto del commit. Vacío = nunca sincronizado |
 
 ## Mapa del código
 - `PolizaEstado`, `SiniestroEstado` — valores de estado
@@ -79,8 +88,8 @@ Una por gestor (`Name`: GitHub, Jira, ServiceNow, Slack, Azure DevOps). `Config_
 - `ClaudeChatController` + `ClaudeChatHerramientas` → LWC `claudeChat` — asistente con IA para funcionales (solo lectura: sin DML, consultas en `USER_MODE`)
 - `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Ayentic
 - LWC `devRequestBanner` + `ticketResolution` — ficha del ticket (camino, issue, aceptar o rechazar la respuesta); `ticketResolution` también dentro de `ticketPanel`
-- `AyenticAdminController` → `AyenticConfig` (Custom Setting) y `AyenticAdminService` (+ `AyenticIntegrationSelector`) → LWC `ayenticAdminPanel` — pestaña *Configuración IA*
-- `c/ayenticUi` (estados y tipos de ticket) y `c/ayenticStyles` (CSS compartido) — módulos LWC comunes
+- `AyenticAdminController` → `AyenticConfig` (lee el espejo de `Ayentic_Config__c`) y `AyenticAdminService` (+ `AyenticIntegrationSelector`: prueba de GitHub) → LWC `ayenticAdminPanel` — pestaña *Administración IA*, solo lectura
+- `c/ayenticUi` (estados y tipos de ticket, carga de la fuente) y `c/ayenticStyles` (estilo shadcn/ui en CSS) — módulos LWC comunes; fuente Geist en el recurso estático `Geist`
 
 ## Permisos
 | Permission set | Quién | Acceso |
@@ -89,4 +98,4 @@ Una por gestor (`Name`: GitHub, Jira, ServiceNow, Slack, Azure DevOps). `Config_
 | `Seguros_Consulta` | Consulta | Solo lectura |
 | `Asistente_IA` | Quien usa el asistente | Llamadas a la API de Claude |
 | `Tickets_Ayentic` | Quien abre tickets | Pestaña *Tickets* y llamadas a GitHub |
-| `Ayentic_Admin` | Administrador del pipeline | Pestaña *Configuración IA*, integraciones y prueba de GitHub |
+| `Ayentic_Admin` | Administrador del pipeline | Pestaña *Administración IA* (solo lectura) y prueba de GitHub |

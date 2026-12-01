@@ -5,6 +5,7 @@
     <masterLabel>Panel de tickets</masterLabel>
     <description>Crea tickets que abren un issue de GitHub y arrancan el pipeline de agentes Ayentic.</description>
     <targets>
+        <target>lightning__Tab</target>
         <target>lightning__AppPage</target>
         <target>lightning__HomePage</target>
         <target>lightning__RecordPage</target>

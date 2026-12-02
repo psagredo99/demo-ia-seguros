@@ -17,23 +17,17 @@ public with sharing class TicketService {
     public static Dev_Request__c crear(TicketController.TicketInput t) {
         resolverNombres(t.affectedRecords);
         String cuerpo = cuerpoIssue(t);
-        GitHubService.IssueResult issue = GitHubService.createIssue(
-            '[' + t.ticketType + '] ' + t.title,
-            cuerpo,
-            new List<String>{ GitHubConfig.label() }
-        );
-
         Dev_Request__c ticket = new Dev_Request__c(
             Summary__c = t.title,
             Description__c = cuerpo,
             Type__c = t.ticketType,
             Affected_Record__c = resumenAfectados(t.affectedRecords),
             Source__c = 'Salesforce Panel',
-            Status__c = TicketEstado.RECIBIDO,
-            GitHub_Issue_Number__c = issue.issueNumber,
-            GitHub_URL__c = issue.url
+            Status__c = TicketEstado.RECIBIDO
         );
         insert as user ticket;
+        // El issue se abre después, con el DR-xxxx en el título (ver TicketIssueJob).
+        System.enqueueJob(new TicketIssueJob(ticket.Id, '[' + t.ticketType + '] ' + t.title, cuerpo));
 
         if (String.isNotBlank(t.fileBase64) && String.isNotBlank(t.fileName)) {
             insert as user new ContentVersion(

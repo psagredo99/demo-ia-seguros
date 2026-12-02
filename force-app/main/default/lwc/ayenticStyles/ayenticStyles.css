@@ -412,6 +412,12 @@
     background: var(--ay-accent);
     color: var(--color-secondary-content);
 }
+/* Clasificación de la IA (consulta, incidencia, mejora): contorno, para no confundirla con el estado */
+.c-badge_outline {
+    background: transparent;
+    color: var(--ay-primary);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+}
 
 /* ---------- Tabs (tabs-box: cápsula blanca, activa en azul suave) ---------- */
 .c-tabs {

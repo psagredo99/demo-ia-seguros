@@ -104,6 +104,7 @@ public with sharing class TicketService {
         ticket.Status__c = TicketEstado.EN_REVISION;
         ticket.Resolution__c = null;
         ticket.Resolution_Type__c = null;
+        ticket.Clasificacion__c = null; // vuelve al triage: lo reclasificará como desarrollo
         update as user ticket;
     }
 

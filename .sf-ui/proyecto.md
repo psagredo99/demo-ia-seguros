@@ -10,6 +10,7 @@ del proyecto. Mini CRM de seguros (demo Demo MM para Mutua Madrileña); datos fi
 | dev     | demo-dev       | 3MVG9gtjsZa8aaSUdXyrSwmvnzJ0HZZfZFsjrF.UqRYUEtSn19E.9tifaJCPgESeUabyDJCktRjs10oGt64H6 | es | — |
 
 - **Clave JWT**: `~/.sf-ui/demo-ia-seguros/jwt.key`, fuera del repo. El certificado público, `jwt.crt`, al lado.
+- **En CI** (workflow `demo-mm-validate`) la clave sale del secreto `SFUI_JWT_KEY` y se escribe en esa misma ruta.
 - **Prefijo** de la metadata de pruebas (ECA y permission set): `MM`.
 - **Por defecto**: `dev`.
 - **Versión de la API**: `68.0`.

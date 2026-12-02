@@ -7,12 +7,12 @@ import TYPE from '@salesforce/schema/Dev_Request__c.Type__c';
 import RESOLUTION_TYPE from '@salesforce/schema/Dev_Request__c.Resolution_Type__c';
 import ISSUE_NUMBER from '@salesforce/schema/Dev_Request__c.GitHub_Issue_Number__c';
 import ISSUE_URL from '@salesforce/schema/Dev_Request__c.GitHub_URL__c';
-import { estado, tipoTicket, cargarFuente, RESPUESTA_PROPUESTA, EN_DESARROLLO, RESUELTO } from 'c/ayenticUi';
+import CLASIFICACION from '@salesforce/schema/Dev_Request__c.Clasificacion__c';
+import { caminoTicket, tipoTicket, cargarFuente } from 'c/ayenticUi';
 
 const FIELDS = [NAME, SUMMARY, STATUS, TYPE, RESOLUTION_TYPE, ISSUE_NUMBER, ISSUE_URL];
-const CAMINO_DESARROLLO = ['New', 'In Progress', EN_DESARROLLO, 'Deployed (DEV)', 'Promoted (UAT)', RESUELTO];
-const CAMINO_CONSULTA = ['New', 'In Progress', RESPUESTA_PROPUESTA, RESUELTO];
-const EN_TRIAGE = ['New', 'In Progress'];
+// Opcional: sin permiso sobre el campo, el camino se deduce del estado
+const OPTIONAL_FIELDS = [CLASIFICACION];
 const REFRESH_MS = 15000;
 
 /** Cabecera de la ficha del ticket: tipo, estado, camino y enlace al issue. */
@@ -21,7 +21,7 @@ export default class DevRequestBanner extends LightningElement {
     record;
     timer;
 
-    @wire(getRecord, { recordId: '$recordId', fields: FIELDS })
+    @wire(getRecord, { recordId: '$recordId', fields: FIELDS, optionalFields: OPTIONAL_FIELDS })
     wired({ data }) {
         if (data) {
             this.record = data;
@@ -52,12 +52,12 @@ export default class DevRequestBanner extends LightningElement {
         return this.valor(SUMMARY);
     }
 
-    get status() {
-        return this.valor(STATUS);
-    }
-
-    get estado() {
-        return estado(this.status);
+    get camino() {
+        return caminoTicket({
+            Status__c: this.valor(STATUS),
+            Clasificacion__c: this.valor(CLASIFICACION),
+            Resolution_Type__c: this.valor(RESOLUTION_TYPE)
+        });
     }
 
     get tipo() {
@@ -72,39 +72,7 @@ export default class DevRequestBanner extends LightningElement {
         return this.valor(ISSUE_NUMBER);
     }
 
-    get isConsulta() {
-        return (
-            this.status === RESPUESTA_PROPUESTA ||
-            (this.status === RESUELTO && this.valor(RESOLUTION_TYPE) === 'Sin acción requerida')
-        );
-    }
-
-    get steps() {
-        const camino = this.isConsulta ? CAMINO_CONSULTA : CAMINO_DESARROLLO;
-        const actual = camino.indexOf(this.status);
-        return camino.map((v, i) => {
-            const hecho = i < actual || (i === actual && v === RESUELTO);
-            let css = hecho ? 'c-step c-step_done' : 'c-step';
-            if (i === actual) {
-                css += ' c-step_current';
-            }
-            return {
-                value: v,
-                label: estado(v).label,
-                css,
-                current: i === actual ? 'step' : null,
-                sr: hecho ? '(completado)' : ''
-            };
-        });
-    }
-
-    get caminoTexto() {
-        if (this.isConsulta) {
-            return 'Consulta: la IA propone una respuesta sin cambios de código. Se cierra cuando la aceptas.';
-        }
-        if (EN_TRIAGE.includes(this.status)) {
-            return 'En triage: la IA decide si es una consulta o si requiere desarrollo.';
-        }
-        return 'Desarrollo: pipeline de agentes hasta una PR, merge humano, pruebas en DEV y validación en UAT.';
+    get caminoLabel() {
+        return `Camino del ticket: ${this.camino.titulo.toLowerCase()}`;
     }
 }

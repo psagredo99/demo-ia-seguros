@@ -117,9 +117,25 @@
                         <p class="c-mono c-small c-muted c-detail__eyebrow">{selected.eyebrow}</p>
                         <h2 class="c-h2 c-detail__title">{selected.Summary__c}</h2>
                     </div>
+                    <ol class="c-steps" aria-label="Camino del ticket">
+                        <template for:each={selected.camino.pasos} for:item="p">
+                            <li key={p.key} class={p.css} aria-current={p.current}>
+                                <span class="c-step__track" aria-hidden="true">
+                                    <span class="c-step__dot"></span>
+                                    <span class="c-step__line"></span>
+                                </span>
+                                <span>{p.label} <span class="c-sr-only">{p.sr}</span></span>
+                            </li>
+                        </template>
+                    </ol>
+                    <p class="c-help"><strong>{selected.camino.titulo}.</strong> {selected.camino.texto}</p>
                     <dl class="c-facts">
                         <div class="c-fact">
-                            <dt>Tipo</dt>
+                            <dt>Clasificación IA</dt>
+                            <dd><span class={selected.camino.clasificacion.badge}>{selected.camino.clasificacion.label}</span></dd>
+                        </div>
+                        <div class="c-fact">
+                            <dt>Reportado como</dt>
                             <dd>{selected.tipo.largo}</dd>
                         </div>
                         <div class="c-fact">

@@ -16,6 +16,7 @@ actualizado: 2026-12-01
 | [[SIN-04 Alta de siniestro]] | Estado, fecha de declaración y prioridad automáticos | Hecho |
 | AC-01 | Acción comercial en la ficha del cliente y tipologías de campaña | Hecho |
 | [[DR-0003 Vencen en 90 días con suspendidas]] | La lista «Vencen en 90 días» incluye pólizas suspendidas y columna Estado | Hecho |
+| [[DR-0008 Importe de siniestros en la ficha]] | Importe vacío en la tabla de siniestros de la ficha | Hecho |
 | POL-12 | Acción comercial de renovación | **Pendiente** |
 
 ## Frentes

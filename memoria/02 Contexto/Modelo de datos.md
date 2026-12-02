@@ -89,7 +89,7 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 - `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Ayentic
 - LWC `devRequestBanner` + `ticketResolution` — ficha del ticket (camino, issue, aceptar o rechazar la respuesta); `ticketResolution` también dentro de `ticketPanel`
 - `AyenticAdminController` → `AyenticConfig` (lee el espejo de `Ayentic_Config__c`) y `AyenticAdminService` (+ `AyenticIntegrationSelector`: prueba de GitHub) → LWC `ayenticAdminPanel` — pestaña *Administración IA*, solo lectura
-- `c/ayenticUi` (estados y tipos de ticket, carga de la fuente) y `c/ayenticStyles` (estilo shadcn/ui en CSS) — módulos LWC comunes; fuente Geist en el recurso estático `Geist`
+- `c/ayenticUi` (estados y tipos de ticket, carga de la fuente) y `c/ayenticStyles` (estilo daisyUI 5 con tema Ayesa en CSS) — módulos LWC comunes; fuente Montserrat en el recurso estático `Montserrat`
 
 ## Permisos
 | Permission set | Quién | Acceso |

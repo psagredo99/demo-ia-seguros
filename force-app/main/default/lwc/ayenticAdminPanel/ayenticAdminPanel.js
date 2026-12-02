@@ -197,7 +197,7 @@ export default class AyenticAdminPanel extends LightningElement {
                 ? UMBRAL_TEXTO[umbral]
                 : 'Auto-escalado desactivado: todos los bugs y mejoras van a modo asistido, sea cual sea el score.',
             fillStyle: `width: ${pct}%`,
-            thumbStyle: `left: calc(${pct}% - 9px)`,
+            thumbStyle: `left: calc(${pct}% - 12px)`,
             marks: [1, 2, 3, 4, 5].map((n) => ({ n, css: n === umbral ? 'c-scale__mark c-scale__mark_on' : 'c-scale__mark' })),
             modeloDesarrollo: MODELOS[e.Default_Model__c] || e.Default_Model__c,
             modeloDesarrolloId: e.Default_Model__c,

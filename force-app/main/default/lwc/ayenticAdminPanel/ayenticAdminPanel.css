@@ -5,8 +5,9 @@
 }
 .c-code {
     padding: 1px 5px;
-    border-radius: 4px;
-    background: var(--ay-muted);
+    border-radius: 6px;
+    background: var(--ay-primary-soft);
+    color: var(--ay-primary);
     font-family: var(--ay-font-mono);
     font-size: 12px;
 }
@@ -33,13 +34,13 @@
 }
 .c-kpi__label {
     color: var(--ay-muted-foreground);
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
 }
 .c-kpi__value {
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
 }
 .c-row-2 {
     display: flex;
@@ -68,7 +69,7 @@
     gap: 12px;
 }
 .c-bar {
-    height: 6px;
+    height: 8px;
     border-radius: 999px;
     background: var(--ay-muted);
     overflow: hidden;
@@ -80,7 +81,7 @@
     background: var(--ay-primary);
 }
 .c-status-row__count {
-    font-weight: 600;
+    font-weight: 800;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
@@ -124,15 +125,15 @@
 }
 .c-scale {
     position: relative;
-    height: 20px;
+    height: 24px;
     margin-top: 6px;
 }
 .c-scale__track,
 .c-scale__fill {
     position: absolute;
-    top: 8px;
+    top: 7px;
     left: 0;
-    height: 4px;
+    height: 10px;
     border-radius: 999px;
 }
 .c-scale__track {
@@ -144,11 +145,11 @@
 }
 .c-scale__thumb {
     position: absolute;
-    top: 1px;
-    width: 18px;
-    height: 18px;
+    top: 0;
+    width: 24px;
+    height: 24px;
     box-sizing: border-box;
-    border: 2px solid var(--ay-primary);
+    border: 4px solid var(--ay-primary);
     border-radius: 50%;
     background: var(--ay-background);
 }
@@ -159,18 +160,18 @@
     font-size: 12px;
 }
 .c-scale__mark_on {
-    color: var(--ay-foreground);
-    font-weight: 600;
+    color: var(--ay-primary);
+    font-weight: 800;
 }
 .c-readonly {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid var(--ay-border);
+    padding: 9px 14px;
     border-radius: var(--ay-radius-sm);
-    background: var(--ay-muted-soft);
+    background: var(--ay-muted);
+    font-weight: 700;
 }
 .c-empty__text {
     max-width: 52ch;
@@ -188,17 +189,15 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--ay-border);
-    border-radius: var(--ay-radius-sm);
-    background: var(--ay-muted-soft);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--ay-muted);
     color: var(--ay-secondary-foreground);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
 }
 .c-tile_dark {
-    border-color: var(--ay-primary);
     background: var(--ay-primary);
     color: var(--ay-primary-foreground);
 }

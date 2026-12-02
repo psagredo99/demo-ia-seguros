@@ -1,7 +1,7 @@
 // Estados de Dev_Request__c compartidos por ticketPanel, devRequestBanner, ticketResolution y ayenticAdminPanel.
 // Mismos valores API que TicketEstado (Apex). Las clases c-badge_* están en c/ayenticStyles.
 import { loadStyle } from 'lightning/platformResourceLoader';
-import GEIST from '@salesforce/resourceUrl/Geist';
+import MONTSERRAT from '@salesforce/resourceUrl/Montserrat';
 
 export const RESPUESTA_PROPUESTA = 'Answer Proposed';
 export const EN_DESARROLLO = 'PR Open';
@@ -32,8 +32,8 @@ export function mensajeError(e, porDefecto) {
     return (e && e.body && e.body.message) || porDefecto;
 }
 
-// Fuente Geist (recurso estático Geist, OFL). loadStyle no carga dos veces la misma URL; si falla, queda la
-// pila de respaldo de c/ayenticStyles (Inter, system-ui).
+// Fuente Montserrat del tema daisyUI Ayesa (recurso estático Montserrat, OFL). loadStyle no carga dos veces la
+// misma URL; si falla, queda la pila de respaldo de c/ayenticStyles (system-ui).
 export function cargarFuente(cmp) {
-    loadStyle(cmp, `${GEIST}/geist.css`).catch(() => {});
+    loadStyle(cmp, `${MONTSERRAT}/montserrat.css`).catch(() => {});
 }

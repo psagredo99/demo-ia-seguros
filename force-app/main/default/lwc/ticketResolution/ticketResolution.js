@@ -5,6 +5,7 @@ import acceptProposedAnswer from '@salesforce/apex/TicketController.acceptPropos
 import rejectProposedAnswer from '@salesforce/apex/TicketController.rejectProposedAnswer';
 import STATUS from '@salesforce/schema/Dev_Request__c.Status__c';
 import RESOLUTION from '@salesforce/schema/Dev_Request__c.Resolution__c';
+import CLASIFICACION from '@salesforce/schema/Dev_Request__c.Clasificacion__c';
 import RESOLUTION_TYPE from '@salesforce/schema/Dev_Request__c.Resolution_Type__c';
 import { RESPUESTA_PROPUESTA, RESUELTO, mensajeError, cargarFuente } from 'c/ayenticUi';
 
@@ -22,7 +23,7 @@ export default class TicketResolution extends LightningElement {
     busy = false;
     focusReason = false;
 
-    @wire(getRecord, { recordId: '$recordId', fields: [STATUS, RESOLUTION, RESOLUTION_TYPE] })
+    @wire(getRecord, { recordId: '$recordId', fields: [STATUS, RESOLUTION, RESOLUTION_TYPE], optionalFields: [CLASIFICACION] })
     wired({ data }) {
         if (data) {
             this.record = data;
@@ -92,26 +93,31 @@ export default class TicketResolution extends LightningElement {
         return this.status === RESUELTO;
     }
 
-    // Qué falta en cada fase: en "En desarrollo" la IA ya terminó y el ticket espera a una persona
+    // Qué falta en cada fase, en lenguaje del usuario (el detalle técnico está en el issue)
     get pendiente() {
+        const desarrollo = {
+            titulo: 'En desarrollo',
+            texto: 'Estamos trabajando en la solución. Te avisaremos aquí cuando esté lista para probar.'
+        };
         const fases = {
-            'PR Open': {
-                titulo: 'Esperando a una persona',
-                texto: 'La IA ya ha hecho su parte. Falta que una persona revise la PR y haga el merge o, si está en modo asistido, que lo desarrolle con la IA. El detalle está en el issue de GitHub.'
-            },
+            'PR Open': desarrollo,
             'Deployed (DEV)': {
-                titulo: 'En pruebas en DEV',
-                texto: 'Desplegado en demo-dev tras el merge. El paso a UAT lo lanza una persona.'
+                titulo: 'En pruebas',
+                texto: 'La solución ya está en el entorno de pruebas. El siguiente paso es validarla.'
             },
             'Promoted (UAT)': {
-                titulo: 'Validando en UAT',
-                texto: 'Desplegado en UAT. Se cierra cuando el negocio lo valida.'
+                titulo: 'En validación',
+                texto: 'La solución está en validación. El ticket se cerrará cuando se confirme que funciona.'
             }
         };
+        const clasif = this.record ? getFieldValue(this.record, CLASIFICACION) : null;
+        if (clasif === 'Bug' || clasif === 'Mejora') {
+            fases['In Progress'] = desarrollo;
+        }
         return (
             fases[this.status] || {
-                titulo: 'En revisión',
-                texto: 'La IA está analizando el ticket con la memoria del proyecto, la org y el código. Tarda unos dos minutos.'
+                titulo: 'En análisis',
+                texto: 'Estamos analizando tu ticket. En unos minutos verás aquí la respuesta o el siguiente paso.'
             }
         );
     }

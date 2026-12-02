@@ -23,5 +23,5 @@
         <operation>greaterOrEqual</operation>
         <value>TODAY</value>
     </filters>
-    <label>En vigor o suspendidas que vencen en 90 días</label>
+    <label>Vencen en 90 días (vigor y suspendidas)</label>
 </ListView>

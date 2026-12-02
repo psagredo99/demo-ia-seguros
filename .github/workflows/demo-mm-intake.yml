@@ -104,10 +104,14 @@ jobs:
 
             Issue #${{ github.event.issue.number }} (env ISSUE_NUMBER):
               1. gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,url,author,comments
-              2. Investiga en este orden: (A) la memoria del proyecto en memoria/ — es la base de
-                 conocimiento; (B) consultas de diagnóstico a la org con `sf data query -o demo-dev`
-                 (una consulta fallida no aborta el triage: anótala y sigue); (C) el código de force-app.
-              3. Clasifica en consulta / bug / mejora con la evidencia, no solo con el texto.
+              2. Investiga las cuatro fuentes, todas: (A) la memoria del proyecto en memoria/ (qué se
+                 espera); (B) los registros de la org con `sf data query -o demo-dev`; (C) el código y el
+                 flujo de force-app (qué hace de verdad); (D) los permisos y la configuración de quien
+                 reporta (perfil, permission sets, ObjectPermissions/FieldPermissions, UserRecordAccess,
+                 Custom Metadata). Una consulta fallida no aborta el triage: anótala y sigue.
+              3. Clasifica en consulta / bug / mejora con la evidencia, no solo con el texto, y escribe
+                 agent-output/fuentes.md (formato del agente): una fila por fuente con lo consultado y lo
+                 que dice. Se publica tal cual en el issue.
                  RELANZAMIENTO: si el issue lleva la label `respuesta-propuesta` o algún comentario contiene
                  `<!-- ayentic:respuesta-rechazada -->` (el usuario rechazó desde Salesforce la respuesta
                  propuesta), NO es una consulta: es un defecto confirmado. Clasifícalo como bug (mejora solo
@@ -226,7 +230,10 @@ jobs:
           [ -n "$DR_NAME" ] && DR_LINE="| **Ticket** | \`$DR_NAME\` |"
           MEM=$(grep -iE '^\*\*Memoria' "$PLAN" | head -1 | sed -E 's/^\*\*Memoria[^*]*\*\* *//' | tr '|' '/' || true)
           MEM_LINE=""
-          [ -n "$MEM" ] && MEM_LINE="| **Memoria consultada** | $MEM |"
+          # Trazabilidad: de qué fuente sale cada conclusión (memoria, registros, código, permisos)
+          FUENTES=""
+          [ -s agent-output/fuentes.md ] && FUENTES="$(cat agent-output/fuentes.md)"$'\n\n'
+          [ -z "$FUENTES" ] && [ -n "$MEM" ] && MEM_LINE="| **Memoria consultada** | $MEM |"
           case "$GRAVEDAD" in
             critica) GRAV_LINE="| **Gravedad** | 🔴 Crítica |" ;;
             alta)    GRAV_LINE="| **Gravedad** | 🟠 Alta |" ;;
@@ -241,17 +248,17 @@ jobs:
           if [ "$CAT" = "consulta" ]; then
             FOOTER="> 🔍 Clasificado como consulta: la respuesta propuesta está arriba. No se gasta el pipeline de desarrollo."
           elif [ "${ASISTIDO:-false}" = true ]; then
-            FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🧑‍💻 **Modo asistido** ($MOTIVO). Este ticket lo desarrolla una persona con Claude Code en local, partiendo de este pre-análisis. El pipeline autónomo no se lanza; la PR llegará desde la rama del desarrollador."
+            FOOTER="🧑‍💻 **Modo asistido** ($MOTIVO). Este ticket lo desarrolla una persona con Claude Code en local, partiendo de este pre-análisis. El pipeline autónomo no se lanza; la PR llegará desde la rama del desarrollador."
           else
-            FOOTER="> 🔎 Clasificación tras consultar la memoria del proyecto, la org y el código.\n\n🚀 Pipeline en cola: si otro ticket se está construyendo, este espera su turno antes de diseñar → implementar → revisar. La PR llegará en unos minutos."
+            FOOTER="🚀 Pipeline en cola: si otro ticket se está construyendo, este espera su turno antes de diseñar → implementar → revisar. La PR llegará en unos minutos."
           fi
           ROWS="| **Categoría** | $CAT_ICON |"
           for L in "$GRAV_LINE" "| **Complejidad** | $TIER_ICON |" "| **Score** | $BAR \`$SCORE / 5\` · umbral asistido \`$UMBRAL_ASISTIDO\` |" \
                    "| **Modelo asignado** | $MODEL |" "$DEC_LINE" "$DR_LINE" "$MEM_LINE"; do
             [ -n "$L" ] && ROWS="$ROWS"$'\n'"$L"
           done
-          printf '## 🤖 Demo MM · Pre-análisis\n\n| Campo | Valor |\n|---|---|\n%s\n\n%b%b\n' \
-            "$ROWS" "$JUST_LINE" "$FOOTER" > /tmp/score_comment.md
+          printf '## 🤖 Demo MM · Pre-análisis\n\n| Campo | Valor |\n|---|---|\n%s\n\n%b%s%b\n' \
+            "$ROWS" "$JUST_LINE" "$FUENTES" "$FOOTER" > /tmp/score_comment.md
           gh issue comment "$ISSUE_NUMBER" --body-file /tmp/score_comment.md || true
 
       - name: Upload triage output

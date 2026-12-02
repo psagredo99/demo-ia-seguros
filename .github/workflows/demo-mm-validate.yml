@@ -51,6 +51,8 @@ jobs:
           [ "$(jq -r .state /tmp/pr.json)" = "OPEN" ] || { echo "::notice::La PR #$PR no está abierta."; echo "seguir=false" >> "$GITHUB_OUTPUT"; exit 0; }
           ISSUE=$(jq -r .body /tmp/pr.json | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           [ -n "$ISSUE" ] || { echo "::warning::La PR #$PR no dice «Closes #N»: no se valida."; echo "seguir=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          # Nomenclatura común: la PR se titula como su issue («DR-xxxx · [Tipo] título»), la abra un agente o una persona
+          gh pr edit "$PR" -R "${{ github.repository }}" --title "$(gh issue view "$ISSUE" -R "${{ github.repository }}" --json title -q .title)" || true
           { echo "seguir=true"; echo "rama=$(jq -r .headRefName /tmp/pr.json)"; echo "issue=$ISSUE"; } >> "$GITHUB_OUTPUT"
 
       - name: Checkout de la rama de la PR

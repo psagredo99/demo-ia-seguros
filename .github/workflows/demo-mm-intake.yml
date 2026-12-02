@@ -404,9 +404,11 @@ jobs:
           git push -u origin "$BRANCH"
           if gh pr view "$BRANCH" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "PR already exists for $BRANCH."
+            # La abrió un agente: se titula como el issue («DR-xxxx · [Tipo] título»)
+            gh pr edit "$BRANCH" --repo "${{ github.repository }}" --title "$ISSUE_TITLE" || true
           else
             gh pr create --repo "${{ github.repository }}" --base main --head "$BRANCH" \
-              --title "$ISSUE_TITLE (closes #$ISSUE_NUMBER)" \
+              --title "$ISSUE_TITLE" \
               --body "Closes #$ISSUE_NUMBER. Generada por Demo MM (claude-code-action)."
           fi
           printf "List<Dev_Request__c> rs=[SELECT Id,Status__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty() && rs[0].Status__c==TicketEstado.EN_REVISION){rs[0].Status__c=TicketEstado.EN_DESARROLLO; update rs[0];}" "$ISSUE_NUMBER" > /tmp/propen.apex

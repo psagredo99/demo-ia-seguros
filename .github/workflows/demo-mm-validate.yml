@@ -8,7 +8,10 @@ name: Demo MM · validación de usuario (capturas y guía)
 #   - A mano: "Run workflow" con el número de la PR.
 on:
   pull_request:
-    types: [opened, ready_for_review, synchronize]
+    # Sin synchronize: los commits del bot en la rama (arreglo, evidencias) dispararían ejecuciones que GitHub
+    # deja en "Action required". El flujo autónomo valida desde el intake; una PR asistida se valida al abrirse
+    # o al salir de borrador, y se relanza a mano (workflow_dispatch) si recibe más commits.
+    types: [opened, ready_for_review]
     branches: [main]
     paths: ["force-app/**"]
   workflow_call:

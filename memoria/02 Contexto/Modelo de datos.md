@@ -65,7 +65,7 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 Última prueba de conexión por integración (hoy solo `Name` = GitHub): `Last_Test_Status__c` (ok/error) y `Last_Test_Date__c`. Sin secretos: el token va en la Named Credential `GitHub_API`. Jira, ServiceNow, Slack y Azure DevOps se muestran como "Disponible", sin configuración guardada.
 
 ## Configuración
-- `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 2.000 €, resto Baja.
+- `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 1.800 € (antes 2.000 €, DR-0006), resto Baja.
 - `GitHub_Config__mdt`: repositorio y label donde el panel abre los issues.
 - `Tipologia_Campana__mdt`: por tipología, canal de activación, estado inicial y prioridad por defecto. Renovación (Service, Media) · Retención (Service, Alta) · Fidelización (Marketing Cloud, Baja) · Venta cruzada (Service, Media).
 - **Reglas del pipeline Demo MM: `.github/demo-mm.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `demo-mm-config-sync` y lo muestra la pestaña *Administración IA*.

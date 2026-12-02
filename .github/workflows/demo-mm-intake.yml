@@ -232,7 +232,7 @@ jobs:
           MEM_LINE=""
           # Trazabilidad: de qué fuente sale cada conclusión (memoria, registros, código, permisos)
           FUENTES=""
-          [ -s agent-output/fuentes.md ] && FUENTES="$(cat agent-output/fuentes.md)"$'\n\n'
+          [ -s agent-output/fuentes.md ] && FUENTES="$(cat agent-output/fuentes.md)"$'\n\n'"🔗 Cada consulta y su resultado literal están en el [log de la ejecución]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) (paso «Phase 1 — Triage»)."$'\n\n'
           [ -z "$FUENTES" ] && [ -n "$MEM" ] && MEM_LINE="| **Memoria consultada** | $MEM |"
           case "$GRAVEDAD" in
             critica) GRAV_LINE="| **Gravedad** | 🔴 Crítica |" ;;

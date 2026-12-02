@@ -1,7 +1,7 @@
 ---
 tipo: tarea
 ticket: DR-0011
-estado: en curso
+estado: hecho
 frente: "[[Pólizas]]"
 issue: https://github.com/psagredo99/demo-ia-seguros/issues/16
 actualizado: 2026-12-02
@@ -17,13 +17,18 @@ Incidencia: en la ficha del asegurado, la tabla de siniestros abiertos del resum
 - *¿Se cambia la etiqueta de la columna?* → No: se mantiene 'Tipo'; no se pide otra (decisión conservadora en modo CI).
 
 ## Spec · criterios de aceptación
-- [ ] La columna 'Tipo' de `COLUMNAS_SINIESTROS` usa `fieldName: 'Tipo__c'`.
-- [ ] En la ficha de un asegurado con siniestros abiertos la columna Tipo muestra el tipo (etiqueta del picklist) de cada fila.
-- [ ] La etiqueta de la columna sigue siendo 'Tipo'; el resto de columnas y la tabla de pólizas no cambian.
-- [ ] Sin cambios en Apex, metadatos ni permisos.
+- [x] La columna 'Tipo' de `COLUMNAS_SINIESTROS` usa `fieldName: 'Tipo__c'`.
+- [x] En la ficha de un asegurado con siniestros abiertos la columna Tipo muestra el tipo (etiqueta del picklist) de cada fila.
+- [x] La etiqueta de la columna sigue siendo 'Tipo'; el resto de columnas y la tabla de pólizas no cambian.
+- [x] Sin cambios en Apex, metadatos ni permisos.
 
 ## Decisiones
 - Corrección mínima de una línea: solo el `fieldName`.
+- Regla para columnas de `lightning-datatable`: renombrar es cambiar `label`, nunca `fieldName`. Segunda vez que pasa (antes [[DR-0008 Importe de siniestros en la ficha]]).
+- Admin y unit-testing saltados (`pipeline-plan.md`): no hay Apex ni metadata.
 
 ## Resultado
-_Pendiente._
+- **Componente:** LWC `resumenAsegurado`, `COLUMNAS_SINIESTROS`: la columna 'Tipo' vuelve a `fieldName: 'Tipo__c'` (fix `f015d39`).
+- **Tests:** sin cambios de Apex, no aplica.
+- **Review:** APROBADO, 0 críticos, 0 avisos.
+- **Origen:** issue #16, ticket DR-0011, PR #17.

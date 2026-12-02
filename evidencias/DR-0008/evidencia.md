@@ -1,6 +1,13 @@
-# DR-0008 · Validación de usuario: NO CONCLUYENTE
+### DR-0008 · Importe de siniestros en la ficha del asegurado
 
-El despliegue de la PR #13 en demo-dev falló con `SourceConflictError` (3 conflictos de source tracking en el bundle `resumenAsegurado`).
-No es un defecto del código: `sf project deploy start --dry-run` del mismo bundle da Succeeded.
-Reintentar con `--ignore-conflicts` (sobrescribe cambios de la org) fue denegado por el clasificador de permisos, así que no se forzó.
-No se hizo la prueba de UI ni la guía Word. Para continuar: resolver los conflictos en demo-dev (o autorizar `--ignore-conflicts`) y relanzar la validación.
+`dev` · tramitadora · 2026-12-02 · `4f37584` · **PASS**
+
+**1. La columna Importe (€) de Siniestros abiertos muestra el importe reclamado** · UI + SOQL · ✅
+
+Raúl Gutiérrez Navarro: SIN-000156 17.713, SIN-000052 12.105, SIN-000053 13.082; coincide con `ImporteReclamado__c`.
+
+![Tabla de siniestros con importe](tramitadora-siniestros-importe.png)
+
+**2. El resto de columnas y la tabla de pólizas no cambian** · UI · ✅
+
+Siniestro, Tipo, Estado y Prioridad con valor; pólizas POL-000116 y POL-000118 correctas.

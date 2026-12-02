@@ -2,8 +2,8 @@ name: Demo MM · issue closed
 
 # Issue cerrado → Dev_Request__c a 'Done', solo si el ticket no estaba en el pipeline:
 #  - 'Answer Proposed': lo cierra el usuario al aceptar desde Salesforce (ya queda en Done).
-#  - 'PR Open' / 'Deployed (DEV)' / 'Promoted (UAT)': el merge de la PR cierra el issue, pero el
-#    estado lo siguen llevando deploy y promote; el usuario lo resuelve desde el panel al validar.
+#  - 'PR Open' / 'Deployed (DEV)' / 'Promoted (UAT)': el merge de la PR cierra el issue y el ticket lo
+#    resuelve demo-mm-deploy cuando el despliegue termina bien (así no se marca resuelto si falla).
 on:
   issues:
     types: [closed]

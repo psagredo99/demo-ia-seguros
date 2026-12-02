@@ -41,7 +41,7 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 | Workflow | Disparo | Hace | Estado del ticket |
 |---|---|---|---|
 | `demo-mm-intake` | Label `demo-mm` en un issue | Triage y, si es bug/mejora, agentes + PR | En revisión → Respuesta propuesta / En desarrollo |
-| `demo-mm-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` con los tests afectados | En pruebas |
+| `demo-mm-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` con los tests afectados | Resuelto (en la demo, merge + deploy correcto cierran el ticket) |
 | `demo-mm-promote` | Manual (`DESPLEGAR`) | Valida y despliega en `demo-uat` | Validando |
 | `demo-mm-issue-closed` | Issue cerrado | Cierra tickets que no estaban en el pipeline | Resuelto |
 | `demo-mm-validate` | PR abierta (o la llama el intake) | Despliega la PR en `demo-dev`, prueba de usuario con capturas, guía en Word y evidencia en PR e issue | — |

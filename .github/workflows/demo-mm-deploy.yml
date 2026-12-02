@@ -118,7 +118,8 @@ jobs:
               | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           fi
           if [ -n "$ISSUE" ] && [ "$ISSUE" != "null" ]; then
-            echo "Dev_Request__c for issue #$ISSUE -> Deployed (DEV)"
-            printf "List<Dev_Request__c> rs=[SELECT Id FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Status__c=TicketEstado.EN_PRUEBAS; update rs[0];}" "$ISSUE" > /tmp/upd.apex
+            # Demo: PR aprobada + merge + deploy correcto = ticket resuelto (sin esperar a UAT)
+            echo "Dev_Request__c for issue #$ISSUE -> Done"
+            printf "List<Dev_Request__c> rs=[SELECT Id, Resolution__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Status__c=TicketEstado.RESUELTO; rs[0].Resolution_Type__c='Requiere desarrollo'; if(String.isBlank(rs[0].Resolution__c)){rs[0].Resolution__c='Corregido en la PR #%s, revisada y aprobada, y desplegado.';} update rs[0];}" "$ISSUE" "$PR" > /tmp/upd.apex
             sf apex run --file /tmp/upd.apex --target-org demo-dev || true
           fi

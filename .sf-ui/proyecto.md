@@ -29,7 +29,11 @@ del proyecto. Mini CRM de seguros (demo Demo MM para Mutua Madrileña); datos fi
 - **Gestor**: `github`. Repositorio: `psagredo99/demo-ia-seguros`. Las HU son issues con la label `demo-mm`; el
   título del ticket va en el issue y los criterios, en su cuerpo o en la nota `memoria/03 Tareas/` del ticket.
 - **Etiqueta de probado**: `probado-dev`.
-- La evidencia (`evidencia.md` y capturas) se enlaza en la descripción de la PR del ticket; la sube la persona.
+- **La evidencia va a la PR del ticket**: se copia `evidencia.md` y sus PNG a `evidencias/<HU>/` en la rama de la PR
+  (commit propio) y se publica `evidencia.md` como comentario de la PR, con las imágenes enlazadas como
+  `https://github.com/psagredo99/demo-ia-seguros/blob/<rama>/evidencias/<HU>/<captura>.png?raw=true` (se ven en
+  línea para quien tenga acceso al repo). La PR la aprueba siempre una persona: la evidencia le ahorra repetir la
+  prueba a mano, no la sustituye.
 
 ## Dominio
 

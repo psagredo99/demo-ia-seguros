@@ -17,6 +17,11 @@
 // Síntoma: tras desplegar un page layout, la ficha sigue mostrando el diseño anterior en la sesión abierta.
 // Causa: Lightning guarda en caché la metadata de la ficha. Qué hacer: cerrar la sesión y abrirla de nuevo.
 
+// ── Vista de lista: las cabeceras de columna salen como ocultas ──
+// Síntoma: expect(getByRole("columnheader", { name: "Estado" })).toBeVisible() falla con «hidden» aunque la
+// columna se ve. Causa: la tabla duplica la cabecera (una fija y otra oculta). Qué hacer: comprobar el texto de la
+// primera fila: getByRole("grid").first().getByRole("row").first() → toContainText("Estado").
+
 "use strict";
 
 module.exports = {};

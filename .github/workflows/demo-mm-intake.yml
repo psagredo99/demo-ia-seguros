@@ -264,6 +264,8 @@ jobs:
     needs: triage
     if: needs.triage.outputs.proceed == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.prpush.outputs.pr }}
     # Un solo pipeline pesado a la vez en todo el repo; el triage no espera.
     concurrency:
       group: demo-mm-heavy-pipeline
@@ -361,6 +363,7 @@ jobs:
                 de la PR en el issue.
 
       - name: Ensure branch pushed and PR opened
+        id: prpush
         if: always() && steps.guard.outputs.open == 'true'
         env:
           ISSUE_TITLE: ${{ github.event.issue.title }}
@@ -392,3 +395,19 @@ jobs:
           fi
           printf "List<Dev_Request__c> rs=[SELECT Id,Status__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty() && rs[0].Status__c==TicketEstado.EN_REVISION){rs[0].Status__c=TicketEstado.EN_DESARROLLO; update rs[0];}" "$ISSUE_NUMBER" > /tmp/propen.apex
           sf apex run --file /tmp/propen.apex --target-org demo-dev || true
+          # Número de la PR para la validación de usuario (job validate)
+          echo "pr=$(gh pr view "$BRANCH" --repo "${{ github.repository }}" --json number -q .number)" >> "$GITHUB_OUTPUT"
+
+  # Validación de usuario con IA (capturas, una vuelta de corrección si falla y guía corta en Word), sin personas.
+  # Se llama desde aquí porque las PR que abre GITHUB_TOKEN no disparan el evento pull_request.
+  validate:
+    needs: build
+    if: needs.build.outputs.pr != ''
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    uses: ./.github/workflows/demo-mm-validate.yml
+    with:
+      pr: ${{ needs.build.outputs.pr }}
+    secrets: inherit

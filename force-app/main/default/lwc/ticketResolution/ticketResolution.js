@@ -70,12 +70,14 @@ export default class TicketResolution extends LightningElement {
                     lista.items.push({ key: `i${i}`, text: l.slice(2) });
                 } else {
                     let css = 'c-answer__text';
+                    let text = l;
                     if (i === 0) {
                         css = 'c-answer__lead';
                     } else if (l.endsWith(':')) {
                         css = 'c-answer__heading';
+                        text = l.slice(0, -1);
                     }
-                    bloques.push({ key: `b${i}`, css, text: l });
+                    bloques.push({ key: `b${i}`, css, text });
                 }
             });
         return bloques;

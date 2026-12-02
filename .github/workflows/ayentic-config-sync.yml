@@ -1,4 +1,4 @@
-name: Ayentic · espejo de reglas en Salesforce
+name: Demo MM · espejo de reglas en Salesforce
 
 # Las reglas del pipeline viven en .github/ayentic.json y se cambian por PR revisada. Cuando el cambio llega a
 # main (o a mano con "Run workflow"), este workflow escribe los valores efectivos — los mismos que usará

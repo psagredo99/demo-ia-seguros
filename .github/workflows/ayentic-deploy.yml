@@ -1,4 +1,4 @@
-name: Ayentic · deploy DEV
+name: Demo MM · deploy DEV
 
 # Despliega en demo-dev SOLO cuando se mergea a main una PR que toca force-app/**.
 # El merge de la PR es la aprobación humana. demo-dev es una scratch org: no puede crear

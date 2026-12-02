@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ayentic · Decisión de gravedad, complejidad y modo con el advisor tool (beta).
+# Demo MM · Decisión de gravedad, complejidad y modo con el advisor tool (beta).
 # Sonnet 5.5 (executor) propone y consulta una vez al advisor (ADVISOR_MODELO, por defecto Opus 5.5) antes de
 # registrar la decisión; con ADVISOR_ACTIVO=false decide Sonnet solo.
 # Entrada: issue + agent-output/pipeline-plan.md (pre-análisis del triage) + UMBRAL_ASISTIDO, ADVISOR_ACTIVO y

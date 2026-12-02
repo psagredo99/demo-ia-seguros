@@ -30,7 +30,7 @@ El autor de GitHub es la cuenta técnica de la integración: **quien reporta es 
 
 **Re-lanzamiento:** si el issue YA lleva la label `respuesta-propuesta` o algún comentario contiene
 `<!-- ayentic:respuesta-rechazada -->`, una respuesta anterior no convenció: el usuario la rechazó desde
-Salesforce (botón «No resuelve mi caso», que quita esa label y vuelve a poner `ayentic`). No propongas
+Salesforce (botón «No resuelve mi caso», que quita esa label y vuelve a poner `demo-mm`). No propongas
 otra: es un `bug` confirmado (o `mejora` si pide funcionalidad nueva) y va al pipeline completo. El motivo
 del usuario está en ese comentario; úsalo como dato en el análisis.
 
@@ -157,7 +157,7 @@ Sin rama, sin PR, sin despliegue. Propones una respuesta y el usuario la confirm
 3. En GitHub, **con el issue abierto**:
    ```bash
    gh issue edit "$ISSUE_NUMBER" --add-label "respuesta-propuesta"
-   gh issue comment "$ISSUE_NUMBER" --body "🤖 **Ayentic · Respuesta propuesta**
+   gh issue comment "$ISSUE_NUMBER" --body "🤖 **Demo MM · Respuesta propuesta**
 
    <tu respuesta>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ayentic · Reglas del pipeline. Lee .github/ayentic.json (fuente de verdad; se cambia por PR) y escribe en stdout
+# Demo MM · Reglas del pipeline. Lee .github/ayentic.json (fuente de verdad; se cambia por PR) y escribe en stdout
 # líneas CLAVE=valor ya validadas. Las usan ayentic-intake (>> $GITHUB_ENV) y ayentic-config-sync (espejo en
 # Salesforce), así los dos aplican los mismos valores por defecto. Fichero ausente o JSON inválido: todas por
 # defecto; un valor ausente o no admitido: el de ese campo por defecto.

@@ -1,5 +1,5 @@
 /**
- * Tickets del panel: issue de GitHub estructurado (lo procesa el pipeline Ayentic) + Dev_Request__c.
+ * Tickets del panel: issue de GitHub estructurado (lo procesa el pipeline Demo MM) + Dev_Request__c.
  * Callouts SIEMPRE antes del DML: Salesforce no permite un callout después de un DML.
  */
 public with sharing class TicketService {

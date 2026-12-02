@@ -1,10 +1,20 @@
 <template>
     <div class="c-page">
+        <header class="c-toolbar">
+            <nav class="c-crumbs" aria-label="Ruta de navegación">
+                <img class="c-logo" src={logoAyesa} alt="Ayesa Digital" />
+                <span class="c-crumbs__sep" aria-hidden="true">/</span>
+                <span class="c-crumbs__brand">Demo MM</span>
+                <span class="c-crumbs__sep" aria-hidden="true">/</span>
+                <span class="c-crumbs__current" aria-current="page">Administración IA</span>
+            </nav>
+        </header>
+
         <div class="c-title-row">
             <div>
                 <h1 class="c-h1">Administración IA</h1>
                 <p class="c-lead">
-                    Estado del pipeline Ayentic, reglas vigentes e integraciones. Las reglas se definen en GitHub; aquí se consultan.
+                    Estado del pipeline Demo MM, reglas vigentes e integraciones. Las reglas se definen en GitHub; aquí se consultan.
                 </p>
             </div>
             <button type="button" class="c-btn c-btn_outline c-btn_sm" onclick={handleRefresh}>
@@ -244,7 +254,7 @@
                 <div>
                     <h2 class="c-h3">Disponibles</h2>
                     <p class="c-help">
-                        Ayentic puede trabajar con el gestor que use el cliente. Sus credenciales irían en una Named Credential, nunca
+                        Demo MM puede trabajar con el gestor que use el cliente. Sus credenciales irían en una Named Credential, nunca
                         en registros.
                     </p>
                 </div>

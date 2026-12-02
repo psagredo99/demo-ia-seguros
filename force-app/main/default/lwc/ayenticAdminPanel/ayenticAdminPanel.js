@@ -5,7 +5,7 @@ import getPipelineRules from '@salesforce/apex/AyenticAdminController.getPipelin
 import getGitHubStatus from '@salesforce/apex/AyenticAdminController.getGitHubStatus';
 import testGitHubConnection from '@salesforce/apex/AyenticAdminController.testGitHubConnection';
 import getTicketCounts from '@salesforce/apex/AyenticAdminController.getTicketCounts';
-import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente } from 'c/ayenticUi';
+import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
 
 // Las reglas viven en GitHub; Salesforce muestra el espejo que escribe el workflow ayentic-config-sync.
 const FICHERO = '.github/ayentic.json';
@@ -26,7 +26,7 @@ const PESTANAS = [
     { value: 'integraciones', label: 'Integraciones' }
 ];
 
-// Gestores con los que Ayentic puede conectarse: solo informativo, sin formularios.
+// Gestores con los que Demo MM puede conectarse: solo informativo, sin formularios.
 const DISPONIBLES = [
     { name: 'Jira', initials: 'J', desc: 'Crear y sincronizar incidencias con el proyecto de Jira del cliente.' },
     { name: 'ServiceNow', initials: 'SN', desc: 'Abrir incidencias ITSM y seguir su estado.' },
@@ -35,6 +35,7 @@ const DISPONIBLES = [
 ];
 
 export default class AyenticAdminPanel extends LightningElement {
+    logoAyesa = LOGO_AYESA;
     tab = 'resumen';
     focusTab = false;
     reglas;

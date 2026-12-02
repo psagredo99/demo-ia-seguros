@@ -1,4 +1,4 @@
-/* Estilo Ayentic: daisyUI 5 con tema Ayesa (azul #0000D0, rosa #FF3184 solo como acento, Montserrat).
+/* Estilo Demo MM: daisyUI 5 con tema Ayesa (azul #0000D0, rosa #FF3184 solo como acento, Montserrat).
    Variables de tema con los nombres de daisyUI (--color-*, --radius-*) y sus componentes (btn, badge soft,
    tabs-box, table, alert, toggle, steps) portados a CSS plano: daisyui.css global usa clases genéricas
    (.btn, .tab, .menu, .label) que también tocarían la cabecera de Salesforce.
@@ -147,6 +147,43 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
+}
+
+/* Barra superior (navbar blanca): marca, búsqueda y "Nuevo ticket" */
+.c-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: -24px -24px 4px;
+    padding: 10px 24px;
+    min-height: 60px;
+    box-sizing: border-box;
+    border-radius: var(--ay-radius) var(--ay-radius) 0 0;
+    background: var(--ay-background);
+    box-shadow: var(--ay-shadow);
+}
+/* Logotipo de Ayesa Digital (PNG oficial 136 x 40) */
+.c-logo {
+    display: block;
+    flex: none;
+    height: 32px;
+    width: auto;
+}
+.c-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.c-crumbs__sep {
+    color: var(--ay-border);
+}
+.c-crumbs__current {
+    font-weight: 700;
+}
+.c-crumbs__brand {
+    font-size: 16px;
+    font-weight: 800;
 }
 
 /* ---------- Card ---------- */

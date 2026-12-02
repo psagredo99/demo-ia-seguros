@@ -33,7 +33,7 @@ Despliegas desde `main` cuando la PR ya está mergeada. En GitHub esto lo hacen 
    sf project deploy start -o demo-uat --source-dir force-app --dry-run --test-level RunLocalTests -w 30
    ```
    El despliegue real a UAT/PRE/PRO lo bloquea el hook `sf-deploy-gate` y lo decide una persona
-   (Actions → *Ayentic · promote DEV → UAT*). No intentes esquivarlo.
+   (Actions → *Demo MM · promote DEV → UAT*). No intentes esquivarlo.
 7. Informe con `.claude/templates/deployment-report.md`.
 
 ## Reglas

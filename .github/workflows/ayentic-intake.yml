@@ -1,6 +1,6 @@
-name: Ayentic · intake (Anthropic)
+name: Demo MM · intake (Anthropic)
 
-# Un issue con la label "ayentic" (lo abre el panel de tickets de Salesforce) arranca el pipeline.
+# Un issue con la label "demo-mm" (lo abre el panel de tickets de Salesforce) arranca el pipeline.
 # Aquí no se despliega nada.
 #
 # Dos jobs:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   triage:
-    if: github.event.label.name == 'ayentic'
+    if: github.event.label.name == 'demo-mm'
     runs-on: ubuntu-latest
     outputs:
       proceed: ${{ steps.decide.outputs.proceed }}
@@ -94,11 +94,11 @@ jobs:
           show_full_output: true
           claude_args: '--model ${{ env.MODEL_TRIAGE }} --max-turns 40 --allowedTools "Bash,Read,Write,Edit,Glob,Grep"'
           prompt: |
-            Paso 0 del pipeline Ayentic en CI (sin persona al teclado): el TRIAGE. Haz SOLO el papel de
+            Paso 0 del pipeline Demo MM en CI (sin persona al teclado): el TRIAGE. Haz SOLO el papel de
             github-issue-intake tú mismo: no diseñes, no implementes, no crees ramas ni PR y no
             delegues en subagentes.
 
-            Lee CLAUDE.md (sección "Pipeline Ayentic") y .claude/agents/github-issue-intake.md y síguelos.
+            Lee CLAUDE.md (sección "Pipeline Demo MM") y .claude/agents/github-issue-intake.md y síguelos.
 
             Issue #${{ github.event.issue.number }} (env ISSUE_NUMBER):
               1. gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,url,author,comments
@@ -248,7 +248,7 @@ jobs:
                    "| **Modelo asignado** | $MODEL |" "$DEC_LINE" "$DR_LINE" "$MEM_LINE"; do
             [ -n "$L" ] && ROWS="$ROWS"$'\n'"$L"
           done
-          printf '## 🤖 Ayentic · Pre-análisis\n\n| Campo | Valor |\n|---|---|\n%s\n\n%b%b\n' \
+          printf '## 🤖 Demo MM · Pre-análisis\n\n| Campo | Valor |\n|---|---|\n%s\n\n%b%b\n' \
             "$ROWS" "$JUST_LINE" "$FOOTER" > /tmp/score_comment.md
           gh issue comment "$ISSUE_NUMBER" --body-file /tmp/score_comment.md || true
 
@@ -321,7 +321,7 @@ jobs:
           show_full_output: true
           claude_args: '--model ${{ needs.triage.outputs.model }} --max-turns 80 --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Agent,Task"'
           prompt: |
-            Modo CI: lee la sección "Pipeline Ayentic" de CLAUDE.md y síguela al pie de la letra.
+            Modo CI: lee la sección "Pipeline Demo MM" de CLAUDE.md y síguela al pie de la letra.
             Sin interacción: nunca esperes a una persona; en cada puerta toma la opción por defecto.
 
             El triage (paso 0) YA está hecho: lee agent-output/pipeline-plan.md y
@@ -368,9 +368,9 @@ jobs:
           # Fuente de verdad: agent-output/current-branch.md (lo escribe salesforce-design).
           if [ ! -f agent-output/current-branch.md ]; then
             echo "::error::agent-output/current-branch.md not found — salesforce-design never created a branch for issue #$ISSUE_NUMBER."
-            gh issue comment "$ISSUE_NUMBER" --body "🤖 **Ayentic · Fallo del pipeline**
+            gh issue comment "$ISSUE_NUMBER" --body "🤖 **Demo MM · Fallo del pipeline**
 
-            El pipeline ha terminado sin crear rama ni PR (salesforce-design no completó su trabajo). Quita y vuelve a poner la label \`ayentic\` para reintentarlo." || true
+            El pipeline ha terminado sin crear rama ni PR (salesforce-design no completó su trabajo). Quita y vuelve a poner la label \`demo-mm\` para reintentarlo." || true
             exit 1
           fi
           BRANCH=$(tr -d '[:space:]' < agent-output/current-branch.md)
@@ -388,7 +388,7 @@ jobs:
           else
             gh pr create --repo "${{ github.repository }}" --base main --head "$BRANCH" \
               --title "$ISSUE_TITLE (closes #$ISSUE_NUMBER)" \
-              --body "Closes #$ISSUE_NUMBER. Generada por Ayentic (claude-code-action)."
+              --body "Closes #$ISSUE_NUMBER. Generada por Demo MM (claude-code-action)."
           fi
           printf "List<Dev_Request__c> rs=[SELECT Id,Status__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty() && rs[0].Status__c==TicketEstado.EN_REVISION){rs[0].Status__c=TicketEstado.EN_DESARROLLO; update rs[0];}" "$ISSUE_NUMBER" > /tmp/propen.apex
           sf apex run --file /tmp/propen.apex --target-org demo-dev || true

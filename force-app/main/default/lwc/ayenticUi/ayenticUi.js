@@ -2,6 +2,11 @@
 // Mismos valores API que TicketEstado (Apex). Las clases c-badge_* están en c/ayenticStyles.
 import { loadStyle } from 'lightning/platformResourceLoader';
 import MONTSERRAT from '@salesforce/resourceUrl/Montserrat';
+import AYESA_LOGO from '@salesforce/resourceUrl/AyesaLogo';
+
+// Logos oficiales de Ayesa Digital (recurso estático AyesaLogo): logotipo horizontal y símbolo de la flor
+export const LOGO_AYESA = `${AYESA_LOGO}/ayesa-digital.png`;
+export const LOGO_FLOR = `${AYESA_LOGO}/ayesa-flor.png`;
 
 export const RESPUESTA_PROPUESTA = 'Answer Proposed';
 export const EN_DESARROLLO = 'PR Open';

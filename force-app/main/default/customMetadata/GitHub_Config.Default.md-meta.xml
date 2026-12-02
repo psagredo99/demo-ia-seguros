@@ -12,6 +12,6 @@
     </values>
     <values>
         <field>Default_Label__c</field>
-        <value xsi:type="xsd:string">ayentic</value>
+        <value xsi:type="xsd:string">demo-mm</value>
     </values>
 </CustomMetadata>

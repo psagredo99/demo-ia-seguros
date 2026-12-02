@@ -4,7 +4,7 @@ import { refreshApex } from '@salesforce/apex';
 import createTicket from '@salesforce/apex/TicketController.createTicket';
 import getMyTickets from '@salesforce/apex/TicketController.getMyTickets';
 import closeTicket from '@salesforce/apex/TicketController.closeTicket';
-import { RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, estado, tipoTicket, mensajeError, cargarFuente } from 'c/ayenticUi';
+import { RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, estado, tipoTicket, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
 const INITIAL_LIMIT = 10;
@@ -42,6 +42,7 @@ const OBJETOS = [
 ];
 
 export default class TicketPanel extends LightningElement {
+    logoAyesa = LOGO_AYESA;
     // Formulario
     title = '';
     titleError = false;

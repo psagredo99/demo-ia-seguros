@@ -28,8 +28,9 @@ Los issues del panel llegan estructurados (`### Pasos para reproducir`, `### Res
 `<!-- ayentic:meta type=Incidencia|Mejora source=salesforce-panel reporter=<username> -->`.
 El autor de GitHub es la cuenta técnica de la integración: **quien reporta es `reporter`**.
 
-**Re-lanzamiento:** si el issue YA lleva la label `respuesta-propuesta` o algún comentario contiene
-`<!-- ayentic:respuesta-rechazada -->`, una respuesta anterior no convenció: el usuario la rechazó desde
+**Re-lanzamiento:** solo si algún comentario contiene `<!-- ayentic:respuesta-rechazada -->` (lo escribe
+Salesforce cuando el usuario rechaza; quitar o volver a poner labels, por sí solo, NO es un rechazo: sin
+la marca, clasifica desde cero con las cuatro fuentes), una respuesta anterior no convenció: el usuario la rechazó desde
 Salesforce (botón «No resuelve mi caso», que quita esa label y vuelve a poner `demo-mm`). No propongas
 otra: es un `bug` confirmado (o `mejora` si pide funcionalidad nueva) y va al pipeline completo. El motivo
 del usuario está en ese comentario; úsalo como dato en el análisis.

@@ -39,6 +39,8 @@ jobs:
       category: ${{ steps.decide.outputs.category }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # En CI no hay quien espere a un subagente en segundo plano: al cerrar el turno se mata la sesión
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
       ISSUE_NUMBER: ${{ github.event.issue.number }}
     steps:
       - name: Checkout
@@ -272,6 +274,8 @@ jobs:
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # En CI no hay quien espere a un subagente en segundo plano: al cerrar el turno se mata la sesión
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
       ISSUE_NUMBER: ${{ github.event.issue.number }}
     steps:
       - name: Checkout

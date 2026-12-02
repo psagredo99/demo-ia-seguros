@@ -39,6 +39,8 @@ jobs:
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # En CI no hay quien espere a un subagente en segundo plano: al cerrar el turno se mata la sesión
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
       PR: ${{ inputs.pr || github.event.pull_request.number }}
     steps:
       - name: Datos de la PR
@@ -149,4 +151,5 @@ jobs:
             5. Publica para la revisión humana:
                `bash /tmp/demo-mm/demo-mm-publicar-evidencia.sh .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }} ${{ steps.ticket.outputs.dr }} ${{ env.PR }} ${{ steps.pr.outputs.issue }} <PASS|FAIL|PARCIAL|NO CONCLUYENTE>`
 
-            Nunca hagas merge, ni cierres la PR o el issue.
+            Los subagentes (ui-tester, salesforce-admin…) se lanzan en primer plano y se espera su resultado: no
+            termines hasta haber ejecutado el paso 5, salga PASS o FAIL. Nunca hagas merge, ni cierres la PR o el issue.

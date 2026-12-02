@@ -12,7 +12,7 @@ const COLUMNAS_SINIESTROS = [
     { label: 'Tipo', fieldName: 'Tipo__c' },
     { label: 'Estado', fieldName: 'Estado__c' },
     { label: 'Prioridad', fieldName: 'Prioridad__c' },
-    { label: 'Importe (€)', fieldName: 'ImporteReclamado__c', type: 'number' }
+    { label: 'Importe (€)', fieldName: 'ImporteReclamado_c', type: 'number' }
 ];
 
 export default class ResumenAsegurado extends LightningElement {

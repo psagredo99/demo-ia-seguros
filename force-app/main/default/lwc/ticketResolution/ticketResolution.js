@@ -63,6 +63,30 @@ export default class TicketResolution extends LightningElement {
         return this.status === RESUELTO;
     }
 
+    // Qué falta en cada fase: en "En desarrollo" la IA ya terminó y el ticket espera a una persona
+    get pendiente() {
+        const fases = {
+            'PR Open': {
+                titulo: 'Esperando a una persona',
+                texto: 'La IA ya ha hecho su parte. Falta que una persona revise la PR y haga el merge o, si está en modo asistido, que lo desarrolle con la IA. El detalle está en el issue de GitHub.'
+            },
+            'Deployed (DEV)': {
+                titulo: 'En pruebas en DEV',
+                texto: 'Desplegado en demo-dev tras el merge. El paso a UAT lo lanza una persona.'
+            },
+            'Promoted (UAT)': {
+                titulo: 'Validando en UAT',
+                texto: 'Desplegado en UAT. Se cierra cuando el negocio lo valida.'
+            }
+        };
+        return (
+            fases[this.status] || {
+                titulo: 'En revisión',
+                texto: 'La IA está analizando el ticket con la memoria del proyecto, la org y el código. Tarda unos dos minutos.'
+            }
+        );
+    }
+
     get isPending() {
         return !!this.record;
     }

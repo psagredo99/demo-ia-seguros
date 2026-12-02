@@ -22,7 +22,7 @@ const UMBRAL_TEXTO = {
 
 const PESTANAS = [
     { value: 'resumen', label: 'Resumen' },
-    { value: 'reglas', label: 'Reglas del pipeline' },
+    { value: 'reglas', label: 'Reglas (solo lectura)' },
     { value: 'integraciones', label: 'Integraciones' }
 ];
 

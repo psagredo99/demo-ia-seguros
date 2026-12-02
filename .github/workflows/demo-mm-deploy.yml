@@ -111,7 +111,12 @@ jobs:
           gh pr comment "$PR" --repo "${{ github.repository }}" --body "$RESULT" || true
           [ "${{ steps.deploy.outcome }}" = "success" ] || exit 0
           ISSUE=$(gh pr view "$PR" --repo "${{ github.repository }}" \
-            --json closingIssuesReferences -q '.closingIssuesReferences[0].number' 2>/dev/null || true)
+            --json closingIssuesReferences -q '.closingIssuesReferences[0].number // empty' 2>/dev/null || true)
+          # Las PR que abre github-actions no quedan enlazadas al issue: se lee "Closes #N" del cuerpo
+          if [ -z "$ISSUE" ]; then
+            ISSUE=$(gh pr view "$PR" --repo "${{ github.repository }}" --json body -q .body 2>/dev/null \
+              | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          fi
           if [ -n "$ISSUE" ] && [ "$ISSUE" != "null" ]; then
             echo "Dev_Request__c for issue #$ISSUE -> Deployed (DEV)"
             printf "List<Dev_Request__c> rs=[SELECT Id FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Status__c=TicketEstado.EN_PRUEBAS; update rs[0];}" "$ISSUE" > /tmp/upd.apex

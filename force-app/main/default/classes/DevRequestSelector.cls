@@ -29,6 +29,7 @@ public inherited sharing class DevRequestSelector {
                 Name,
                 Summary__c,
                 Type__c,
+                Clasificacion__c,
                 Status__c,
                 GitHub_Issue_Number__c,
                 GitHub_URL__c,

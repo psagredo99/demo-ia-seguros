@@ -4,7 +4,7 @@ import { refreshApex } from '@salesforce/apex';
 import createTicket from '@salesforce/apex/TicketController.createTicket';
 import getMyTickets from '@salesforce/apex/TicketController.getMyTickets';
 import closeTicket from '@salesforce/apex/TicketController.closeTicket';
-import { RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, estado, tipoTicket, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
+import { RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, caminoTicket, tipoTicket, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
 const INITIAL_LIMIT = 10;
@@ -377,7 +377,7 @@ export default class TicketPanel extends LightningElement {
     }
 
     decorar(t) {
-        const est = estado(t.Status__c);
+        const camino = caminoTicket(t);
         const tipo = tipoTicket(t.Type__c);
         const issue = t.GitHub_URL__c ? `Issue #${t.GitHub_Issue_Number__c}` : '';
         return {
@@ -385,10 +385,11 @@ export default class TicketPanel extends LightningElement {
             tipo,
             issue,
             hasIssue: !!issue,
-            meta: issue ? `${tipo.label} · ${issue}` : tipo.label,
+            camino,
+            meta: issue ? `${camino.clasificacion.label} · ${issue}` : camino.clasificacion.label,
             eyebrow: issue ? `${t.Name} · ${issue}` : t.Name,
-            statusLabel: est.label,
-            badge: est.badge,
+            statusLabel: camino.estado.label,
+            badge: camino.estado.badge,
             created: t.CreatedDate ? new Date(t.CreatedDate).getTime() : null,
             recordUrl: `/lightning/r/Dev_Request__c/${t.Id}/view`,
             canClose: CERRABLES.includes(t.Status__c)

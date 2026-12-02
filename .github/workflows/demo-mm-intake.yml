@@ -175,6 +175,10 @@ jobs:
             fi
           fi
           echo "::notice::Triage #$ISSUE_NUMBER -> CATEGORY=$CAT TIER=$TIER SCORE=$SCORE GRAVEDAD=${GRAVEDAD:-?}"
+          # Clasificación en el ticket: decide el camino de estados que ve el usuario (consulta o desarrollo)
+          case "$CAT" in consulta) CLASIF=Consulta ;; mejora) CLASIF=Mejora ;; *) CLASIF=Bug ;; esac
+          printf "List<Dev_Request__c> rs=[SELECT Id FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty()){rs[0].Clasificacion__c='%s'; update rs[0];}" "$ISSUE_NUMBER" "$CLASIF" > /tmp/clasif.apex
+          sf apex run -f /tmp/clasif.apex -o demo-dev >/dev/null 2>&1 || echo "::warning::No se pudo guardar la clasificación en el ticket"
           if [ "$CAT" != "consulta" ]; then
             # Gobierno (.github/demo-mm.json): score >= umbral, gravedad crítica, advisor o
             # auto-escalado desactivado → modo asistido; no se lanza el pipeline autónomo.

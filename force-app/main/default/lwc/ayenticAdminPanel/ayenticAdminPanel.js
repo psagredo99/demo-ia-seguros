@@ -7,8 +7,8 @@ import testGitHubConnection from '@salesforce/apex/AyenticAdminController.testGi
 import getTicketCounts from '@salesforce/apex/AyenticAdminController.getTicketCounts';
 import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
 
-// Las reglas viven en GitHub; Salesforce muestra el espejo que escribe el workflow ayentic-config-sync.
-const FICHERO = '.github/ayentic.json';
+// Las reglas viven en GitHub; Salesforce muestra el espejo que escribe el workflow demo-mm-config-sync.
+const FICHERO = '.github/demo-mm.json';
 
 const MODELOS = { 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5' };
 

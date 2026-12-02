@@ -1,21 +1,21 @@
 name: Demo MM · espejo de reglas en Salesforce
 
-# Las reglas del pipeline viven en .github/ayentic.json y se cambian por PR revisada. Cuando el cambio llega a
+# Las reglas del pipeline viven en .github/demo-mm.json y se cambian por PR revisada. Cuando el cambio llega a
 # main (o a mano con "Run workflow"), este workflow escribe los valores efectivos — los mismos que usará
-# ayentic-intake, con sus valores por defecto — en la Custom Setting Ayentic_Config__c de demo-dev (registro de la
+# demo-mm-intake, con sus valores por defecto — en la Custom Setting Ayentic_Config__c de demo-dev (registro de la
 # organización), con la fecha y el commit. La pestaña Administración IA los muestra en solo lectura.
 on:
   push:
     branches: [main]
     paths:
-      - ".github/ayentic.json"
+      - ".github/demo-mm.json"
   workflow_dispatch: {}
 
 permissions:
   contents: read
 
 concurrency:
-  group: ayentic-config-sync
+  group: demo-mm-config-sync
   cancel-in-progress: true
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
       - name: Escribir el espejo en Ayentic_Config__c
         run: |
           # Valores ya validados por el script (solo dígitos, true/false e ids de modelo): seguros dentro del Apex.
-          bash .github/scripts/ayentic-reglas.sh > /tmp/reglas.env
+          bash .github/scripts/demo-mm-reglas.sh > /tmp/reglas.env
           . /tmp/reglas.env
           SHA=$(git rev-parse --short HEAD)
           cat > /tmp/espejo.apex <<EOF

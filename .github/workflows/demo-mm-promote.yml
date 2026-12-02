@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ayentic-promote
+  group: demo-mm-promote
   cancel-in-progress: false
 
 jobs:

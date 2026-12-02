@@ -17,7 +17,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: ayentic-deploy
+  group: demo-mm-deploy
   cancel-in-progress: false
 
 jobs:

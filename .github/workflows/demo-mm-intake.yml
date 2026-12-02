@@ -7,13 +7,13 @@ name: Demo MM · intake (Anthropic)
 #   triage — modelo de triage (MODEL_TRIAGE). Solo el paso 0 (github-issue-intake): memoria del
 #            proyecto (memoria/) → consultas a la org → código → categoría, complejidad y score.
 #            Una consulta se responde aquí y el pipeline termina. El paso "decide" lee
-#            agent-output/pipeline-plan.md y las reglas de .github/ayentic.json (umbral de modo
+#            agent-output/pipeline-plan.md y las reglas de .github/demo-mm.json (umbral de modo
 #            asistido, modelos, auto-escalado y advisor) y comenta el pre-análisis en el issue.
 #   build  — solo bug/mejora. Design → Admin → Developer → Unit Testing → Code Review →
 #            Documentation con el modelo configurado; abre la PR. Uno a la vez en todo el repo.
 #
-# Las reglas se cambian por PR en .github/ayentic.json; Salesforce solo muestra un espejo
-# (workflow ayentic-config-sync).
+# Las reglas se cambian por PR en .github/demo-mm.json; Salesforce solo muestra un espejo
+# (workflow demo-mm-config-sync).
 on:
   issues:
     types: [labeled]
@@ -24,7 +24,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: ayentic-intake-${{ github.event.issue.number }}
+  group: demo-mm-intake-${{ github.event.issue.number }}
   cancel-in-progress: true
 
 jobs:
@@ -46,12 +46,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Reglas del pipeline (.github/ayentic.json)
+      - name: Reglas del pipeline (.github/demo-mm.json)
         run: |
           # Fuente de verdad en el repo (se cambia por PR). El script valida cada valor y aplica los de
           # por defecto si el fichero falta o está mal: umbral 4, desarrollo claude-opus-5-5, triage
           # claude-sonnet-5-5, auto-escalado activado y advisor claude-opus-5-5 activo.
-          bash .github/scripts/ayentic-reglas.sh > /tmp/reglas.env
+          bash .github/scripts/demo-mm-reglas.sh > /tmp/reglas.env
           cat /tmp/reglas.env >> "$GITHUB_ENV"
           echo "::notice::Reglas del pipeline: $(tr '\n' ' ' < /tmp/reglas.env)"
 
@@ -127,7 +127,7 @@ jobs:
         if: steps.guard.outputs.open == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: bash .github/scripts/ayentic-decision.sh
+        run: bash .github/scripts/demo-mm-decision.sh
 
       - name: Decide model and continuation
         id: decide
@@ -163,17 +163,17 @@ jobs:
             if [ "$(jq -r '.advisor_consultado' "$DEC")" = "true" ]; then
               DECISOR="\`claude-sonnet-5-5\` + advisor \`$ADVISOR_MODELO\` ✅ consultado"
             elif [ "$ADVISOR_ACTIVO" = false ]; then
-              DECISOR="\`claude-sonnet-5-5\` (advisor desactivado en .github/ayentic.json)"
+              DECISOR="\`claude-sonnet-5-5\` (advisor desactivado en .github/demo-mm.json)"
             else
               DECISOR="\`claude-sonnet-5-5\` (no consultó al advisor)"
             fi
           fi
           echo "::notice::Triage #$ISSUE_NUMBER -> CATEGORY=$CAT TIER=$TIER SCORE=$SCORE GRAVEDAD=${GRAVEDAD:-?}"
           if [ "$CAT" != "consulta" ]; then
-            # Gobierno (.github/ayentic.json): score >= umbral, gravedad crítica, advisor o
+            # Gobierno (.github/demo-mm.json): score >= umbral, gravedad crítica, advisor o
             # auto-escalado desactivado → modo asistido; no se lanza el pipeline autónomo.
             MOTIVO=""
-            [ "$AUTO_ESCALADO" = false ] && MOTIVO="$MOTIVO · auto-escalado desactivado en .github/ayentic.json"
+            [ "$AUTO_ESCALADO" = false ] && MOTIVO="$MOTIVO · auto-escalado desactivado en .github/demo-mm.json"
             [ "$SCORE" -ge "$UMBRAL_ASISTIDO" ] && MOTIVO="$MOTIVO · score $SCORE ≥ umbral $UMBRAL_ASISTIDO"
             [ "$GRAVEDAD" = "critica" ] && MOTIVO="$MOTIVO · gravedad crítica"
             [ "$FORZAR_ASISTIDO" = true ] && MOTIVO="$MOTIVO · recomendación del advisor"
@@ -266,7 +266,7 @@ jobs:
     runs-on: ubuntu-latest
     # Un solo pipeline pesado a la vez en todo el repo; el triage no espera.
     concurrency:
-      group: ayentic-heavy-pipeline
+      group: demo-mm-heavy-pipeline
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

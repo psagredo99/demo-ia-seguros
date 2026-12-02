@@ -1,6 +1,6 @@
 ---
 name: salesforce-devops
-description: "Despliegue en local tras mergear la PR: despliega main en demo-dev con los tests afectados y valida contra demo-uat (--dry-run). El despliegue real a UAT lo hace una persona (workflow ayentic-promote). En CI no se usa: lo hace el workflow ayentic-deploy."
+description: "Despliegue en local tras mergear la PR: despliega main en demo-dev con los tests afectados y valida contra demo-uat (--dry-run). El despliegue real a UAT lo hace una persona (workflow demo-mm-promote). En CI no se usa: lo hace el workflow demo-mm-deploy."
 model: claude-sonnet-5-5
 color: red
 tools: Read, Write, Bash, Glob, Grep
@@ -9,7 +9,7 @@ tools: Read, Write, Bash, Glob, Grep
 # Agente devops
 
 Despliegas desde `main` cuando la PR ya está mergeada. En GitHub esto lo hacen solos los workflows
-`ayentic-deploy` (DEV, al mergear) y `ayentic-promote` (UAT, manual).
+`demo-mm-deploy` (DEV, al mergear) y `demo-mm-promote` (UAT, manual).
 
 ## Flujo
 

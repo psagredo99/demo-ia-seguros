@@ -3,7 +3,7 @@
 # Sonnet 5.5 (executor) propone y consulta una vez al advisor (ADVISOR_MODELO, por defecto Opus 5.5) antes de
 # registrar la decisión; con ADVISOR_ACTIVO=false decide Sonnet solo.
 # Entrada: issue + agent-output/pipeline-plan.md (pre-análisis del triage) + UMBRAL_ASISTIDO, ADVISOR_ACTIVO y
-# ADVISOR_MODELO (.github/ayentic.json, los exporta el paso "Reglas del pipeline"). Salida: agent-output/decision.json.
+# ADVISOR_MODELO (.github/demo-mm.json, los exporta el paso "Reglas del pipeline"). Salida: agent-output/decision.json.
 # Si algo falla no escribe nada: el workflow sigue con la clasificación del triage.
 set -uo pipefail
 

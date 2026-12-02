@@ -1,6 +1,6 @@
 /**
  * Controlador del LWC ayenticAdminPanel (pestaña Administración IA). Solo lectura y delega: espejo de las reglas
- * del pipeline (viven en GitHub, .github/ayentic.json), prueba de conexión y recuentos de tickets.
+ * del pipeline (viven en GitHub, .github/demo-mm.json), prueba de conexión y recuentos de tickets.
  * El acceso lo da el permission set Ayentic_Admin.
  */
 public with sharing class AyenticAdminController {

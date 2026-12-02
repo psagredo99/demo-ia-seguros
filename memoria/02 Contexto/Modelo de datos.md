@@ -68,9 +68,9 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 - `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 2.000 €, resto Baja.
 - `GitHub_Config__mdt`: repositorio y label donde el panel abre los issues.
 - `Tipologia_Campana__mdt`: por tipología, canal de activación, estado inicial y prioridad por defecto. Renovación (Service, Media) · Retención (Service, Alta) · Fidelización (Marketing Cloud, Baja) · Venta cruzada (Service, Media).
-- **Reglas del pipeline Demo MM: `.github/ayentic.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `ayentic-config-sync` y lo muestra la pestaña *Administración IA*.
+- **Reglas del pipeline Demo MM: `.github/demo-mm.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `demo-mm-config-sync` y lo muestra la pestaña *Administración IA*.
 
-| Campo | Clave en `ayentic.json` | Notas |
+| Campo | Clave en `demo-mm.json` | Notas |
 |---|---|---|
 | `Scoring_Threshold__c` | `umbralAsistido` | Score 1-5 desde el que un bug o mejora va a modo asistido (por defecto 4) |
 | `Default_Model__c` | `modeloDesarrollo` | Diseño y desarrollo (`claude-opus-5-5` o `claude-sonnet-5-5`) |

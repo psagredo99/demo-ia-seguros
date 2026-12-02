@@ -1,6 +1,6 @@
 /**
- * Único punto de lectura de Ayentic_Config__c: espejo de SOLO LECTURA de .github/ayentic.json.
- * Las reglas del pipeline viven en GitHub y se cambian por PR; el workflow ayentic-config-sync escribe aquí el
+ * Único punto de lectura de Ayentic_Config__c: espejo de SOLO LECTURA de .github/demo-mm.json.
+ * Las reglas del pipeline viven en GitHub y se cambian por PR; el workflow demo-mm-config-sync escribe aquí el
  * registro de la organización cuando el cambio llega a main. Nada en Salesforce las edita.
  */
 public with sharing class AyenticConfig {

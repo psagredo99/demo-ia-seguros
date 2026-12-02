@@ -3,7 +3,7 @@
     <apiVersion>64.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Administración IA (Demo MM)</masterLabel>
-    <description>Resumen del pipeline Demo MM, reglas en solo lectura (espejo de .github/ayentic.json) e integraciones.</description>
+    <description>Resumen del pipeline Demo MM, reglas en solo lectura (espejo de .github/demo-mm.json) e integraciones.</description>
     <targets>
         <target>lightning__Tab</target>
         <target>lightning__AppPage</target>

@@ -121,7 +121,8 @@ jobs:
                  número de issue para no duplicarlo).
               5. Escribe agent-output/pipeline-plan.md con el formato documentado. La línea
                  **Complejidad:** debe ser parseable, p. ej. `**Complejidad:** medium (score 3)`.
-              6. CONSULTA: escribe una respuesta PROPUESTA en español (no es una resolución):
+              6. CONSULTA: escribe una respuesta PROPUESTA en español (no es una resolución), corta y con
+                 el formato del agente (conclusión, viñetas y «Qué puedes hacer:», sin nombres técnicos):
                  Dev_Request__c a 'Answer Proposed' + Resolution__c, label `respuesta-propuesta` y
                  comentario en el issue. Sin rama ni PR.
                  >>> NUNCA cierres el issue (nada de `gh issue close`). Lo cierra el usuario cuando

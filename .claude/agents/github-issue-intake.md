@@ -185,8 +185,24 @@ Apunta el `DR-xxxx` del debug: va en el plan y en la nota del ticket.
 
 Sin rama, sin PR, sin despliegue. Propones una respuesta y el usuario la confirma.
 
-1. Escribe la respuesta en español, clara y breve: qué pasa, por qué no es un defecto y qué debe hacer.
-   Cita los datos concretos (registros, permisos) y las notas de la memoria en las que te basas.
+1. Escribe la respuesta para el usuario de negocio: corta y fácil de leer de un vistazo. La ficha del
+   ticket la pinta con este formato (conclusión destacada, viñetas y subtítulo), así que respétalo:
+
+   ```
+   Baja es correcta: SIN-000020 reclama 1.840 € y la prioridad Media empieza en 2.000 €.
+   - Alta desde 10.000 €, Media desde 2.000 €, Baja por debajo.
+   Qué puedes hacer:
+   - Cambiar la prioridad a mano si el siniestro es relevante por otro motivo.
+   - Pedir una mejora para bajar el umbral de Media (afecta a todos los siniestros).
+   ```
+
+   - Línea 1: la conclusión en una frase de 20 palabras como mucho (qué pasa y si es correcto).
+   - Después, de 1 a 3 viñetas «- » con los datos que lo justifican; luego `Qué puedes hacer:` y de 1 a
+     3 viñetas con acciones concretas.
+   - 70 palabras en total como mucho. Sin nombres técnicos (`__c`, `__mdt`, clases, permission sets
+     por su API): «la configuración de umbrales de prioridad», «el permiso de tramitador». Las fuentes
+     técnicas ya van en el pre-análisis del issue. Ni negritas ni tablas: solo «- ».
+   - En el Apex del paso 2, cada salto de línea como `\n` y las comillas simples escapadas (`\'`).
 2. Ticket a respuesta propuesta (NO a `Done`):
    ```bash
    cat > /tmp/answer.apex <<'APEX'

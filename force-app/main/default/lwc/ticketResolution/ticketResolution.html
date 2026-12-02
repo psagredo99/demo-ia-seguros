@@ -8,7 +8,20 @@
                 </svg>
                 <div>
                     <p class="c-alert__title">Respuesta propuesta</p>
-                    <p class="c-alert__text">{answer}</p>
+                    <div class="c-answer">
+                        <template for:each={answerBlocks} for:item="b">
+                            <div key={b.key} class={b.css}>
+                                <template lwc:if={b.items}>
+                                    <ul>
+                                        <template for:each={b.items} for:item="it">
+                                            <li key={it.key}>{it.text}</li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:else>{b.text}</template>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </div>
 
@@ -73,7 +86,20 @@
                         Ticket resuelto <span class="c-badge c-badge_done">{resolutionType}</span>
                     </p>
                     <template lwc:if={answer}>
-                        <p class="c-alert__text">{answer}</p>
+                        <div class="c-answer">
+                            <template for:each={answerBlocks} for:item="b">
+                                <div key={b.key} class={b.css}>
+                                    <template lwc:if={b.items}>
+                                        <ul>
+                                            <template for:each={b.items} for:item="it">
+                                                <li key={it.key}>{it.text}</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template lwc:else>{b.text}</template>
+                                </div>
+                            </template>
+                        </div>
                     </template>
                 </div>
             </div>

@@ -51,6 +51,35 @@ export default class TicketResolution extends LightningElement {
         return this.record ? getFieldValue(this.record, RESOLUTION) : null;
     }
 
+    // Formato mínimo que pide el triage: 1.ª línea = conclusión, «- » = viñeta, línea acabada en «:» = subtítulo.
+    // Un texto sin ese formato sale como párrafos.
+    get answerBlocks() {
+        const bloques = [];
+        (this.answer || '')
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .forEach((l, i) => {
+                if (l.startsWith('- ')) {
+                    let lista = bloques[bloques.length - 1];
+                    if (!lista || !lista.items) {
+                        lista = { key: `b${i}`, css: 'c-answer__list', items: [] };
+                        bloques.push(lista);
+                    }
+                    lista.items.push({ key: `i${i}`, text: l.slice(2) });
+                } else {
+                    let css = 'c-answer__text';
+                    if (i === 0) {
+                        css = 'c-answer__lead';
+                    } else if (l.endsWith(':')) {
+                        css = 'c-answer__heading';
+                    }
+                    bloques.push({ key: `b${i}`, css, text: l });
+                }
+            });
+        return bloques;
+    }
+
     get resolutionType() {
         return (this.record && getFieldValue(this.record, RESOLUTION_TYPE)) || 'Resuelto';
     }

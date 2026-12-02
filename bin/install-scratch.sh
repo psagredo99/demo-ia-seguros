@@ -10,7 +10,7 @@ UAT=${3:-demo-uat}
 sf org delete scratch -p -o "$ALIAS" &>/dev/null || true
 sf org create scratch -f config/project-scratch-def.json -a "$ALIAS" -v "$DEVHUB" -d -y 7 -w 15
 ADMIN=$(sf org display -o "$ALIAS" --json | grep -oE '"username": *"[^"]+' | grep -oE '[^"]+$')
-sf data update record -s User -w "Username=$ADMIN" -v "FirstName=Sergio LastName=Prieto TimeZoneSidKey=Europe/Madrid LocaleSidKey=es_ES" -o "$ALIAS"
+sf data update record -s User -w "Username=$ADMIN" -v "FirstName=Sergio LastName=Prieto TimeZoneSidKey=Europe/Madrid LocaleSidKey=es_ES LanguageLocaleKey=es" -o "$ALIAS"
 sf project deploy start -o "$ALIAS" -w 15
 sf org assign permset -n Seguros_Tramitador -n Asistente_IA -n Tickets_Ayentic -o "$ALIAS"
 sf apex run -f scripts/apex/seed.apex -o "$ALIAS"

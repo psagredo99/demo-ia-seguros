@@ -11,7 +11,7 @@ Un único comentario por PR. Se publica tras el diseño y se edita al terminar c
 - **Pipeline:** ⏭️ saltado (según pipeline-plan.md) · ✅ hecho · 🟡 con avisos · ❌ fallo · ⏳ pendiente.
 
 ```markdown
-## 🤖 Ayentic · PR del issue #<n>
+## 🤖 Demo MM · PR del issue #<n>
 **<título>** · ticket `DR-xxxx`
 
 ### 📝 Resumen de cambios

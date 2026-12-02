@@ -9,7 +9,7 @@ public inherited sharing class DevRequestSelector {
      */
     public Dev_Request__c selectById(Id ticketId) {
         return [
-            SELECT Id, Name, Status__c, GitHub_Issue_Number__c, GitHub_URL__c
+            SELECT Id, Name, Status__c, Resolution__c, Resolution_Type__c, GitHub_Issue_Number__c, GitHub_URL__c
             FROM Dev_Request__c
             WHERE Id = :ticketId
             WITH USER_MODE
@@ -29,6 +29,7 @@ public inherited sharing class DevRequestSelector {
                 Name,
                 Summary__c,
                 Type__c,
+                Clasificacion__c,
                 Status__c,
                 GitHub_Issue_Number__c,
                 GitHub_URL__c,
@@ -41,6 +42,23 @@ public inherited sharing class DevRequestSelector {
             ORDER BY CreatedDate DESC
             LIMIT 50
         ];
+    }
+
+    /**
+     * Recuento de tickets por estado (salud del sistema).
+     * @return número de tickets por valor de Status__c
+     */
+    public Map<String, Integer> countByStatus() {
+        Map<String, Integer> porEstado = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT Status__c estado, COUNT(Id) total
+            FROM Dev_Request__c
+            WITH USER_MODE
+            GROUP BY Status__c
+        ]) {
+            porEstado.put((String) ar.get('estado'), (Integer) ar.get('total'));
+        }
+        return porEstado;
     }
 
     /**

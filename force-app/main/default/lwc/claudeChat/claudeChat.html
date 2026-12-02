@@ -1,7 +1,7 @@
 <template>
     <div class="c-chat">
         <header class="c-header">
-            <div class="c-avatar c-avatar_lg" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="small" variant="inverse" alternative-text=""></lightning-icon></div>
+            <div class="c-avatar c-avatar_lg" aria-hidden="true"><img class="c-avatar__img" src={logoFlor} alt="" /></div>
             <div class="c-header-text">
                 <div class="c-title">Asistente funcional</div>
                 <div class="c-subtitle">Registros · Configuración · Código y automatizaciones</div>
@@ -14,7 +14,7 @@
         <div class="c-scroll" role="log" aria-live="polite" aria-label="Conversación con el asistente" onclick={onScrollClick}>
             <template if:true={isEmpty}>
                 <div class="c-welcome">
-                    <div class="c-avatar c-avatar_xl" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="medium" variant="inverse" alternative-text=""></lightning-icon></div>
+                    <div class="c-avatar c-avatar_xl" aria-hidden="true"><img class="c-avatar__img" src={logoFlor} alt="" /></div>
                     <h2 class="c-welcome-title">¿En qué te ayudo?</h2>
                     <p class="c-welcome-text">Consulto el entorno en directo y cito de dónde sale cada dato. Si algo no consta, te lo digo en lugar de inventarlo.</p>
                     <ul class="c-sources">
@@ -43,7 +43,7 @@
             <template for:each={items} for:item="m">
                 <div key={m.id} class={m.rowCls}>
                     <template if:false={m.isUser}>
-                        <div class="c-avatar" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="x-small" variant="inverse" alternative-text=""></lightning-icon></div>
+                        <div class="c-avatar" aria-hidden="true"><img class="c-avatar__img" src={logoFlor} alt="" /></div>
                     </template>
                     <div class="c-col">
                         <div class={m.bubbleCls} lwc:dom="manual" data-id={m.id}></div>
@@ -70,7 +70,7 @@
 
             <template if:true={busy}>
                 <div class="c-row c-row_agent" role="status" aria-live="polite">
-                    <div class="c-avatar" aria-hidden="true"><lightning-icon icon-name="utility:chat" size="x-small" variant="inverse" alternative-text=""></lightning-icon></div>
+                    <div class="c-avatar" aria-hidden="true"><img class="c-avatar__img" src={logoFlor} alt="" /></div>
                     <div class="c-col">
                         <div class="c-bubble c-bubble_agent c-typing">
                             <span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span>

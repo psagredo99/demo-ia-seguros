@@ -50,7 +50,7 @@ Oferta de una campaña a un asegurado sobre una póliza; se ve en la ficha del c
 El gestor que la trabaja es su `Owner`.
 
 ## Dev_Request__c · Ticket
-Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (label `ayentic`) que procesa el pipeline de agentes Ayentic; los workflows devuelven aquí el estado.
+Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (label `demo-mm`) que procesa el pipeline de agentes Demo MM; los workflows devuelven aquí el estado.
 | Campo | Notas |
 |---|---|
 | `Name` | Autonumérico `DR-0000` |
@@ -59,10 +59,25 @@ Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (la
 | `GitHub_Issue_Number__c`, `GitHub_URL__c` | Issue vinculado |
 | `Resolution__c`, `Resolution_Type__c` | Respuesta propuesta o resolución al cerrar |
 
+En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y cerrado) o la **rechaza** con motivo obligatorio (En revisión, se relanza el triage y se trata como defecto confirmado). Ficha: `Ticket_Record_Page`.
+
+## Ayentic_Integration__c · Integración Demo MM
+Última prueba de conexión por integración (hoy solo `Name` = GitHub): `Last_Test_Status__c` (ok/error) y `Last_Test_Date__c`. Sin secretos: el token va en la Named Credential `GitHub_API`. Jira, ServiceNow, Slack y Azure DevOps se muestran como "Disponible", sin configuración guardada.
+
 ## Configuración
 - `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 2.000 €, resto Baja.
 - `GitHub_Config__mdt`: repositorio y label donde el panel abre los issues.
 - `Tipologia_Campana__mdt`: por tipología, canal de activación, estado inicial y prioridad por defecto. Renovación (Service, Media) · Retención (Service, Alta) · Fidelización (Marketing Cloud, Baja) · Venta cruzada (Service, Media).
+- **Reglas del pipeline Demo MM: `.github/demo-mm.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `demo-mm-config-sync` y lo muestra la pestaña *Administración IA*.
+
+| Campo | Clave en `demo-mm.json` | Notas |
+|---|---|---|
+| `Scoring_Threshold__c` | `umbralAsistido` | Score 1-5 desde el que un bug o mejora va a modo asistido (por defecto 4) |
+| `Default_Model__c` | `modeloDesarrollo` | Diseño y desarrollo (`claude-opus-5-5` o `claude-sonnet-5-5`) |
+| `Triage_Model__c` | `modeloTriage` | Triage y agentes ligeros |
+| `Auto_Escalate__c` | `autoEscalado` | Desactivado = todo bug o mejora a modo asistido |
+| `Advisor_Enabled__c`, `Advisor_Model__c` | `advisor.activo`, `advisor.modelo` | Advisor de la decisión; inactivo = decide Sonnet solo |
+| `Last_Sync__c`, `Commit_SHA__c` | — | Fecha de la sincronización y SHA corto del commit. Vacío = nunca sincronizado |
 
 ## Mapa del código
 - `PolizaEstado`, `SiniestroEstado` — valores de estado
@@ -71,7 +86,10 @@ Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (la
 - `SiniestroTrigger` → `SiniestroTriggerHandler` — reglas de alta y cambio de siniestros
 - `ResumenAseguradoController` → LWC `resumenAsegurado` — vista 360 del asegurado (pólizas, siniestros y acciones comerciales abiertas)
 - `ClaudeChatController` + `ClaudeChatHerramientas` → LWC `claudeChat` — asistente con IA para funcionales (solo lectura: sin DML, consultas en `USER_MODE`)
-- `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Ayentic
+- `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Demo MM
+- LWC `devRequestBanner` + `ticketResolution` — ficha del ticket (camino, issue, aceptar o rechazar la respuesta); `ticketResolution` también dentro de `ticketPanel`
+- `AyenticAdminController` → `AyenticConfig` (lee el espejo de `Ayentic_Config__c`) y `AyenticAdminService` (+ `AyenticIntegrationSelector`: prueba de GitHub) → LWC `ayenticAdminPanel` — pestaña *Administración IA*, solo lectura
+- `c/ayenticUi` (estados y tipos de ticket, carga de la fuente) y `c/ayenticStyles` (estilo daisyUI 5 con tema Ayesa en CSS) — módulos LWC comunes; fuente Montserrat en el recurso estático `Montserrat`
 
 ## Permisos
 | Permission set | Quién | Acceso |
@@ -80,3 +98,4 @@ Petición de un usuario desde la pestaña *Tickets*. Abre un issue de GitHub (la
 | `Seguros_Consulta` | Consulta | Solo lectura |
 | `Asistente_IA` | Quien usa el asistente | Llamadas a la API de Claude |
 | `Tickets_Ayentic` | Quien abre tickets | Pestaña *Tickets* y llamadas a GitHub |
+| `Ayentic_Admin` | Administrador del pipeline | Pestaña *Administración IA* (solo lectura) y prueba de GitHub |

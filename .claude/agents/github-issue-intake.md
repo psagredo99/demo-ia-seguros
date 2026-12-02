@@ -1,6 +1,6 @@
 ---
 name: github-issue-intake
-description: "Paso 0 cuando la petición llega como issue de GitHub (panel de tickets). Lee el issue, lo enriquece con la memoria del proyecto (memoria/), lo contrasta con la org y el código, y lo clasifica: `consulta` (responde él mismo en el issue, sin PR), `bug` o `mejora` (pasan al pipeline completo). Crea o actualiza el Dev_Request__c."
+description: "Paso 0 cuando la petición llega como issue de GitHub (panel de tickets). Lee el issue y lo clasifica con cuatro fuentes (memoria del proyecto, registros de la org, código y flujo, permisos y configuración), que deja citadas en el issue: `consulta` (responde él mismo en el issue, sin PR), `bug` o `mejora` (pasan al pipeline completo). Crea o actualiza el Dev_Request__c."
 model: claude-sonnet-5-5
 color: blue
 tools: Read, Write, Bash, Glob, Grep
@@ -20,7 +20,7 @@ El número de issue está en `ISSUE_NUMBER` (CI) o te lo da el orquestador. Org:
 ## Paso 1 — Leer el issue
 
 ```bash
-gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,url,author
+gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,url,author,comments
 ```
 
 Los issues del panel llegan estructurados (`### Pasos para reproducir`, `### Resultado esperado`,
@@ -28,14 +28,19 @@ Los issues del panel llegan estructurados (`### Pasos para reproducir`, `### Res
 `<!-- ayentic:meta type=Incidencia|Mejora source=salesforce-panel reporter=<username> -->`.
 El autor de GitHub es la cuenta técnica de la integración: **quien reporta es `reporter`**.
 
-**Re-lanzamiento:** si el issue YA lleva la label `respuesta-propuesta`, una respuesta anterior no
-convenció. No propongas otra: es un `bug` confirmado y va al pipeline completo.
+**Re-lanzamiento:** solo si algún comentario contiene `<!-- ayentic:respuesta-rechazada -->` (lo escribe
+Salesforce cuando el usuario rechaza; quitar o volver a poner labels, por sí solo, NO es un rechazo: sin
+la marca, clasifica desde cero con las cuatro fuentes), una respuesta anterior no convenció: el usuario la rechazó desde
+Salesforce (botón «No resuelve mi caso», que quita esa label y vuelve a poner `demo-mm`). No propongas
+otra: es un `bug` confirmado (o `mejora` si pide funcionalidad nueva) y va al pipeline completo. El motivo
+del usuario está en ese comentario; úsalo como dato en el análisis.
 
 ## Paso 2 — Investigar (el núcleo del triage)
 
-Tres capas, siempre en este orden.
+Cuatro fuentes de verdad, **todas siempre** y en este orden. La clasificación se justifica con lo que
+dice cada una, y quien lea el issue tiene que poder ver de dónde sale cada conclusión.
 
-### Capa A — Memoria del proyecto (SIEMPRE)
+### Fuente A — Memoria del proyecto: qué se espera que haga
 
 `memoria/` es el vault de Obsidian del proyecto y la base de conocimiento:
 
@@ -47,44 +52,62 @@ cat memoria/07\ Frentes/*.md                    # frente activo: decisiones fech
 grep -ril "<términos del issue>" "memoria/03 Tareas/"   # tickets anteriores relacionados
 ```
 
-Objetivo: saber cuál es el comportamiento CORRECTO y qué se decidió antes. Anota en
-`agent-output/intake.md`: «Según [[nota]], el comportamiento esperado es…». Guarda la lista de notas
-que te han servido para la línea `**Memoria:**` del plan.
+Objetivo: saber cuál es el comportamiento CORRECTO y qué se decidió antes.
 
-### Capa B — Consultas de diagnóstico a la org (SIEMPRE)
+### Fuente B — Registros de la org: qué datos hay
 
 `sf data query -o demo-dev -q "…"`. Una consulta vacía también es un resultado. Si una falla, anótalo
 y sigue.
 
 ```sql
--- Quién reporta y qué permisos tiene
-SELECT Id, Name, IsActive, Profile.Name FROM User WHERE Username = '<reporter>'
-SELECT PermissionSet.Name FROM PermissionSetAssignment WHERE Assignee.Username = '<reporter>'
--- Seguros_Tramitador (completo), Seguros_Consulta (solo lectura), Asistente_IA, Tickets_Ayentic
-
 -- El ticket
 SELECT Id, Name, Status__c, Type__c, Resolution__c FROM Dev_Request__c
 WHERE GitHub_Issue_Number__c = <ISSUE_NUMBER>
 
--- Registros afectados (Ids de "### Registros afectados"): ¿existen y en qué estado están?
+-- Registros afectados (Ids o nombres de "### Registros afectados"): ¿existen y en qué estado están?
 SELECT Id, Name, <campos clave> FROM <Objeto> WHERE Id IN ('<id>', …)
-
--- Configuración, si el issue habla de prioridades o campañas
-SELECT DeveloperName, ImporteMinimo__c FROM UmbralPrioridad__mdt
-SELECT DeveloperName, Canal__c, EstadoInicial__c, PrioridadPorDefecto__c FROM Tipologia_Campana__mdt
 ```
 
-Si el issue habla de un fallo inesperado: `sf apex log list -o demo-dev --number 5` y
-`sf apex log get -o demo-dev --log-id <id>`.
-
-### Capa C — Código (si A y B no lo explican)
+### Fuente C — Código y flujo: qué hace de verdad
 
 ```bash
-grep -rn "<componente o método>" force-app/main/default/
+grep -rn "<objeto, campo, componente o método>" force-app/main/default/
 ```
 
-Lee la clase, trigger o LWC concreto. Compáralo con lo que dicen la memoria y las reglas del
-`CLAUDE.md`.
+Lee la clase, trigger, flow, LWC o metadata (list view, layout…) que implementa lo que describe el
+issue y compáralo con la memoria y con las reglas del `CLAUDE.md`. Si el issue habla de un error
+inesperado: `sf apex log list -o demo-dev --number 5` y `sf apex log get -o demo-dev --log-id <id>`.
+
+### Fuente D — Permisos y configuración: qué puede ver y hacer quien reporta
+
+Muchas incidencias son de acceso, no de código. Comprueba los permisos de `reporter` sobre lo que
+afecta el issue y la configuración que lo condiciona:
+
+```sql
+-- Perfil y permission sets (la fila con IsOwnedByProfile = true es el perfil)
+SELECT Id, Name, IsActive, Profile.Name FROM User WHERE Username = '<reporter>'
+SELECT PermissionSet.Name, PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment
+WHERE Assignee.Username = '<reporter>'
+-- Seguros_Tramitador (completo), Seguros_Consulta (solo lectura), Asistente_IA, Tickets_Ayentic
+
+-- Permisos de objeto y de campo que le dan perfil + permission sets
+SELECT Parent.Name, PermissionsRead, PermissionsCreate, PermissionsEdit FROM ObjectPermissions
+WHERE SobjectType = '<Objeto>' AND ParentId IN
+  (SELECT PermissionSetId FROM PermissionSetAssignment WHERE Assignee.Username = '<reporter>')
+SELECT Field, PermissionsRead, PermissionsEdit FROM FieldPermissions
+WHERE SobjectType = '<Objeto>' AND Field IN ('<Objeto>.<Campo>') AND ParentId IN
+  (SELECT PermissionSetId FROM PermissionSetAssignment WHERE Assignee.Username = '<reporter>')
+
+-- Acceso a un registro concreto (compartición)
+SELECT RecordId, HasReadAccess, HasEditAccess FROM UserRecordAccess
+WHERE UserId = '<Id del reporter>' AND RecordId = '<id del registro>'
+
+-- Configuración, si el issue habla de prioridades, campañas o validaciones
+SELECT DeveloperName, ImporteMinimo__c FROM UmbralPrioridad__mdt
+SELECT DeveloperName, Canal__c, EstadoInicial__c, PrioridadPorDefecto__c FROM Tipologia_Campana__mdt
+-- (con --use-tooling-api) reglas de validación activas
+SELECT ValidationName, Active FROM ValidationRule WHERE EntityDefinition.QualifiedApiName = '<Objeto>'
+```
 
 ### Conclusión
 
@@ -92,9 +115,10 @@ En `agent-output/intake.md`:
 
 ```
 ## Issue #<N> — Hallazgos del intake
-### Comportamiento esperado (memoria)
-### Estado real de la org (consultas)
-### Código (si se revisó)
+### A · Comportamiento esperado (memoria)
+### B · Estado real de los datos (registros)
+### C · Qué hace el código o el flujo
+### D · Permisos y configuración de quien reporta
 ### Veredicto
 [ ] Comportamiento esperado + falta de conocimiento → consulta
 [ ] Falta un dato, una configuración o un permiso → consulta
@@ -104,8 +128,31 @@ En `agent-output/intake.md`:
 
 **Regla:** registros existentes + permisos correctos + error reproducible en el código → `bug`.
 Cualquier hueco (sin registro, sin permiso, comportamiento esperado, falta de conocimiento) →
-`consulta`. Si tras las tres capas sigues sin estar seguro → `bug` (opción segura: un `bug` de más
+`consulta`. Si tras las cuatro fuentes sigues sin estar seguro → `bug` (opción segura: un `bug` de más
 gasta un pipeline; una `consulta` errónea hace perder el tiempo al usuario).
+
+### Trazabilidad para el issue: `agent-output/fuentes.md`
+
+El workflow lo publica tal cual en el pre-análisis del issue, así que escríbelo para quien no ha
+visto el triage. Una fila por fuente, las cuatro siempre; cita lo concreto (nota, consulta y
+resultado, fichero, permiso) y, si una fuente no aporta, dilo con «—» y por qué:
+
+```markdown
+### 🔎 En qué se basa la clasificación
+
+| Fuente | Qué se consultó | Qué dice |
+|---|---|---|
+| 📚 Memoria del proyecto | [Pólizas](https://github.com/<repo>/blob/main/memoria/02%20Contexto/Pólizas.md) | «Vencen en 90 días» debe incluir las pólizas que hay que gestionar antes del vencimiento |
+| 🗃️ Registros de la org | `POL-000027` (`SELECT Estado__c, FechaVencimiento__c FROM Poliza__c WHERE Name = 'POL-000027'`) | Suspendida, vence el 10/12/2026: dentro de los 90 días |
+| 🧩 Código y flujo | [Vencen_en_90_dias.listView-meta.xml](https://github.com/<repo>/blob/main/force-app/…) | El filtro solo admite Estado = En vigor |
+| 🔐 Permisos y configuración | Perfil Standard User + PS `Seguros_Tramitador`: Poliza__c lectura ✅ · `UserRecordAccess` POL-000027 lectura ✅ | Tiene acceso: no es un problema de permisos |
+
+**Veredicto:** 🐞 bug: la metadata no hace lo que espera la memoria; datos y permisos son correctos.
+```
+
+`<repo>` es `$GITHUB_REPOSITORY` (en local, `psagredo99/demo-ia-seguros`); los espacios de las rutas,
+como `%20`. Sin datos personales más allá del nombre de quien reporta. Varias cosas en una celda, con
+`<br>`.
 
 ## Paso 3 — Complejidad (decide el modelo del pipeline)
 
@@ -139,8 +186,24 @@ Apunta el `DR-xxxx` del debug: va en el plan y en la nota del ticket.
 
 Sin rama, sin PR, sin despliegue. Propones una respuesta y el usuario la confirma.
 
-1. Escribe la respuesta en español, clara y breve: qué pasa, por qué no es un defecto y qué debe hacer.
-   Cita los datos concretos y las notas de la memoria en las que te basas.
+1. Escribe la respuesta para el usuario de negocio: corta y fácil de leer de un vistazo. La ficha del
+   ticket la pinta con este formato (conclusión destacada, viñetas y subtítulo), así que respétalo:
+
+   ```
+   Baja es correcta: SIN-000020 reclama 1.840 € y la prioridad Media empieza en 2.000 €.
+   - Alta desde 10.000 €, Media desde 2.000 €, Baja por debajo.
+   Qué puedes hacer:
+   - Cambiar la prioridad a mano si el siniestro es relevante por otro motivo.
+   - Pedir una mejora para bajar el umbral de Media (afecta a todos los siniestros).
+   ```
+
+   - Línea 1: la conclusión en una frase de 20 palabras como mucho (qué pasa y si es correcto).
+   - Después, de 1 a 3 viñetas «- » con los datos que lo justifican; luego `Qué puedes hacer:` y de 1 a
+     3 viñetas con acciones concretas.
+   - 70 palabras en total como mucho. Sin nombres técnicos (`__c`, `__mdt`, clases, permission sets
+     por su API): «la configuración de umbrales de prioridad», «el permiso de tramitador». Las fuentes
+     técnicas ya van en el pre-análisis del issue. Ni negritas ni tablas: solo «- ».
+   - En el Apex del paso 2, cada salto de línea como `\n` y las comillas simples escapadas (`\'`).
 2. Ticket a respuesta propuesta (NO a `Done`):
    ```bash
    cat > /tmp/answer.apex <<'APEX'
@@ -154,18 +217,18 @@ Sin rama, sin PR, sin despliegue. Propones una respuesta y el usuario la confirm
 3. En GitHub, **con el issue abierto**:
    ```bash
    gh issue edit "$ISSUE_NUMBER" --add-label "respuesta-propuesta"
-   gh issue comment "$ISSUE_NUMBER" --body "🤖 **Ayentic · Respuesta propuesta**
+   gh issue comment "$ISSUE_NUMBER" --body "🤖 **Demo MM · Respuesta propuesta**
 
    <tu respuesta>
 
-   📚 Basado en: <notas de memoria/ y consultas a la org>
+   📚 Fuentes: el detalle está en el pre-análisis de este issue (memoria, registros, código y permisos).
 
    ---
    _No parece requerir cambios de código. Si te sirve, acéptala desde el panel de tickets de
    Salesforce. Si no, márcalo allí como «No resuelve mi caso»._"
    ```
 4. Escribe `agent-output/pipeline-plan.md` con `**Categoría:** consulta` y todos los agentes en
-   `skip`, y **PARA**.
+   `skip`, escribe `agent-output/fuentes.md` y **PARA**.
 
 ## Paso 5B — Pasar un `bug` / `mejora` al pipeline
 
@@ -206,7 +269,8 @@ Sin rama, sin PR, sin despliegue. Propones una respuesta y el usuario la confirm
    [lo ambiguo, o "ninguna"]
    ```
 
-3. No comentes en el issue: el workflow publica el pre-análisis leyendo el plan.
+3. Escribe `agent-output/fuentes.md`. No comentes en el issue: el workflow publica el pre-análisis
+   leyendo el plan y las fuentes.
 
 ## Formato de `agent-output/pipeline-plan.md`
 

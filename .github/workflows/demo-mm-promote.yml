@@ -1,4 +1,4 @@
-name: Ayentic · promote DEV → UAT
+name: Demo MM · promote DEV → UAT
 
 # Promoción MANUAL de main a demo-uat: la lanza una persona desde Actions (workflow_dispatch)
 # escribiendo DESPLEGAR. Primero valida (dry-run + tests) y después despliega. El job de
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ayentic-promote
+  group: demo-mm-promote
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --global @salesforce/cli@latest
+      - run: npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
       - name: Authenticate to demo-uat
         env:
           SF_UAT_AUTH_URL: ${{ secrets.SF_UAT_AUTH_URL }}
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --global @salesforce/cli@latest
+      - run: npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
       - name: Authenticate to demo-uat and demo-dev
         env:
           SF_UAT_AUTH_URL: ${{ secrets.SF_UAT_AUTH_URL }}

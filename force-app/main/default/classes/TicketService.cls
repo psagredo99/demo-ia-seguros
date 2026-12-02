@@ -1,9 +1,12 @@
 /**
- * Tickets del panel: issue de GitHub estructurado (lo procesa el pipeline Ayentic) + Dev_Request__c.
+ * Tickets del panel: issue de GitHub estructurado (lo procesa el pipeline Demo MM) + Dev_Request__c.
  * Callouts SIEMPRE antes del DML: Salesforce no permite un callout después de un DML.
  */
 public with sharing class TicketService {
     private static final String LABEL_RESPUESTA = 'respuesta-propuesta';
+    /** Marca que el intake busca en los comentarios del issue (ver demo-mm-intake.yml). */
+    public static final String MARCA_RECHAZO = '<!-- ayentic:respuesta-rechazada -->';
+    private static final String TIPO_SIN_ACCION = 'Sin acción requerida';
     private static final String NL = '\n';
 
     /**
@@ -44,20 +47,71 @@ public with sharing class TicketService {
     }
 
     /**
-     * Comenta la resolución en el issue, lo cierra y marca el ticket como resuelto.
+     * Cierre manual desde el panel: comenta la resolución, cierra el issue y resuelve el ticket.
      * @param ticketId Id del ticket
      * @param tipo tipo de resolución
      * @param nota nota opcional
      */
     public static void cerrar(Id ticketId, String tipo, String nota) {
-        Dev_Request__c ticket = new DevRequestSelector().selectById(ticketId);
+        String comentario = '**Resolución:** ' + (String.isNotBlank(tipo) ? tipo : 'Sin especificar');
+        if (String.isNotBlank(nota)) {
+            comentario += NL + NL + nota;
+        }
+        comentario += NL + NL + '_Cerrado desde el panel de Salesforce._';
+        resolver(new DevRequestSelector().selectById(ticketId), tipo, nota, comentario);
+    }
+
+    /**
+     * La respuesta propuesta sirve: el ticket pasa a Resuelto y se comenta y cierra el issue.
+     * @param ticketId Id del ticket (en Respuesta propuesta)
+     */
+    public static void aceptarRespuesta(Id ticketId) {
+        Dev_Request__c ticket = conRespuestaPropuesta(ticketId);
+        String tipo = String.isNotBlank(ticket.Resolution_Type__c) ? ticket.Resolution_Type__c : TIPO_SIN_ACCION;
+        resolver(
+            ticket,
+            tipo,
+            ticket.Resolution__c,
+            '✅ Respuesta aceptada por **' + UserInfo.getName() + '** desde Salesforce. Se cierra el issue.'
+        );
+    }
+
+    /**
+     * La respuesta propuesta no resuelve el caso: comenta el motivo, quita `respuesta-propuesta` y relanza
+     * el triage (quitar y volver a poner la label de intake). La marca MARCA_RECHAZO le dice al intake que
+     * es un defecto confirmado: no puede volver a responderlo como consulta.
+     * @param ticketId Id del ticket (en Respuesta propuesta)
+     * @param motivo por qué no resuelve el caso (obligatorio)
+     */
+    public static void rechazarRespuesta(Id ticketId, String motivo) {
+        if (String.isBlank(motivo)) {
+            throw new IllegalArgumentException('Indica por qué la respuesta no resuelve tu caso.');
+        }
+        Dev_Request__c ticket = conRespuestaPropuesta(ticketId);
         if (ticket.GitHub_Issue_Number__c != null) {
             Integer issue = ticket.GitHub_Issue_Number__c.intValue();
-            String comentario = '**Resolución:** ' + (String.isNotBlank(tipo) ? tipo : 'Sin especificar');
-            if (String.isNotBlank(nota)) {
-                comentario += NL + NL + nota;
-            }
-            comentario += NL + NL + '_Cerrado desde el panel de Salesforce._';
+            GitHubService.commentIssue(
+                issue,
+                MARCA_RECHAZO + NL +
+                '❌ **Respuesta rechazada** por **' + UserInfo.getName() + '** desde Salesforce: no resuelve su caso.' +
+                NL + NL + '> ' + motivo.trim().replace(NL, NL + '> ') +
+                NL + NL + '_Se relanza el triage: el rechazo confirma que es un defecto real._'
+            );
+            GitHubService.removeLabel(issue, LABEL_RESPUESTA);
+            GitHubService.removeLabel(issue, GitHubConfig.label());
+            GitHubService.addLabels(issue, new List<String>{ GitHubConfig.label() });
+        }
+        ticket.Status__c = TicketEstado.EN_REVISION;
+        ticket.Resolution__c = null;
+        ticket.Resolution_Type__c = null;
+        ticket.Clasificacion__c = null; // vuelve al triage: lo reclasificará como desarrollo
+        update as user ticket;
+    }
+
+    /** Callouts (comentario y cierre del issue) y después el DML que resuelve el ticket. */
+    private static void resolver(Dev_Request__c ticket, String tipo, String nota, String comentario) {
+        if (ticket.GitHub_Issue_Number__c != null) {
+            Integer issue = ticket.GitHub_Issue_Number__c.intValue();
             GitHubService.commentIssue(issue, comentario);
             GitHubService.closeIssue(issue);
         }
@@ -67,24 +121,12 @@ public with sharing class TicketService {
         update as user ticket;
     }
 
-    /**
-     * La respuesta propuesta no resuelve el caso: lo avisa en el issue y devuelve el ticket a revisión.
-     * @param ticketId Id del ticket
-     */
-    public static void rechazarRespuesta(Id ticketId) {
+    private static Dev_Request__c conRespuestaPropuesta(Id ticketId) {
         Dev_Request__c ticket = new DevRequestSelector().selectById(ticketId);
-        if (ticket.GitHub_Issue_Number__c != null) {
-            Integer issue = ticket.GitHub_Issue_Number__c.intValue();
-            GitHubService.commentIssue(
-                issue,
-                '⚠️ El usuario indica que la respuesta propuesta **no resuelve su caso**. Vuelve al equipo para revisarlo.'
-            );
-            GitHubService.removeLabel(issue, LABEL_RESPUESTA);
+        if (ticket.Status__c != TicketEstado.RESPUESTA_PROPUESTA) {
+            throw new IllegalArgumentException('El ticket ' + ticket.Name + ' no tiene una respuesta propuesta pendiente.');
         }
-        ticket.Status__c = TicketEstado.EN_REVISION;
-        ticket.Resolution__c = null;
-        ticket.Resolution_Type__c = null;
-        update as user ticket;
+        return ticket;
     }
 
     /** Cuerpo Markdown estructurado que el agente de intake analiza. */

@@ -11,6 +11,7 @@ actualizado: 2026-12-01
 - [[SIN-04 Alta de siniestro]] — **hecho**
 - AC-01 Acción comercial en la ficha del cliente y tipologías de campaña — **hecho**
 - [[DR-0001 Acciones abiertas en la vista 360]] — **hecho**
+- [[DR-0008 Importe de siniestros en la ficha]] — **hecho**
 - POL-12 Acción comercial de renovación — **pendiente**
 
 ## Decisiones
@@ -21,10 +22,12 @@ actualizado: 2026-12-01
 - **2026-11-26** · Una acción se identifica por su clave de miembro (`TIPOLOGÍA-PÓLIZA`): un reenvío actualiza, nunca duplica.
 - **2026-11-27** · Los parámetros de cada tipología (canal, estado inicial, prioridad por defecto) van en `Tipologia_Campana__mdt`. Nada de lógica específica por campaña: dar de alta una tipología es configurar.
 - **2026-12-01** · El asistente IA pasa a ser el chat `claudeChat` reutilizado de otro proyecto y adaptado a seguros (sustituye a `asistenteFuncional`). Sigue siendo de solo lectura: sin DML y consultas en `USER_MODE`.
-- **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Ayentic: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
 - **2026-12-01** · DR-0001: «acción abierta» = estado Ofertado o No contactado, sin mirar fechas. La próxima es la de menor `FinVigencia__c`; las vacías van al final.
 - **2026-12-01** · DR-0001: sin acceso al objeto, `USER_MODE` lanza `SecurityException`; la vista 360 la captura y sigue cargando sin acciones.
 - **2026-12-01** · Pendiente: `Seguros_Consulta` no da lectura de `Account`; revisar el permission set (hoy lo cubre el perfil).
+- **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Demo MM: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
+- **2026-12-01** · Las reglas del pipeline viven en GitHub (`.github/demo-mm.json`), se cambian por PR; Salesforce muestra un espejo de solo lectura.
+- **2026-12-02** · DR-0008: la columna Importe (€) de siniestros en la ficha del asegurado lee `ImporteReclamado__c`; era una errata del refactor de columnas, sin cambios de datos ni permisos.
 
 ## POL-12 · Petición de negocio
 > «Se nos pasan renovaciones. Queremos que cada noche, cuando una póliza entre en su ventana de renovación, aparezca en la ficha del asegurado una acción comercial de renovación para que el gestor la trabaje. La antelación no es la misma en todos los ramos, y si la póliza tiene siniestros abiertos hay que revisarla antes de ofrecer la renovación.»

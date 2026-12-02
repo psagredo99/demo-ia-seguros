@@ -1,6 +1,7 @@
 import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import conversar from '@salesforce/apex/ClaudeChatController.conversar';
+import AYESA_LOGO from '@salesforce/resourceUrl/AyesaLogo';
 
 // Pasos máximos (llamadas a la API) por pregunta: cada paso es una transacción Apex con un único callout
 const MAX_PASOS = 8;
@@ -61,6 +62,8 @@ function md(text) {
 }
 
 export default class ClaudeChat extends NavigationMixin(LightningElement) {
+    // Símbolo de Ayesa Digital como avatar del asistente
+    logoFlor = `${AYESA_LOGO}/ayesa-flor.png`;
     items = [];
     draft = '';
     busy = false;

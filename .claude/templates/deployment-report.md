@@ -19,4 +19,4 @@
 
 ## Siguiente paso
 
-UAT: Actions → *Ayentic · promote DEV → UAT* (lo lanza una persona).
+UAT: Actions → *Demo MM · promote DEV → UAT* (lo lanza una persona).

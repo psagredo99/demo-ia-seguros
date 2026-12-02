@@ -4,34 +4,48 @@ import { refreshApex } from '@salesforce/apex';
 import createTicket from '@salesforce/apex/TicketController.createTicket';
 import getMyTickets from '@salesforce/apex/TicketController.getMyTickets';
 import closeTicket from '@salesforce/apex/TicketController.closeTicket';
-import rejectProposedAnswer from '@salesforce/apex/TicketController.rejectProposedAnswer';
+import { RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, caminoTicket, tipoTicket, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
 const INITIAL_LIMIT = 10;
 const REFRESH_MS = 15000;
+// Recibido / En revisión / Validando (UAT): quien abrió el ticket puede cerrarlo con su resolución.
+const CERRABLES = ['New', 'In Progress', 'Promoted (UAT)'];
 
-const STATUS_BADGE = {
-    New: 'badge badge_new',
-    'In Progress': 'badge badge_progress',
-    'Answer Proposed': 'badge badge_answer',
-    'PR Open': 'badge badge_propen',
-    'Deployed (DEV)': 'badge badge_deployed',
-    'Promoted (UAT)': 'badge badge_promoted',
-    Done: 'badge badge_done'
-};
+const TIPOS = [
+    { value: 'Incidencia', title: 'Incidencia', desc: 'Algo no funciona como debería.' },
+    { value: 'Mejora', title: 'Propuesta de mejora', desc: 'Una funcionalidad nueva o un cambio.' }
+];
 
-const STATUS_LABEL = {
-    New: 'Recibido',
-    'In Progress': 'En revisión',
-    'Answer Proposed': 'Respuesta propuesta',
-    'PR Open': 'En desarrollo',
-    'Deployed (DEV)': 'En pruebas',
-    'Promoted (UAT)': 'Validando',
-    Done: 'Resuelto'
-};
+// Filtros de estado (Tabs). null = todos.
+const FILTROS = [
+    { value: 'todos', label: 'Todos', estados: null },
+    { value: 'usuario', label: 'Esperan al usuario', estados: [RESPUESTA_PROPUESTA] },
+    { value: 'desarrollo', label: 'En desarrollo', estados: FASE_DESARROLLO },
+    { value: 'resueltos', label: 'Resueltos', estados: [RESUELTO] }
+];
+
+const TIPOS_FILTRO = [
+    { label: 'Todos los tipos', value: '' },
+    { label: 'Incidencias', value: 'Incidencia' },
+    { label: 'Mejoras', value: 'Mejora' }
+];
+
+const RESOLUCIONES = ['Ajuste de datos', 'Sin acción requerida', 'Requiere desarrollo'];
+
+const OBJETOS = [
+    { label: 'Asegurado', value: 'Account' },
+    { label: 'Póliza', value: 'Poliza__c' },
+    { label: 'Siniestro', value: 'Siniestro__c' },
+    { label: 'Acción comercial', value: 'Accion_Comercial__c' },
+    { label: 'Mediador', value: 'Mediador__c' }
+];
 
 export default class TicketPanel extends LightningElement {
+    logoAyesa = LOGO_AYESA;
+    // Formulario
     title = '';
+    titleError = false;
     description = '';
     ticketType = 'Incidencia';
     affectedObject = 'Account';
@@ -45,51 +59,67 @@ export default class TicketPanel extends LightningElement {
     fileName = '';
     fileBase64 = '';
     isSubmitting = false;
-    closingId = null;
-    resolutionType = 'Ajuste de datos';
-    resolutionNote = '';
+    focusTitle = false;
 
-    resolutionTypeOptions = [
-        { label: '🔧 Ajuste de datos', value: 'Ajuste de datos' },
-        { label: '✅ Sin acción requerida', value: 'Sin acción requerida' },
-        { label: '💻 Requiere desarrollo', value: 'Requiere desarrollo' }
-    ];
+    // Mis tickets y detalle (selectedId null = formulario de nuevo ticket)
     wiredTickets;
     @track rows = [];
+    selectedId = null;
+    filterTab = 'todos';
     filterType = '';
-    filterStatus = '';
     searchText = '';
     showAll = false;
+    closing = false;
+    closingBusy = false;
+    resolutionType = RESOLUCIONES[0];
+    resolutionNote = '';
 
-    typeOptions = [
-        { label: 'Incidencia', value: 'Incidencia' },
-        { label: 'Propuesta de mejora', value: 'Mejora' }
-    ];
+    connectedCallback() {
+        cargarFuente(this);
+        // Los workflows de GitHub cambian el estado del ticket: refresco periódico de la lista.
+        // ponytail: sondeo cada 15 s; un Platform Event + empApi si hiciera falta tiempo real.
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this.refreshTimer = setInterval(() => refreshApex(this.wiredTickets), REFRESH_MS);
+    }
 
-    filterTypeOptions = [
-        { label: 'Todos los tipos', value: '' },
-        { label: '🐞 Incidencias', value: 'Incidencia' },
-        { label: '✨ Mejoras', value: 'Mejora' }
-    ];
+    disconnectedCallback() {
+        clearInterval(this.refreshTimer);
+    }
 
-    filterStatusOptions = [
-        { label: 'Todos los estados', value: '' },
-        { label: 'Recibido', value: 'New' },
-        { label: 'En revisión', value: 'In Progress' },
-        { label: 'Respuesta propuesta', value: 'Answer Proposed' },
-        { label: 'En desarrollo', value: 'PR Open' },
-        { label: 'En pruebas', value: 'Deployed (DEV)' },
-        { label: 'Validando', value: 'Promoted (UAT)' },
-        { label: 'Resuelto', value: 'Done' }
-    ];
+    renderedCallback() {
+        if (this.focusTitle) {
+            this.focusTitle = false;
+            const titulo = this.template.querySelector('[data-id="title"]');
+            if (titulo) {
+                titulo.focus();
+            }
+        }
+    }
 
-    objectOptions = [
-        { label: 'Asegurado', value: 'Account' },
-        { label: 'Póliza', value: 'Poliza__c' },
-        { label: 'Siniestro', value: 'Siniestro__c' },
-        { label: 'Acción comercial', value: 'Accion_Comercial__c' },
-        { label: 'Mediador', value: 'Mediador__c' }
-    ];
+    // ---------- Formulario ----------
+    get typeChoices() {
+        return TIPOS.map((t) => ({ ...t, pressed: String(t.value === this.ticketType) }));
+    }
+
+    get isIncident() {
+        return this.ticketType === 'Incidencia';
+    }
+
+    get descriptionLabel() {
+        return this.isIncident ? 'Descripción del problema' : 'Descripción y objetivo';
+    }
+
+    get titleInvalid() {
+        return String(this.titleError);
+    }
+
+    get createLabel() {
+        return this.isSubmitting ? 'Creando ticket…' : 'Crear ticket';
+    }
+
+    get objectOptions() {
+        return OBJETOS.map((o) => ({ ...o, selected: o.value === this.affectedObject }));
+    }
 
     get canAddAffected() {
         return !this.pendingRecordId;
@@ -100,101 +130,37 @@ export default class TicketPanel extends LightningElement {
     }
 
     get stepRows() {
-        return this.steps.map((s, i) => ({ key: s.key, value: s.value, number: i + 1 }));
-    }
-
-    get isIncident() {
-        return this.ticketType === 'Incidencia';
-    }
-
-    get descriptionLabel() {
-        return this.isIncident ? 'Descripción del problema' : 'Descripción / objetivo';
-    }
-
-    get filteredRows() {
-        let result = this.rows || [];
-        if (this.filterType) {
-            result = result.filter((t) => t.Type__c === this.filterType);
-        }
-        if (this.filterStatus) {
-            result = result.filter((t) => t.Status__c === this.filterStatus);
-        }
-        if (this.searchText) {
-            const q = this.searchText.toLowerCase();
-            result = result.filter((t) => (t.Summary__c || '').toLowerCase().includes(q));
-        }
-        return result;
-    }
-
-    get hasTickets() {
-        return this.filteredRows.length > 0;
-    }
-
-    get ticketCount() {
-        return this.filteredRows.length;
-    }
-
-    get visibleRows() {
-        const rows = this.filteredRows;
-        return this.showAll ? rows : rows.slice(0, INITIAL_LIMIT);
-    }
-
-    get hasMore() {
-        return !this.showAll && this.filteredRows.length > INITIAL_LIMIT;
-    }
-
-    get hiddenCount() {
-        return Math.max(0, this.filteredRows.length - INITIAL_LIMIT);
-    }
-
-    get showMoreLabel() {
-        return `Ver todos (${this.filteredRows.length})`;
-    }
-
-    get tickets() {
-        return this.visibleRows.map((t) => ({
-            ...t,
-            recordUrl: `/lightning/r/Dev_Request__c/${t.Id}/view`,
-            typeLabel: t.Type__c === 'Mejora' ? 'Propuesta de mejora' : t.Type__c,
-            typeIcon: t.Type__c === 'Mejora' ? '✨' : '🐞',
-            statusLabel: STATUS_LABEL[t.Status__c] || t.Status__c,
-            badgeClass: STATUS_BADGE[t.Status__c] || 'badge badge_new',
-            createdLabel: t.CreatedDate
-                ? new Intl.DateTimeFormat('es-ES', {
-                      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
-                  }).format(new Date(t.CreatedDate))
-                : '',
-            hasIssue: !!t.GitHub_URL__c,
-            // Validando (UAT): quien abrió el ticket confirma y lo resuelve.
-            canClose: ['New', 'In Progress', 'Promoted (UAT)'].includes(t.Status__c),
-            isAnswerProposed: t.Status__c === 'Answer Proposed',
-            isClosing: t.Id === this.closingId
+        return this.steps.map((s, i) => ({
+            key: s.key,
+            value: s.value,
+            number: i + 1,
+            label: `Paso ${i + 1}`,
+            removeLabel: `Quitar paso ${i + 1}`
         }));
     }
 
-    @wire(getMyTickets)
-    wired(result) {
-        this.wiredTickets = result;
-        if (result.data) {
-            this.rows = result.data;
-        }
+    get stepsAsText() {
+        return this.steps
+            .map((s) => (s.value || '').trim())
+            .filter((v) => v)
+            .map((v, i) => `${i + 1}. ${v}`)
+            .join('\n');
     }
 
-    // Los workflows de GitHub cambian el estado del ticket: refresco periódico de la lista.
-    // ponytail: sondeo cada 15 s; un Platform Event + empApi si hiciera falta tiempo real.
-    refreshTimer;
-
-    connectedCallback() {
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        this.refreshTimer = setInterval(() => refreshApex(this.wiredTickets), REFRESH_MS);
+    handleNew() {
+        this.selectedId = null;
+        this.focusTitle = true;
     }
 
-    disconnectedCallback() {
-        clearInterval(this.refreshTimer);
+    handleTypeSelect(event) {
+        this.ticketType = event.currentTarget.dataset.value;
     }
 
     handleChange(event) {
         this[event.target.name] = event.target.value;
+        if (event.target.name === 'title' && this.title.trim()) {
+            this.titleError = false;
+        }
     }
 
     handleStepChange(event) {
@@ -209,36 +175,26 @@ export default class TicketPanel extends LightningElement {
     }
 
     removeStep(event) {
-        const key = Number(event.target.dataset.key);
+        const key = Number(event.currentTarget.dataset.key);
         const remaining = this.steps.filter((s) => s.key !== key);
         this.steps = remaining.length ? remaining : [{ key: ++this.stepSeq, value: '' }];
     }
 
-    get stepsAsText() {
-        return this.steps
-            .map((s) => (s.value || '').trim())
-            .filter((v) => v)
-            .map((v, i) => `${i + 1}. ${v}`)
-            .join('\n');
-    }
-
     handleObjectChange(event) {
-        this.affectedObject = event.detail.value;
+        this.affectedObject = event.target.value;
         this.clearPicker();
     }
 
     handleRecordSelect(event) {
         this.pendingRecordId = event.detail.recordId || null;
+        this.pendingLabel = this.pendingRecordId;
         if (this.pendingRecordId) {
             try {
-                const picker = event.target;
-                const rec = picker.getSelectedRecord && picker.getSelectedRecord();
+                const rec = event.target.getSelectedRecord && event.target.getSelectedRecord();
                 this.pendingLabel = (rec && (rec.label || rec.title || rec.name)) || this.pendingRecordId;
-            } catch (e) {
+            } catch {
                 this.pendingLabel = this.pendingRecordId;
             }
-        } else {
-            this.pendingLabel = '';
         }
     }
 
@@ -251,8 +207,9 @@ export default class TicketPanel extends LightningElement {
             this.clearPicker();
             return;
         }
-        const opt = this.objectOptions.find((o) => o.value === this.affectedObject) || {};
+        const opt = OBJETOS.find((o) => o.value === this.affectedObject) || {};
         const objLabel = opt.label || this.affectedObject;
+        const display = `${objLabel}: ${this.pendingLabel}`;
         this.affectedRecords = [
             ...this.affectedRecords,
             {
@@ -261,14 +218,15 @@ export default class TicketPanel extends LightningElement {
                 objectLabel: objLabel,
                 recordId: this.pendingRecordId,
                 label: this.pendingLabel,
-                display: `${objLabel}: ${this.pendingLabel}`
+                display,
+                removeLabel: `Quitar ${display}`
             }
         ];
         this.clearPicker();
     }
 
     handleRemoveAffected(event) {
-        const key = event.target.dataset.key;
+        const key = event.currentTarget.dataset.key;
         this.affectedRecords = this.affectedRecords.filter((r) => r.key !== key);
     }
 
@@ -281,32 +239,14 @@ export default class TicketPanel extends LightningElement {
         }
     }
 
-    openFileDialog() {
-        const input = this.template.querySelector('input.hidden-file');
-        if (input) {
-            input.click();
-        }
-    }
-
-    removeFile() {
-        this.fileName = '';
-        this.fileBase64 = '';
-        const input = this.template.querySelector('input.hidden-file');
-        if (input) {
-            input.value = null;
-        }
-    }
-
     handleFile(event) {
         const file = event.target.files && event.target.files[0];
         if (!file) {
-            this.fileName = '';
-            this.fileBase64 = '';
             return;
         }
         if (file.size > MAX_FILE_BYTES) {
             this.toast('Archivo demasiado grande', 'El máximo es 3 MB.', 'warning');
-            event.target.value = null;
+            event.target.value = '';
             return;
         }
         this.fileName = file.name;
@@ -317,38 +257,49 @@ export default class TicketPanel extends LightningElement {
         reader.readAsDataURL(file);
     }
 
+    removeFile() {
+        this.fileName = '';
+        this.fileBase64 = '';
+        const input = this.template.querySelector('input[type="file"]');
+        if (input) {
+            input.value = '';
+        }
+    }
+
     async handleCreate() {
-        if (!this.title) {
-            this.toast('Falta el título', 'Escribe un título para el ticket.', 'warning');
+        if (!this.title.trim()) {
+            this.titleError = true;
+            this.template.querySelector('[data-id="title"]').focus();
             return;
         }
         this.isSubmitting = true;
         try {
+            const inc = this.isIncident;
             const input = {
                 title: this.title,
                 description: this.description,
                 ticketType: this.ticketType,
-                affectedRecords: this.isIncident
-                    ? this.affectedRecords.map((r) => ({
-                          objectApiName: r.objectApiName,
-                          objectLabel: r.objectLabel,
-                          recordId: r.recordId,
-                          label: r.label
+                affectedRecords: inc
+                    ? this.affectedRecords.map(({ objectApiName, objectLabel, recordId, label }) => ({
+                          objectApiName,
+                          objectLabel,
+                          recordId,
+                          label
                       }))
                     : null,
-                stepsToReproduce: this.isIncident ? this.stepsAsText : null,
-                expectedResult: this.isIncident ? this.expectedResult : null,
-                acceptanceCriteria: this.isIncident ? null : this.acceptanceCriteria,
-                fileName: this.isIncident ? this.fileName : null,
-                fileBase64: this.isIncident ? this.fileBase64 : null
+                stepsToReproduce: inc ? this.stepsAsText : null,
+                expectedResult: inc ? this.expectedResult : null,
+                acceptanceCriteria: inc ? null : this.acceptanceCriteria,
+                fileName: inc ? this.fileName : null,
+                fileBase64: inc ? this.fileBase64 : null
             };
             const rec = await createTicket({ input });
-            this.toast('Ticket creado', `${rec.Name}: issue de GitHub abierto.`, 'success');
+            this.toast('Ticket creado', `${rec.Name}: issue de GitHub abierto. La IA lo está analizando.`, 'success');
             this.resetForm();
             await refreshApex(this.wiredTickets);
+            this.select(rec.Id);
         } catch (e) {
-            const msg = (e && e.body && e.body.message) || 'No se pudo crear el ticket.';
-            this.toast('Error', msg, 'error');
+            this.toast('Error', mensajeError(e, 'No se pudo crear el ticket.'), 'error');
         } finally {
             this.isSubmitting = false;
         }
@@ -356,6 +307,7 @@ export default class TicketPanel extends LightningElement {
 
     resetForm() {
         this.title = '';
+        this.titleError = false;
         this.description = '';
         this.affectedRecords = [];
         this.clearPicker();
@@ -363,27 +315,148 @@ export default class TicketPanel extends LightningElement {
         this.steps = [{ key: this.stepSeq, value: '' }];
         this.expectedResult = '';
         this.acceptanceCriteria = '';
-        this.fileName = '';
-        this.fileBase64 = '';
-        const fileInput = this.template.querySelector('input[type="file"]');
-        if (fileInput) {
-            fileInput.value = null;
+        this.removeFile();
+    }
+
+    // ---------- Mis tickets ----------
+    @wire(getMyTickets)
+    wired(result) {
+        this.wiredTickets = result;
+        if (result.data) {
+            this.rows = result.data;
         }
     }
 
-    handleFilterType(event) {
-        this.filterType = event.detail.value;
+    get filterTabs() {
+        return FILTROS.map((f) => ({ ...f, pressed: String(f.value === this.filterTab) }));
+    }
+
+    get filterTypeOptions() {
+        return TIPOS_FILTRO.map((o) => ({ ...o, selected: o.value === this.filterType }));
+    }
+
+    get filteredRows() {
+        const estados = FILTROS.find((f) => f.value === this.filterTab).estados;
+        const q = this.searchText.trim().toLowerCase();
+        return (this.rows || []).filter(
+            (t) =>
+                (!estados || estados.includes(t.Status__c)) &&
+                (!this.filterType || t.Type__c === this.filterType) &&
+                (!q || (t.Summary__c || '').toLowerCase().includes(q) || (t.Name || '').toLowerCase().includes(q))
+        );
+    }
+
+    get hasTickets() {
+        return this.filteredRows.length > 0;
+    }
+
+    get ticketCount() {
+        return this.filteredRows.length;
+    }
+
+    get hasFilters() {
+        return !!(this.filterTab !== 'todos' || this.filterType || this.searchText);
+    }
+
+    get emptyTitle() {
+        return this.hasFilters ? 'Ningún ticket coincide con los filtros' : 'Aún no tienes tickets';
+    }
+
+    get emptyText() {
+        return this.hasFilters
+            ? 'Prueba con otro estado, tipo o texto de búsqueda.'
+            : 'Crea el primero con el formulario: la IA lo analizará en unos minutos.';
+    }
+
+    get hasMore() {
+        return !this.showAll && this.filteredRows.length > INITIAL_LIMIT;
+    }
+
+    get showMoreLabel() {
+        return `Ver todos (${this.filteredRows.length})`;
+    }
+
+    decorar(t) {
+        const camino = caminoTicket(t);
+        const tipo = tipoTicket(t.Type__c);
+        const issue = t.GitHub_URL__c ? `Issue #${t.GitHub_Issue_Number__c}` : '';
+        return {
+            ...t,
+            tipo,
+            issue,
+            hasIssue: !!issue,
+            camino,
+            meta: issue ? `${camino.clasificacion.label} · ${issue}` : camino.clasificacion.label,
+            eyebrow: issue ? `${t.Name} · ${issue}` : t.Name,
+            statusLabel: camino.estado.label,
+            badge: camino.estado.badge,
+            created: t.CreatedDate ? new Date(t.CreatedDate).getTime() : null,
+            recordUrl: `/lightning/r/Dev_Request__c/${t.Id}/view`,
+            canClose: CERRABLES.includes(t.Status__c)
+        };
+    }
+
+    get tickets() {
+        const rows = this.showAll ? this.filteredRows : this.filteredRows.slice(0, INITIAL_LIMIT);
+        return rows.map((t) => {
+            const sel = t.Id === this.selectedId;
+            return {
+                ...this.decorar(t),
+                current: sel ? 'true' : null,
+                rowCss: sel ? 'c-row c-row_selected' : 'c-row'
+            };
+        });
+    }
+
+    // Detalle del ticket seleccionado (aunque los filtros lo oculten de la tabla)
+    get selected() {
+        const t = (this.rows || []).find((r) => r.Id === this.selectedId);
+        return t ? this.decorar(t) : null;
+    }
+
+    // Lista de un elemento con key = Id: c-ticket-resolution se crea de nuevo al cambiar de ticket
+    get selectedKeyed() {
+        return this.selected ? [this.selected] : [];
+    }
+
+    get detailLabel() {
+        return this.selected ? `Detalle de ${this.selected.Name}` : 'Nuevo ticket';
+    }
+
+    get resolutionOptions() {
+        return RESOLUCIONES.map((r) => ({ value: r, label: r, selected: r === this.resolutionType }));
+    }
+
+    select(id) {
+        if (id !== this.selectedId) {
+            this.selectedId = id;
+            this.closing = false;
+        }
+    }
+
+    handleSelect(event) {
+        this.select(event.currentTarget.dataset.id);
+    }
+
+    handleFilterTab(event) {
+        this.filterTab = event.currentTarget.dataset.value;
         this.showAll = false;
     }
 
-    handleFilterStatus(event) {
-        this.filterStatus = event.detail.value;
+    handleFilterType(event) {
+        this.filterType = event.target.value;
         this.showAll = false;
     }
 
     handleSearch(event) {
         this.searchText = event.target.value;
         this.showAll = false;
+    }
+
+    handleClearFilters() {
+        this.filterTab = 'todos';
+        this.filterType = '';
+        this.searchText = '';
     }
 
     handleShowAll() {
@@ -394,63 +467,44 @@ export default class TicketPanel extends LightningElement {
         refreshApex(this.wiredTickets);
     }
 
-    openClose(event) {
-        this.closingId = event.target.dataset.id;
-        this.resolutionType = 'Ajuste de datos';
+    // Aceptar / rechazar la respuesta propuesta lo hace c-ticket-resolution; aquí solo se refresca la lista.
+    handleTicketChange() {
+        refreshApex(this.wiredTickets);
+    }
+
+    openClose() {
+        this.closing = true;
+        this.resolutionType = RESOLUCIONES[0];
         this.resolutionNote = '';
     }
 
     cancelClose() {
-        this.closingId = null;
+        this.closing = false;
     }
 
     handleResolutionTypeChange(event) {
-        this.resolutionType = event.detail.value;
+        this.resolutionType = event.target.value;
     }
 
     handleResolutionNoteChange(event) {
         this.resolutionNote = event.target.value;
     }
 
-    async confirmClose(event) {
-        const ticketId = event.target.dataset.id;
-        try {
-            await closeTicket({ ticketId, resolutionType: this.resolutionType, resolutionNote: this.resolutionNote });
-            this.toast('Ticket cerrado', 'Resolución registrada e issue cerrado en GitHub.', 'success');
-            this.closingId = null;
-            await refreshApex(this.wiredTickets);
-        } catch (e) {
-            const msg = (e && e.body && e.body.message) || 'No se pudo cerrar el ticket.';
-            this.toast('Error', msg, 'error');
-        }
-    }
-
-    async handleAcceptAnswer(event) {
-        const ticketId = event.target.dataset.id;
-        const row = (this.rows || []).find((r) => r.Id === ticketId);
+    async confirmClose() {
+        this.closingBusy = true;
         try {
             await closeTicket({
-                ticketId,
-                resolutionType: 'Sin acción requerida',
-                resolutionNote: row ? row.Resolution__c : null
+                ticketId: this.selectedId,
+                resolutionType: this.resolutionType,
+                resolutionNote: this.resolutionNote
             });
-            this.toast('Ticket resuelto', 'Gracias por confirmar. El ticket se ha cerrado.', 'success');
+            this.toast('Ticket cerrado', 'Resolución registrada e issue cerrado en GitHub.', 'success');
+            this.closing = false;
             await refreshApex(this.wiredTickets);
         } catch (e) {
-            const msg = (e && e.body && e.body.message) || 'No se pudo cerrar el ticket.';
-            this.toast('Error', msg, 'error');
-        }
-    }
-
-    async handleRejectAnswer(event) {
-        const ticketId = event.target.dataset.id;
-        try {
-            await rejectProposedAnswer({ ticketId });
-            this.toast('Reabierto', 'Hemos devuelto el ticket al equipo para revisarlo de nuevo.', 'info');
-            await refreshApex(this.wiredTickets);
-        } catch (e) {
-            const msg = (e && e.body && e.body.message) || 'No se pudo reabrir el ticket.';
-            this.toast('Error', msg, 'error');
+            this.toast('Error', mensajeError(e, 'No se pudo cerrar el ticket.'), 'error');
+        } finally {
+            this.closingBusy = false;
         }
     }
 

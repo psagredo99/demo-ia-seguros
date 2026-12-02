@@ -5,3 +5,7 @@ node_modules/
 .claude/settings.local.json
 .obsidian/workspace*.json
 agent-output/
+
+# sf-ui-skills: estado de las sesiones y resultados (capturas, documentos)
+.sf-ui/.estado/
+.sf-ui/resultados/

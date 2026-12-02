@@ -8,6 +8,15 @@
 //   // Síntoma: … Causa: … Qué hacer: …
 // Si hace falta código, una función en el objeto de abajo, citada en la trampa
 // como `ui.<nombre>`. El bloque de la sesión la recibe en `ui`.
+// ── Vista de lista: la columna Número es rowheader ──
+// Síntoma: getByRole("gridcell", { name: "AC-000125" }) no encuentra la fila. Causa: la primera columna
+// (nombre o número del registro) es un rowheader con un link. Qué hacer: getByRole("rowheader", { name }) o
+// getByRole("link", { name }).
+
+// ── Fichas en caché tras desplegar layouts o FlexiPages ──
+// Síntoma: tras desplegar un page layout, la ficha sigue mostrando el diseño anterior en la sesión abierta.
+// Causa: Lightning guarda en caché la metadata de la ficha. Qué hacer: cerrar la sesión y abrirla de nuevo.
+
 "use strict";
 
 module.exports = {};

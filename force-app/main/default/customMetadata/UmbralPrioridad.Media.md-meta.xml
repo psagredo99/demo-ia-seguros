@@ -4,6 +4,6 @@
     <protected>false</protected>
     <values>
         <field>ImporteMinimo__c</field>
-        <value xsi:type="xsd:double">2000</value>
+        <value xsi:type="xsd:double">1800</value>
     </values>
 </CustomMetadata>

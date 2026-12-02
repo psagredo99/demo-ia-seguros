@@ -24,6 +24,8 @@ actualizado: 2026-12-01
 - **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Demo MM: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
 - **2026-12-01** · Las reglas del pipeline viven en GitHub (`.github/demo-mm.json`), se cambian por PR; Salesforce muestra un espejo de solo lectura.
 - **2026-12-02** · DR-0008: la columna Importe (€) de siniestros en la ficha del asegurado lee `ImporteReclamado__c`; era una errata del refactor de columnas, sin cambios de datos ni permisos.
+- **2026-12-02** · DR-0013: la tarjeta de vigencia calculaba los días con el signo invertido; se corrige `diasRestantes` (`vencimiento - hoy`) sin tocar el resto del componente.
+- **2026-12-02** · DR-0013: quedan fuera de alcance el literal `'Anulada'`, el umbral de 30 días fijo en el LWC y el plural "1 días".
 
 ## POL-12 · Petición de negocio
 > «Se nos pasan renovaciones. Queremos que cada noche, cuando una póliza entre en su ventana de renovación, aparezca en la ficha del asegurado una acción comercial de renovación para que el gestor la trabaje. La antelación no es la misma en todos los ramos, y si la póliza tiene siniestros abiertos hay que revisarla antes de ofrecer la renovación.»

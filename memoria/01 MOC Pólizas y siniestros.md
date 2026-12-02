@@ -15,6 +15,7 @@ actualizado: 2026-12-01
 | POL-03 | Modelo de pólizas, mediadores y vista 360 del asegurado | Hecho |
 | [[SIN-04 Alta de siniestro]] | Estado, fecha de declaración y prioridad automáticos | Hecho |
 | AC-01 | Acción comercial en la ficha del cliente y tipologías de campaña | Hecho |
+| [[DR-0008 Importe de siniestros en la ficha]] | Importe vacío en la tabla de siniestros de la ficha | Hecho |
 | POL-12 | Acción comercial de renovación | **Pendiente** |
 
 ## Frentes

@@ -9,7 +9,7 @@ const COLUMNAS_POLIZAS = [
 ];
 const COLUMNAS_SINIESTROS = [
     { label: 'Siniestro', fieldName: 'Name' },
-    { label: 'Tipo', fieldName: 'Tipo__c' },
+    { label: 'Tipo', fieldName: 'TipoSiniestro' },
     { label: 'Estado', fieldName: 'Estado__c' },
     { label: 'Prioridad', fieldName: 'Prioridad__c' },
     { label: 'Importe (€)', fieldName: 'ImporteReclamado__c', type: 'number' }

@@ -7,10 +7,10 @@ import TYPE from '@salesforce/schema/Dev_Request__c.Type__c';
 import RESOLUTION_TYPE from '@salesforce/schema/Dev_Request__c.Resolution_Type__c';
 import ISSUE_NUMBER from '@salesforce/schema/Dev_Request__c.GitHub_Issue_Number__c';
 import ISSUE_URL from '@salesforce/schema/Dev_Request__c.GitHub_URL__c';
-import { estado, tipoTicket, RESPUESTA_PROPUESTA, RESUELTO } from 'c/ayenticUi';
+import { estado, tipoTicket, cargarFuente, RESPUESTA_PROPUESTA, EN_DESARROLLO, RESUELTO } from 'c/ayenticUi';
 
 const FIELDS = [NAME, SUMMARY, STATUS, TYPE, RESOLUTION_TYPE, ISSUE_NUMBER, ISSUE_URL];
-const CAMINO_DESARROLLO = ['New', 'In Progress', 'PR Open', 'Deployed (DEV)', 'Promoted (UAT)', RESUELTO];
+const CAMINO_DESARROLLO = ['New', 'In Progress', EN_DESARROLLO, 'Deployed (DEV)', 'Promoted (UAT)', RESUELTO];
 const CAMINO_CONSULTA = ['New', 'In Progress', RESPUESTA_PROPUESTA, RESUELTO];
 const EN_TRIAGE = ['New', 'In Progress'];
 const REFRESH_MS = 15000;
@@ -31,6 +31,7 @@ export default class DevRequestBanner extends LightningElement {
     // Los workflows de GitHub cambian el estado: refresco periódico de la ficha (también ticketResolution).
     // ponytail: sondeo cada 15 s, como ticketPanel; Platform Event + empApi si hiciera falta tiempo real.
     connectedCallback() {
+        cargarFuente(this);
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         this.timer = setInterval(() => notifyRecordUpdateAvailable([{ recordId: this.recordId }]), REFRESH_MS);
     }
@@ -79,10 +80,22 @@ export default class DevRequestBanner extends LightningElement {
     }
 
     get steps() {
-        return (this.isConsulta ? CAMINO_CONSULTA : CAMINO_DESARROLLO).map((v) => ({
-            value: v,
-            label: estado(v).label
-        }));
+        const camino = this.isConsulta ? CAMINO_CONSULTA : CAMINO_DESARROLLO;
+        const actual = camino.indexOf(this.status);
+        return camino.map((v, i) => {
+            const hecho = i < actual || (i === actual && v === RESUELTO);
+            let css = hecho ? 'c-step c-step_done' : 'c-step';
+            if (i === actual) {
+                css += ' c-step_current';
+            }
+            return {
+                value: v,
+                label: estado(v).label,
+                css,
+                current: i === actual ? 'step' : null,
+                sr: hecho ? '(completado)' : ''
+            };
+        });
     }
 
     get caminoTexto() {

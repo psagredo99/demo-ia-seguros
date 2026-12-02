@@ -9,7 +9,7 @@
         <type>Flexipage</type>
     </actionOverrides>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>Ticket creado desde el panel de Salesforce. Abre un issue de GitHub que procesa el pipeline de agentes Ayentic; los workflows devuelven aquí el estado.</description>
+    <description>Ticket creado desde el panel de Salesforce. Abre un issue de GitHub que procesa el pipeline de agentes Demo MM; los workflows devuelven aquí el estado.</description>
     <enableActivities>false</enableActivities>
     <enableReports>true</enableReports>
     <enableSearch>true</enableSearch>

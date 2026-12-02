@@ -9,7 +9,7 @@ actualizado: 2026-12-01
 ## Rutas de lectura
 - **Nuevo en el proyecto:** [[01 MOC Pólizas y siniestros]] → [[Modelo de datos]] → [[Glosario]]
 - **Vas a tocar código:** [[Modelo de datos]] → [[Pólizas]] (frente activo) → nota del ticket en `03 Tareas`
-- **Preanálisis de un ticket (Ayentic):** [[Modelo de datos]] y [[Glosario]] para el comportamiento esperado → frente activo para las decisiones → `03 Tareas` para tickets parecidos
+- **Preanálisis de un ticket (Demo MM):** [[Modelo de datos]] y [[Glosario]] para el comportamiento esperado → frente activo para las decisiones → `03 Tareas` para tickets parecidos
 
 ## Reglas de la memoria
 - Una nota por ticket en `03 Tareas/`: contexto, dudas resueltas, spec, decisiones y resultado.

@@ -1,93 +1,97 @@
 <template>
     <template lwc:if={isAnswerProposed}>
-        <section class={panelClass}>
-            <header class="c-res__header">
-                <span class="c-res__icon c-res__icon_answer">
-                    <lightning-icon icon-name="utility:comments" size="x-small" alternative-text=""></lightning-icon>
-                </span>
+        <section class={panelClass} aria-label="Respuesta propuesta">
+            <div class="c-alert c-alert_amber">
+                <svg class="c-alert__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v5M12 16h.01"></path>
+                </svg>
                 <div>
-                    <h2 class="c-res__title">Respuesta propuesta</h2>
-                    <p class="c-meta">La IA no ve necesario un cambio de código. ¿Resuelve tu caso?</p>
+                    <p class="c-alert__title">Respuesta propuesta</p>
+                    <p class="c-alert__text">{answer}</p>
                 </div>
-            </header>
-            <p class="c-res__text">{answer}</p>
+            </div>
 
             <template lwc:if={rejecting}>
-                <lightning-textarea
-                    label="¿Por qué no resuelve tu caso?"
-                    placeholder="Ej.: sigo sin poder dar de alta el siniestro aunque la póliza está en vigor."
-                    value={reason}
-                    onchange={handleReason}
-                    max-length="2000"
-                    message-when-value-missing="Cuéntanos qué sigue fallando."
-                    required
-                ></lightning-textarea>
-                <p class="c-meta slds-m-top_x-small">
-                    El ticket vuelve a revisión y la IA lo reanaliza como incidencia confirmada, con tu motivo.
-                </p>
-                <div class="c-res__actions">
-                    <lightning-button
-                        variant="destructive"
-                        label="Enviar rechazo"
-                        onclick={handleReject}
-                        disabled={busy}
-                    ></lightning-button>
-                    <lightning-button label="Cancelar" onclick={cancelReject} disabled={busy}></lightning-button>
+                <div class="c-field">
+                    <label class="c-label" for="motivo">
+                        ¿Por qué no resuelve tu caso?<span class="c-req" aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                        id="motivo"
+                        class="c-textarea"
+                        value={reason}
+                        maxlength="2000"
+                        required
+                        aria-invalid={reasonInvalid}
+                        aria-describedby="motivo-ayuda motivo-error"
+                        placeholder="Ej.: sigo sin poder dar de alta el siniestro aunque la póliza está en vigor."
+                        oninput={handleReason}
+                    ></textarea>
+                    <template lwc:if={reasonError}>
+                        <p id="motivo-error" class="c-error">Cuéntanos qué sigue fallando.</p>
+                    </template>
+                    <p id="motivo-ayuda" class="c-help">
+                        El ticket vuelve a revisión y la IA lo reanaliza como incidencia confirmada, con tu motivo.
+                    </p>
+                </div>
+                <div class="c-actions">
+                    <button type="button" class="c-btn c-btn_destructive" onclick={handleReject} disabled={busy}>
+                        Enviar rechazo
+                    </button>
+                    <button type="button" class="c-btn c-btn_outline" onclick={cancelReject} disabled={busy}>
+                        Cancelar
+                    </button>
                 </div>
             </template>
             <template lwc:else>
-                <div class="c-res__actions">
-                    <lightning-button
-                        variant="brand"
-                        label="La respuesta me sirve"
-                        icon-name="utility:check"
-                        onclick={handleAccept}
-                        disabled={busy}
-                    ></lightning-button>
-                    <lightning-button
-                        label="No resuelve mi caso"
-                        icon-name="utility:close"
-                        onclick={startReject}
-                        disabled={busy}
-                    ></lightning-button>
+                <p class="c-help">La IA no ve necesario un cambio de código. ¿Resuelve tu caso?</p>
+                <div class="c-actions">
+                    <button type="button" class="c-btn c-btn_primary" onclick={handleAccept} disabled={busy}>
+                        La respuesta me sirve
+                    </button>
+                    <button type="button" class="c-btn c-btn_outline" onclick={startReject} disabled={busy}>
+                        No resuelve mi caso
+                    </button>
                 </div>
             </template>
             <template lwc:if={busy}>
-                <lightning-spinner size="small" alternative-text="Procesando"></lightning-spinner>
+                <p class="c-help" role="status">Procesando…</p>
             </template>
         </section>
     </template>
 
     <template lwc:elseif={isResolved}>
-        <section class={panelClass}>
-            <header class="c-res__header">
-                <span class="c-res__icon c-res__icon_done">
-                    <lightning-icon icon-name="utility:check" size="x-small" alternative-text=""></lightning-icon>
-                </span>
+        <section class={panelClass} aria-label="Resolución">
+            <div class="c-alert">
+                <svg class="c-alert__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+                </svg>
                 <div>
-                    <h2 class="c-res__title">Ticket resuelto</h2>
-                    <span class="c-pill c-pill_done">{resolutionType}</span>
+                    <p class="c-alert__title">
+                        Ticket resuelto <span class="c-badge c-badge_done">{resolutionType}</span>
+                    </p>
+                    <template lwc:if={answer}>
+                        <p class="c-alert__text">{answer}</p>
+                    </template>
                 </div>
-            </header>
-            <template lwc:if={answer}>
-                <p class="c-res__text">{answer}</p>
-            </template>
+            </div>
         </section>
     </template>
 
-    <template lwc:elseif={showPending}>
-        <section class={panelClass}>
-            <header class="c-res__header">
-                <span class="c-res__icon">
-                    <lightning-icon icon-name="utility:clock" size="x-small" alternative-text=""></lightning-icon>
-                </span>
+    <template lwc:elseif={isPending}>
+        <section class={panelClass} aria-label="Estado del ticket">
+            <div class="c-alert c-alert_muted">
+                <svg class="c-alert__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v5l3 2"></path>
+                </svg>
                 <div>
-                    <h2 class="c-res__title">En curso</h2>
-                    <p class="c-meta">
-                        El pipeline Ayentic está trabajando en el ticket. Aquí verás la respuesta propuesta o la resolución.
-                    </p>
+                    <p class="c-alert__title">{pendiente.titulo}</p>
+                    <p class="c-alert__text">{pendiente.texto}</p>
                 </div>
-            </header>
+            </div>
         </section>
     </template>
 </template>

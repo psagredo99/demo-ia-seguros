@@ -22,6 +22,8 @@ actualizado: 2026-12-01
 - **2026-12-01** · El asistente IA pasa a ser el chat `claudeChat` reutilizado de otro proyecto y adaptado a seguros (sustituye a `asistenteFuncional`). Sigue siendo de solo lectura: sin DML y consultas en `USER_MODE`.
 - **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Ayentic: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
 - **2026-12-01** · La lista «Vencen en 90 días» incluye pólizas En vigor y Suspendidas (no Anuladas ni Vencidas): hay que gestionarlas antes del vencimiento. Ver [[DR-0003 Vencen en 90 días con suspendidas]]. Es un precedente para la duda de estados de POL-12, aún abierta.
+- **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Demo MM: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
+- **2026-12-01** · Las reglas del pipeline viven en GitHub (`.github/demo-mm.json`), se cambian por PR; Salesforce muestra un espejo de solo lectura.
 
 ## POL-12 · Petición de negocio
 > «Se nos pasan renovaciones. Queremos que cada noche, cuando una póliza entre en su ventana de renovación, aparezca en la ficha del asegurado una acción comercial de renovación para que el gestor la trabaje. La antelación no es la misma en todos los ramos, y si la póliza tiene siniestros abiertos hay que revisarla antes de ofrecer la renovación.»

@@ -12,16 +12,11 @@
         <enabled>true</enabled>
         <name>Ayentic_Config__c</name>
     </customSettingAccesses>
-    <description>Pestaña Configuración IA: parámetros del pipeline Ayentic, integraciones (sin secretos) y salud del sistema.</description>
+    <description>Pestaña Administración IA: resumen del pipeline Demo MM, reglas en solo lectura (espejo de .github/demo-mm.json), integraciones y prueba de conexión con GitHub.</description>
     <externalCredentialPrincipalAccesses>
         <enabled>true</enabled>
         <externalCredentialPrincipal>GitHub-GitHubPrincipal</externalCredentialPrincipal>
     </externalCredentialPrincipalAccesses>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Ayentic_Integration__c.Config_JSON__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Ayentic_Integration__c.Last_Test_Date__c</field>
@@ -38,7 +33,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
-    <label>Ayentic Admin</label>
+    <label>Demo MM Admin</label>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>

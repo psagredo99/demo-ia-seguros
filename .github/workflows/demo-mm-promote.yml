@@ -1,4 +1,4 @@
-name: Ayentic · promote DEV → UAT
+name: Demo MM · promote DEV → UAT
 
 # Promoción MANUAL de main a demo-uat: la lanza una persona desde Actions (workflow_dispatch)
 # escribiendo DESPLEGAR. Primero valida (dry-run + tests) y después despliega. El job de
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ayentic-promote
+  group: demo-mm-promote
   cancel-in-progress: false
 
 jobs:

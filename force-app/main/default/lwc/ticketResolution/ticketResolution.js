@@ -6,11 +6,11 @@ import rejectProposedAnswer from '@salesforce/apex/TicketController.rejectPropos
 import STATUS from '@salesforce/schema/Dev_Request__c.Status__c';
 import RESOLUTION from '@salesforce/schema/Dev_Request__c.Resolution__c';
 import RESOLUTION_TYPE from '@salesforce/schema/Dev_Request__c.Resolution_Type__c';
-import { RESPUESTA_PROPUESTA, RESUELTO, mensajeError } from 'c/ayenticUi';
+import { RESPUESTA_PROPUESTA, RESUELTO, mensajeError, cargarFuente } from 'c/ayenticUi';
 
 /**
- * Respuesta propuesta (aceptar / rechazar con motivo) o resolución del ticket.
- * Se usa en la ficha del ticket y dentro de "Mis tickets" (ticketPanel, embedded): una sola lógica.
+ * Respuesta propuesta (aceptar / rechazar con motivo), resolución o "en curso".
+ * Se usa en la ficha del ticket (tarjeta) y en el detalle de "Mis tickets" (ticketPanel, embedded): una sola lógica.
  */
 export default class TicketResolution extends LightningElement {
     @api recordId;
@@ -18,12 +18,28 @@ export default class TicketResolution extends LightningElement {
     record;
     rejecting = false;
     reason = '';
+    reasonError = false;
     busy = false;
+    focusReason = false;
 
     @wire(getRecord, { recordId: '$recordId', fields: [STATUS, RESOLUTION, RESOLUTION_TYPE] })
     wired({ data }) {
         if (data) {
             this.record = data;
+        }
+    }
+
+    connectedCallback() {
+        cargarFuente(this);
+    }
+
+    renderedCallback() {
+        if (this.focusReason) {
+            this.focusReason = false;
+            const motivo = this.template.querySelector('textarea');
+            if (motivo) {
+                motivo.focus();
+            }
         }
     }
 
@@ -47,25 +63,58 @@ export default class TicketResolution extends LightningElement {
         return this.status === RESUELTO;
     }
 
-    get showPending() {
-        return !!this.record && !this.embedded;
+    // Qué falta en cada fase: en "En desarrollo" la IA ya terminó y el ticket espera a una persona
+    get pendiente() {
+        const fases = {
+            'PR Open': {
+                titulo: 'Esperando a una persona',
+                texto: 'La IA ya ha hecho su parte. Falta que una persona revise la PR y haga el merge o, si está en modo asistido, que lo desarrolle con la IA. El detalle está en el issue de GitHub.'
+            },
+            'Deployed (DEV)': {
+                titulo: 'En pruebas en DEV',
+                texto: 'Desplegado en demo-dev tras el merge. El paso a UAT lo lanza una persona.'
+            },
+            'Promoted (UAT)': {
+                titulo: 'Validando en UAT',
+                texto: 'Desplegado en UAT. Se cierra cuando el negocio lo valida.'
+            }
+        };
+        return (
+            fases[this.status] || {
+                titulo: 'En revisión',
+                texto: 'La IA está analizando el ticket con la memoria del proyecto, la org y el código. Tarda unos dos minutos.'
+            }
+        );
+    }
+
+    get isPending() {
+        return !!this.record;
     }
 
     get panelClass() {
-        return this.embedded ? 'c-res c-res_embedded' : 'c-res';
+        return this.embedded ? 'c-stack' : 'c-card c-card_padded';
+    }
+
+    get reasonInvalid() {
+        return String(this.reasonError);
     }
 
     startReject() {
         this.rejecting = true;
+        this.focusReason = true;
     }
 
     cancelReject() {
         this.rejecting = false;
         this.reason = '';
+        this.reasonError = false;
     }
 
     handleReason(event) {
         this.reason = event.target.value;
+        if (this.reason.trim()) {
+            this.reasonError = false;
+        }
     }
 
     handleAccept() {
@@ -78,8 +127,9 @@ export default class TicketResolution extends LightningElement {
     }
 
     handleReject() {
-        const motivo = this.template.querySelector('lightning-textarea');
-        if (!motivo.reportValidity()) {
+        if (!this.reason.trim()) {
+            this.reasonError = true;
+            this.template.querySelector('textarea').focus();
             return;
         }
         this.run(
@@ -94,8 +144,7 @@ export default class TicketResolution extends LightningElement {
         this.busy = true;
         try {
             await llamada();
-            this.rejecting = false;
-            this.reason = '';
+            this.cancelReject();
             this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
             notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
             this.dispatchEvent(new CustomEvent('ticketchange'));

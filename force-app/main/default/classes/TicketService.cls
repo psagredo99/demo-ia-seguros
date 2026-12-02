@@ -1,10 +1,10 @@
 /**
- * Tickets del panel: issue de GitHub estructurado (lo procesa el pipeline Ayentic) + Dev_Request__c.
+ * Tickets del panel: issue de GitHub estructurado (lo procesa el pipeline Demo MM) + Dev_Request__c.
  * Callouts SIEMPRE antes del DML: Salesforce no permite un callout después de un DML.
  */
 public with sharing class TicketService {
     private static final String LABEL_RESPUESTA = 'respuesta-propuesta';
-    /** Marca que el intake busca en los comentarios del issue (ver ayentic-intake.yml). */
+    /** Marca que el intake busca en los comentarios del issue (ver demo-mm-intake.yml). */
     public static final String MARCA_RECHAZO = '<!-- ayentic:respuesta-rechazada -->';
     private static final String TIPO_SIN_ACCION = 'Sin acción requerida';
     private static final String NL = '\n';

@@ -1,20 +1,19 @@
 /**
- * Único punto de acceso SOQL a Ayentic_Integration__c.
+ * Único punto de acceso SOQL a Ayentic_Integration__c (resultado de la última prueba de conexión).
  */
 public inherited sharing class AyenticIntegrationSelector {
     /**
-     * Todas las integraciones guardadas.
-     * @return integración por nombre (GitHub, Jira, ServiceNow, Slack, Azure DevOps)
+     * @param name nombre de la integración (hoy solo GitHub)
+     * @return el registro, o null si nunca se ha probado
      */
-    public Map<String, Ayentic_Integration__c> selectAllByName() {
-        Map<String, Ayentic_Integration__c> porNombre = new Map<String, Ayentic_Integration__c>();
-        for (Ayentic_Integration__c i : [
-            SELECT Id, Name, Config_JSON__c, Last_Test_Status__c, Last_Test_Date__c
+    public Ayentic_Integration__c selectByName(String name) {
+        List<Ayentic_Integration__c> registros = [
+            SELECT Id, Name, Last_Test_Status__c, Last_Test_Date__c
             FROM Ayentic_Integration__c
+            WHERE Name = :name
             WITH USER_MODE
-        ]) {
-            porNombre.put(i.Name, i);
-        }
-        return porNombre;
+            LIMIT 1
+        ];
+        return registros.isEmpty() ? null : registros[0];
     }
 }

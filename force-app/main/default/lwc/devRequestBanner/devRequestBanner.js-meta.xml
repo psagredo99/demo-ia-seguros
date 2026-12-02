@@ -3,7 +3,7 @@
     <apiVersion>64.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Ticket · Seguimiento</masterLabel>
-    <description>Cabecera del ticket: tipo, estado, camino del pipeline Ayentic y enlace al issue de GitHub.</description>
+    <description>Cabecera del ticket: tipo, estado, camino del pipeline Demo MM y enlace al issue de GitHub.</description>
     <targets>
         <target>lightning__RecordPage</target>
     </targets>

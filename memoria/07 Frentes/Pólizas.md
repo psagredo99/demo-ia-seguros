@@ -21,6 +21,9 @@ actualizado: 2026-12-01
 - **2026-11-26** · Una acción se identifica por su clave de miembro (`TIPOLOGÍA-PÓLIZA`): un reenvío actualiza, nunca duplica.
 - **2026-11-27** · Los parámetros de cada tipología (canal, estado inicial, prioridad por defecto) van en `Tipologia_Campana__mdt`. Nada de lógica específica por campaña: dar de alta una tipología es configurar.
 - **2026-12-01** · El asistente IA pasa a ser el chat `claudeChat` reutilizado de otro proyecto y adaptado a seguros (sustituye a `asistenteFuncional`). Sigue siendo de solo lectura: sin DML y consultas en `USER_MODE`.
+- **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Ayentic: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
+- **2026-12-01** · La lista «Vencen en 90 días» incluye pólizas En vigor y Suspendidas (no Anuladas ni Vencidas): hay que gestionarlas antes del vencimiento. Ver [[DR-0003 Vencen en 90 días con suspendidas]]. Es un precedente para la duda de estados de POL-12, aún abierta.
+- **2026-12-02** · El label de la lista «Vencen en 90 días» pasa a «Vencen en 90 días (vigor y suspendidas)» (39 caracteres) porque el límite del nombre de list view es 40. Ver [[DR-0003 Vencen en 90 días con suspendidas]].
 - **2026-12-01** · Los tickets de los usuarios entran por la pestaña *Tickets* y los procesa el pipeline Demo MM: el triage se apoya en esta memoria y la documentación de cada ticket es su nota en `03 Tareas`.
 - **2026-12-01** · Las reglas del pipeline viven en GitHub (`.github/demo-mm.json`), se cambian por PR; Salesforce muestra un espejo de solo lectura.
 - **2026-12-02** · DR-0008: la columna Importe (€) de siniestros en la ficha del asegurado lee `ImporteReclamado__c`; era una errata del refactor de columnas, sin cambios de datos ni permisos.

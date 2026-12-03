@@ -200,6 +200,10 @@
     font-size: 12px;
     font-weight: 800;
 }
+.c-tile__logo {
+    width: 22px;
+    height: 22px;
+}
 .c-tile_dark {
     background: var(--ay-primary);
     color: var(--ay-primary-foreground);

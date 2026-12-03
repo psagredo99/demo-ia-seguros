@@ -5,6 +5,7 @@ import getPipelineRules from '@salesforce/apex/AyenticAdminController.getPipelin
 import getGitHubStatus from '@salesforce/apex/AyenticAdminController.getGitHubStatus';
 import testGitHubConnection from '@salesforce/apex/AyenticAdminController.testGitHubConnection';
 import getTicketCounts from '@salesforce/apex/AyenticAdminController.getTicketCounts';
+import LOGOS from '@salesforce/resourceUrl/IntegracionLogos';
 import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
 
 // Las reglas viven en GitHub; Salesforce muestra el espejo que escribe el workflow demo-mm-config-sync.
@@ -28,14 +29,15 @@ const PESTANAS = [
 
 // Gestores con los que Demo MM puede conectarse: solo informativo, sin formularios.
 const DISPONIBLES = [
-    { name: 'Jira', initials: 'J', desc: 'Crear y sincronizar incidencias con el proyecto de Jira del cliente.' },
-    { name: 'ServiceNow', initials: 'SN', desc: 'Abrir incidencias ITSM y seguir su estado.' },
-    { name: 'Slack', initials: 'S', desc: 'Avisos al equipo cuando cambia el estado de un ticket.' },
-    { name: 'Azure DevOps', initials: 'AZ', desc: 'Work items y sprints en Azure Boards.' }
+    { name: 'Jira', logo: `${LOGOS}/jira.svg`, desc: 'Crear y sincronizar incidencias con el proyecto de Jira del cliente.' },
+    { name: 'ServiceNow', logo: `${LOGOS}/servicenow.svg`, desc: 'Abrir incidencias ITSM y seguir su estado.' },
+    { name: 'Slack', logo: `${LOGOS}/slack.svg`, desc: 'Avisos al equipo cuando cambia el estado de un ticket.' },
+    { name: 'Azure DevOps', logo: `${LOGOS}/azuredevops.svg`, desc: 'Work items y sprints en Azure Boards.' }
 ];
 
 export default class AyenticAdminPanel extends LightningElement {
     logoAyesa = LOGO_AYESA;
+    logoGitHub = `${LOGOS}/github.svg`;
     tab = 'resumen';
     focusTab = false;
     reglas;

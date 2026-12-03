@@ -26,6 +26,7 @@ actualizado: 2026-12-01
 - **2026-12-02** · DR-0008: la columna Importe (€) de siniestros en la ficha del asegurado lee `ImporteReclamado__c`; era una errata del refactor de columnas, sin cambios de datos ni permisos.
 - **2026-12-02** · DR-0013: la tarjeta de vigencia calculaba los días con el signo invertido; se corrige `diasRestantes` (`vencimiento - hoy`) sin tocar el resto del componente.
 - **2026-12-02** · DR-0013: quedan fuera de alcance el literal `'Anulada'`, el umbral de 30 días fijo en el LWC y el plural "1 días".
+- **2026-12-03** · DR-0015: el commit `2c62f31` reintrodujo la regresión de DR-0013; se restaura `diasRestantes` a `vencimiento - hoy` (commit `3266dda`). Sin jest por ahora; se recomienda añadirlo para evitar otra regresión.
 
 ## POL-12 · Petición de negocio
 > «Se nos pasan renovaciones. Queremos que cada noche, cuando una póliza entre en su ventana de renovación, aparezca en la ficha del asegurado una acción comercial de renovación para que el gestor la trabaje. La antelación no es la misma en todos los ramos, y si la póliza tiene siniestros abiertos hay que revisarla antes de ofrecer la renovación.»

@@ -92,7 +92,7 @@ jobs:
           # Scripts y configuración del pipeline, siempre de main (la rama de la PR puede ser anterior); no se commitean
           git fetch -q origin main
           mkdir -p /tmp/demo-mm .sf-ui
-          for f in demo-mm-deploy-pr.sh demo-mm-publicar-evidencia.sh demo-mm-reglas.sh; do
+          for f in demo-mm-deploy-pr.sh demo-mm-publicar-evidencia.sh demo-mm-reglas.sh demo-mm-espejo.sh; do
             git show "origin/main:.github/scripts/$f" > "/tmp/demo-mm/$f"
           done
           for f in proyecto.md lightning.local.js; do git show "origin/main:.sf-ui/$f" > ".sf-ui/$f"; done
@@ -130,6 +130,24 @@ jobs:
           DR=$(sf data query -o demo-dev --json -q "SELECT Name FROM Dev_Request__c WHERE GitHub_Issue_Number__c = ${{ steps.pr.outputs.issue }} LIMIT 1" 2>/dev/null | jq -r '.result.records[0].Name // empty')
           echo "dr=${DR:-ISSUE-${{ steps.pr.outputs.issue }}}" >> "$GITHUB_OUTPUT"
 
+      - name: Usuario espejo (acceso de quien reporta)
+        id: espejo
+        if: steps.pr.outputs.seguir == 'true'
+        run: |
+          # Quien reporta va en la marca del issue (<!-- ayentic:meta ... reporter=<username> -->); el username del
+          # espejo, en la tabla de usuarios modelo de proyecto.md. El script le copia perfil, rol y permission sets.
+          REPORTER=$(gh issue view "${{ steps.pr.outputs.issue }}" -R "${{ github.repository }}" --json body -q .body | grep -oE 'reporter=[^ ]+' | head -1 | cut -d= -f2 || true)
+          ESPEJO=$(awk -F'|' '$2 ~ /^ *espejo *$/ {gsub(/ /, "", $3); print $3}' .sf-ui/proyecto.md)
+          if [ -n "$REPORTER" ] && [ -n "$ESPEJO" ] && bash /tmp/demo-mm/demo-mm-espejo.sh "$REPORTER" "$ESPEJO" demo-dev > /tmp/demo-mm/espejo.md; then
+            echo "rol=espejo" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No se pudo copiar el acceso de quien reporta (${REPORTER:-sin reporter}): se prueba con la tramitadora."
+            echo "**Usuario de la prueba:** tramitadora (no se pudo copiar el acceso de quien reporta: ${REPORTER:-el issue no lo indica})" > /tmp/demo-mm/espejo.md
+            echo "rol=tramitadora" >> "$GITHUB_OUTPUT"
+          fi
+          cat /tmp/demo-mm/espejo.md
+          echo "resumen=$(head -1 /tmp/demo-mm/espejo.md)" >> "$GITHUB_OUTPUT"
+
       - name: Validación de usuario con IA
         if: steps.pr.outputs.seguir == 'true'
         uses: anthropics/claude-code-action@v1
@@ -154,6 +172,12 @@ jobs:
                y, si no hay, los del issue. Registros de prueba: los que citan el issue y la spec (POL-xxx, SIN-xxx…);
                úsalos directamente y no busques otros, salvo que un criterio necesite un caso que no cubren (como
                mucho una consulta por caso). No despliegues nada más (el paso 1 ya lo hizo). Carpeta de evidencia: .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }}/.
+               Dos usuarios: el admin (org demo-dev) solo para preparar datos o lanzar procesos; los criterios se
+               prueban SIEMPRE en el navegador con el usuario modelo de rol `${{ steps.espejo.outputs.rol }}` de
+               proyecto.md, ya configurado por el workflow con el acceso de quien reporta: no cambies su perfil, rol
+               ni permission sets (si algo falla por falta de permiso, es un resultado, no algo que arreglar). Pon esta
+               línea al principio de evidencia.md, tal cual:
+               ${{ steps.espejo.outputs.resumen }}
                Si la skill no estuviera disponible, sigue su SKILL.md (/tmp/sf-ui-skills/plugin/skills/probar-tarea/SKILL.md)
                con CLAUDE_PLUGIN_ROOT=/tmp/sf-ui-skills/plugin.
             3. Si sale FAIL por un defecto del cambio (también si falló el despliegue), UNA sola vuelta de corrección:
@@ -162,7 +186,7 @@ jobs:
                fallo, el arreglo y el resultado final.
             4. Si el resultado final es PASS, escribe una guía CORTA del cambio reutilizando las capturas del paso 2: NO
                uses la skill documentar ni vuelvas a abrir el navegador. En la carpeta de evidencia, escribe guia.md
-               (título, para qué sirve, 3 a 5 pasos para el rol tramitadora, cada uno con su captura ya hecha:
+               (título, para qué sirve, 3 a 5 pasos para quien reporta, cada uno con su captura ya hecha:
                ![texto](fichero.png)) y conviértelo:
                `cd .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }} && pandoc guia.md -o guia-${{ steps.ticket.outputs.dr }}.docx && rm guia.md`
                Es una muestra: no amplíes el alcance.

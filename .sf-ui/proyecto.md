@@ -23,6 +23,7 @@ del proyecto. Mini CRM de seguros (demo Demo MM para Mutua Madrileña); datos fi
 | ----------- | ---------------------------------------------- | ----------------------------------------------- | ------------- |
 | tramitadora | 1796120887633_test-btd7xowvdhe0@example.com    | Usuario estándar + PS `Seguros_Tramitador`      | Por defecto. La HU habla de «gestor», «tramitador» o de trabajar pólizas, siniestros o acciones comerciales. Laura Martín: crea y edita asegurados, pólizas, siniestros y acciones comerciales; crea tickets. |
 | consulta    | 1796120906003_test-btd7xowvdhe0@example.com    | Usuario de Platform estándar + PS `Seguros_Consulta` | Para comprobar que un perfil de **solo lectura** ve los datos pero no puede crear ni editar (pruebas negativas de permisos). Carlos Ruiz. |
+| espejo      | 1796308889777_test-btd7xowvdhe0@example.com    | El de quien reporta el ticket (lo copia el workflow) | **Por defecto en la validación del pipeline** (`demo-mm-validate`): antes de la prueba se le copian el perfil, el rol y los permission sets de quien reporta (`.github/scripts/demo-mm-espejo.sh`), así se prueba con su mismo acceso. No cambies su acceso durante la prueba. Licencia Platform: si quien reporta tiene un perfil de licencia Salesforce, se queda en Usuario de Platform estándar con sus permission sets (la evidencia lo indica). Usuario Espejo. |
 
 ## Desarrollo y gestor de issues
 

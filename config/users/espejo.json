@@ -1,0 +1,11 @@
+{
+  "FirstName": "Usuario",
+  "LastName": "Espejo",
+  "Alias": "espejo",
+  "profileName": "Usuario de Platform estándar",
+  "permsets": ["MM_PS_PruebasUsuario"],
+  "TimeZoneSidKey": "Europe/Madrid",
+  "LocaleSidKey": "es_ES",
+  "LanguageLocaleKey": "es",
+  "generatePassword": false
+}

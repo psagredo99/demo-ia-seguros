@@ -26,6 +26,7 @@ actualizado: 2026-12-01
 - **2026-12-02** · DR-0008: la columna Importe (€) de siniestros en la ficha del asegurado lee `ImporteReclamado__c`; era una errata del refactor de columnas, sin cambios de datos ni permisos.
 - **2026-12-02** · DR-0013: la tarjeta de vigencia calculaba los días con el signo invertido; se corrige `diasRestantes` (`vencimiento - hoy`) sin tocar el resto del componente.
 - **2026-12-02** · DR-0013: quedan fuera de alcance el literal `'Anulada'`, el umbral de 30 días fijo en el LWC y el plural "1 días".
+- **2026-12-03** · La validación de usuario (`demo-mm-validate`) prueba con dos usuarios: el admin solo prepara datos y el usuario espejo (`demo-espejo`) ejecuta los criterios con el perfil, el rol y los permission sets de quien reporta (`demo-mm-espejo.sh`). Sin licencias Salesforce libres en `demo-dev`, un perfil de licencia Salesforce se queda en Usuario de Platform estándar y la evidencia lo dice. Los roles de muestra de la scratch org (CEO, CFO…) no se pueden asignar a nadie: para probar sharing por rol hay que crear roles propios.
 
 ## POL-12 · Petición de negocio
 > «Se nos pasan renovaciones. Queremos que cada noche, cuando una póliza entre en su ventana de renovación, aparezca en la ficha del asegurado una acción comercial de renovación para que el gestor la trabaje. La antelación no es la misma en todos los ramos, y si la póliza tiene siniestros abiertos hay que revisarla antes de ofrecer la renovación.»

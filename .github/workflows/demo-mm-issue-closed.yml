@@ -1,4 +1,5 @@
 name: Demo MM · issue closed
+run-name: "Cierre · ${{ github.event.issue.title }}"
 
 # Issue cerrado → Dev_Request__c a 'Done', solo si el ticket no estaba en el pipeline:
 #  - 'Answer Proposed': lo cierra el usuario al aceptar desde Salesforce (ya queda en Done).

@@ -1,4 +1,5 @@
 name: Demo MM · deploy DEV
+run-name: "Deploy DEV · ${{ github.event.pull_request.title }}"
 
 # Despliega en demo-dev SOLO cuando se mergea a main una PR que toca force-app/**.
 # El merge de la PR es la aprobación humana. demo-dev es una scratch org: no puede crear

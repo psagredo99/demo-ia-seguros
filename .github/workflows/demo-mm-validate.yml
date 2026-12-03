@@ -1,4 +1,5 @@
 name: Demo MM · validación de usuario (capturas y guía)
+run-name: "${{ github.event.pull_request && format('Validación · {0}', github.event.pull_request.title) || format('Validación · PR #{0}', inputs.pr) }}"
 
 # Valida una PR como lo haría un usuario real, sin ninguna persona: despliega el cambio en demo-dev, lo prueba con
 # el plugin sf-ui-skills (agente de navegador con un usuario modelo y capturas), corrige una vez si falla, genera una

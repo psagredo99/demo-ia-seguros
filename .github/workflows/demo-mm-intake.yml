@@ -1,4 +1,5 @@
 name: Demo MM · intake (Anthropic)
+run-name: "Intake · ${{ github.event.issue.title }}"
 
 # Un issue con la label "demo-mm" (lo abre el panel de tickets de Salesforce) arranca el pipeline.
 # Aquí no se despliega nada.

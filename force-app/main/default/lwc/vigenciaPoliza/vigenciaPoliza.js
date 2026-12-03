@@ -52,7 +52,7 @@ export default class VigenciaPoliza extends LightningElement {
     // Días que faltan hasta el vencimiento (negativo si ya ha vencido)
     get diasRestantes() {
         if (!this.vencimiento) return null;
-        return Math.round((this.vencimiento - this.hoy) / DIA);
+        return Math.round((this.hoy - this.vencimiento) / DIA);
     }
 
     get situacion() {

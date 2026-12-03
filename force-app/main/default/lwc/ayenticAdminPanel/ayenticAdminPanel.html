@@ -77,8 +77,16 @@
                                 </dd>
                             </div>
                         </dl>
-                        <div>
+                        <div class="c-test">
                             <button type="button" class="c-btn c-btn_outline" onclick={handleTest} disabled={testing}>{testLabel}</button>
+                            <template lwc:if={pulso}>
+                                <div class={pulsoCss} role="status">
+                                    <img class="c-pulse__logo" src={logoSalesforce} alt="Salesforce" />
+                                    <span class="c-pulse__track" aria-hidden="true"><span class="c-pulse__ball"></span></span>
+                                    <img class="c-pulse__logo" src={logoGitHub} alt="GitHub" />
+                                    <span class="c-sr-only">{pulsoTexto}</span>
+                                </div>
+                            </template>
                         </div>
                     </section>
 
@@ -246,8 +254,16 @@
                             </dd>
                         </div>
                     </dl>
-                    <div>
+                    <div class="c-test">
                         <button type="button" class="c-btn c-btn_outline" onclick={handleTest} disabled={testing}>{testLabel}</button>
+                        <template lwc:if={pulso}>
+                            <div class={pulsoCss} role="status">
+                                <img class="c-pulse__logo" src={logoSalesforce} alt="Salesforce" />
+                                <span class="c-pulse__track" aria-hidden="true"><span class="c-pulse__ball"></span></span>
+                                <img class="c-pulse__logo" src={logoGitHub} alt="GitHub" />
+                                <span class="c-sr-only">{pulsoTexto}</span>
+                            </div>
+                        </template>
                     </div>
                 </section>
 

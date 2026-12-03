@@ -38,6 +38,8 @@ const DISPONIBLES = [
 export default class AyenticAdminPanel extends LightningElement {
     logoAyesa = LOGO_AYESA;
     logoGitHub = `${LOGOS}/github.svg`;
+    logoSalesforce = `${LOGOS}/salesforce.svg`;
+    pulso = null; // null | 'testing' | 'ok' | 'error': animación Salesforce → GitHub de "Probar conexión"
     tab = 'resumen';
     focusTab = false;
     reglas;
@@ -223,16 +225,30 @@ export default class AyenticAdminPanel extends LightningElement {
         refreshApex(this.wiredCounts);
     }
 
+    get pulsoCss() {
+        return `c-pulse c-pulse_${this.pulso}`;
+    }
+
+    get pulsoTexto() {
+        return { testing: 'Probando la conexión de Salesforce con GitHub', ok: 'Conexión correcta', error: 'Fallo de conexión' }[this.pulso];
+    }
+
     async handleTest() {
         this.testing = true;
+        this.pulso = 'testing';
+        let ok = false;
         try {
-            const r = await testGitHubConnection();
+            // Mínimo 1,8 s para que se vea el viaje de la bola aunque GitHub responda antes
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            const [r] = await Promise.all([testGitHubConnection(), new Promise((res) => setTimeout(res, 1800))]);
+            ok = r.ok;
             this.toast(r.ok ? 'GitHub conectado' : 'Fallo de conexión', r.mensaje, r.ok ? 'success' : 'error');
             await refreshApex(this.wiredPrueba);
         } catch (e) {
             this.toast('Error', mensajeError(e, 'No se pudo probar la conexión.'), 'error');
         } finally {
             this.testing = false;
+            this.pulso = ok ? 'ok' : 'error';
         }
     }
 

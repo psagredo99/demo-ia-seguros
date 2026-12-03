@@ -219,3 +219,72 @@
 .c-int {
     gap: 10px;
 }
+
+/* Probar conexión: bola que viaja de Salesforce a GitHub */
+.c-test {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+.c-pulse {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.c-pulse__logo {
+    width: 24px;
+    height: 24px;
+}
+.c-pulse__track {
+    position: relative;
+    width: 140px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ay-border);
+    transition: background 0.3s;
+}
+.c-pulse__ball {
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ay-primary);
+    box-shadow: 0 0 0 4px var(--ay-primary-soft);
+    transition: left 0.4s, background 0.3s, box-shadow 0.3s;
+}
+.c-pulse_testing .c-pulse__ball {
+    animation: c-viaje 0.9s ease-in-out infinite alternate;
+}
+.c-pulse_ok .c-pulse__track {
+    background: var(--color-success);
+}
+.c-pulse_ok .c-pulse__ball {
+    left: calc(100% - 12px);
+    background: var(--color-success);
+    box-shadow: 0 0 0 4px #dcfce7;
+}
+.c-pulse_error .c-pulse__track {
+    background: repeating-linear-gradient(90deg, var(--ay-destructive) 0 6px, transparent 6px 10px);
+}
+.c-pulse_error .c-pulse__ball {
+    left: calc(50% - 6px);
+    background: var(--ay-destructive);
+    box-shadow: 0 0 0 4px #fde2e8;
+}
+@keyframes c-viaje {
+    from {
+        left: 0;
+    }
+    to {
+        left: calc(100% - 12px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .c-pulse_testing .c-pulse__ball {
+        animation: none;
+        left: calc(50% - 6px);
+    }
+}

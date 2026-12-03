@@ -1,7 +1,7 @@
 ---
 tipo: tarea
 ticket: DR-0015
-estado: en curso
+estado: hecho
 frente: "[[Pólizas]]"
 issue: https://github.com/psagredo99/demo-ia-seguros/issues/22
 actualizado: 2026-12-03
@@ -17,15 +17,20 @@ Incidencia: en la ficha de la póliza, la tarjeta "Vigencia de la póliza" (LWC 
 - *¿Se tratan ahora el literal `'Anulada'`, el umbral de 30 días fijo y el plural "1 días"?* → No: siguen fuera de alcance, como en DR-0013.
 
 ## Spec · criterios de aceptación
-- [ ] `diasRestantes` devuelve `Math.round((this.vencimiento - this.hoy) / DIA)`.
-- [ ] POL-000132 muestra "En vigor", "Vence en N días" y la barra en azul.
-- [ ] Una póliza vencida muestra "Vencida", "Venció hace N días" y la barra en rojo.
-- [ ] Una póliza que vence en 30 días o menos muestra "Renovación próxima" y la barra en ámbar ("Vence hoy" si vence hoy).
-- [ ] Una póliza Anulada sigue mostrando "Anulada" sin texto de plazo.
-- [ ] Sin cambios en el resto del componente, Apex, metadatos ni permisos.
+- [x] `diasRestantes` devuelve `Math.round((this.vencimiento - this.hoy) / DIA)`.
+- [x] POL-000132 muestra "En vigor", "Vence en N días" y la barra en azul.
+- [x] Una póliza vencida muestra "Vencida", "Venció hace N días" y la barra en rojo.
+- [x] Una póliza que vence en 30 días o menos muestra "Renovación próxima" y la barra en ámbar ("Vence hoy" si vence hoy).
+- [x] Una póliza Anulada sigue mostrando "Anulada" sin texto de plazo.
+- [x] Sin cambios en el resto del componente, Apex, metadatos ni permisos.
 
 ## Decisiones
 - Corrección mínima de una línea (signo de `diasRestantes`), igual que en DR-0013.
+- Sin tests jest: no se pedían y el pipeline salta unit-testing. Queda como mejora para evitar otra regresión.
 
 ## Resultado
-<Pendiente: componentes, tests y veredicto del review. Rama `feature/DR-0015-vigencia-poliza-regresion`.>
+- **Componente:** LWC `vigenciaPoliza`, getter `diasRestantes` restaurado a `vencimiento - hoy`. Commit `3266dda`. Sin cambios en Apex, metadatos ni permisos.
+- **Tests:** sin jest ni tests Apex (cambio solo en LWC).
+- **Review:** APROBADO CON AVISOS, todos preexistentes y fuera de alcance: literal `'Anulada'`, umbral de 30 días fijo en el LWC y plural "1 días".
+- **Origen:** issue #22, ticket DR-0015, PR #23. Regresión de [[DR-0013 Vigencia de la póliza invertida]] causada por el commit `2c62f31`.
+- **Validación pendiente** en la ficha de POL-000132 (En vigor, vence el 03/02/2027); los criterios se marcan por el código.

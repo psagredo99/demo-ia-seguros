@@ -37,3 +37,4 @@ Incidencia: en la ficha de la póliza, la tarjeta "Vigencia de la póliza" (LWC 
 - **Origen:** issue #19, ticket DR-0013, PR #20 (borrador).
 - **Validación pendiente** en la ficha con pólizas vencida, en vigor, a 30 días o menos y anulada. Los criterios de plazo y color se marcan por el código; falta comprobarlos en pantalla.
 - **Mejoras fuera de alcance:** literal `'Anulada'` en el LWC, umbral de 30 días fijo en el LWC (debería ir en Custom Metadata) y plural "1 días".
+- **Regresión:** el commit `2c62f31` reintrodujo el defecto; se corrigió en [[DR-0015 Regresión de la vigencia de la póliza]].

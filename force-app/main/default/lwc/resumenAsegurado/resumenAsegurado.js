@@ -22,4 +22,14 @@ export default class ResumenAsegurado extends LightningElement {
 
     @wire(getResumen, { aseguradoId: '$recordId' })
     resumen;
+
+    /** Hay al menos una acción comercial abierta (el conteo lo calcula Apex). */
+    get hayAcciones() {
+        return (this.resumen?.data?.accionesAbiertas ?? 0) > 0;
+    }
+
+    /** Acción abierta que vence antes, o null. */
+    get proximaAccion() {
+        return this.resumen?.data?.proximaAccion ?? null;
+    }
 }

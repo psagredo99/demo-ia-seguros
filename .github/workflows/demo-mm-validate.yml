@@ -92,7 +92,7 @@ jobs:
           # Scripts y configuración del pipeline, siempre de main (la rama de la PR puede ser anterior); no se commitean
           git fetch -q origin main
           mkdir -p /tmp/demo-mm .sf-ui
-          for f in demo-mm-deploy-pr.sh demo-mm-publicar-evidencia.sh demo-mm-reglas.sh demo-mm-espejo.sh; do
+          for f in demo-mm-deploy-pr.sh demo-mm-publicar-evidencia.sh demo-mm-reglas.sh demo-mm-espejo.sh demo-mm-acceso.sh; do
             git show "origin/main:.github/scripts/$f" > "/tmp/demo-mm/$f"
           done
           for f in proyecto.md lightning.local.js; do git show "origin/main:.sf-ui/$f" > ".sf-ui/$f"; done
@@ -136,17 +136,23 @@ jobs:
         run: |
           # Quien reporta va en la marca del issue (<!-- ayentic:meta ... reporter=<username> -->); el username del
           # espejo, en la tabla de usuarios modelo de proyecto.md. El script le copia perfil, rol y permission sets.
-          REPORTER=$(gh issue view "${{ steps.pr.outputs.issue }}" -R "${{ github.repository }}" --json body -q .body | grep -oE 'reporter=[^ ]+' | head -1 | cut -d= -f2 || true)
+          gh issue view "${{ steps.pr.outputs.issue }}" -R "${{ github.repository }}" --json body -q .body > /tmp/demo-mm/issue.md
+          REPORTER=$(grep -oE 'reporter=[^ ]+' /tmp/demo-mm/issue.md | head -1 | cut -d= -f2 || true)
           ESPEJO=$(awk -F'|' '$2 ~ /^ *espejo *$/ {gsub(/ /, "", $3); print $3}' .sf-ui/proyecto.md)
+          ACCESO_OK=true
           if [ -n "$REPORTER" ] && [ -n "$ESPEJO" ] && bash /tmp/demo-mm/demo-mm-espejo.sh "$REPORTER" "$ESPEJO" demo-dev > /tmp/demo-mm/espejo.md; then
             echo "rol=espejo" >> "$GITHUB_OUTPUT"
+            # Acceso a los registros que cita el issue: quien reporta frente al espejo (sale con 2 si no coincide)
+            bash /tmp/demo-mm/demo-mm-acceso.sh "$REPORTER" "$ESPEJO" demo-dev < /tmp/demo-mm/issue.md >> /tmp/demo-mm/espejo.md || ACCESO_OK=false
           else
             echo "::warning::No se pudo copiar el acceso de quien reporta (${REPORTER:-sin reporter}): se prueba con la tramitadora."
             echo "**Usuario de la prueba:** tramitadora (no se pudo copiar el acceso de quien reporta: ${REPORTER:-el issue no lo indica})" > /tmp/demo-mm/espejo.md
             echo "rol=tramitadora" >> "$GITHUB_OUTPUT"
           fi
+          [ "$ACCESO_OK" = true ] || echo "::warning::El espejo no reproduce el acceso a registros de quien reporta."
           cat /tmp/demo-mm/espejo.md
-          echo "resumen=$(head -1 /tmp/demo-mm/espejo.md)" >> "$GITHUB_OUTPUT"
+          echo "acceso_ok=$ACCESO_OK" >> "$GITHUB_OUTPUT"
+          { echo 'resumen<<FIN_RESUMEN'; cat /tmp/demo-mm/espejo.md; echo FIN_RESUMEN; } >> "$GITHUB_OUTPUT"
 
       - name: Validación de usuario con IA
         if: steps.pr.outputs.seguir == 'true'
@@ -175,9 +181,12 @@ jobs:
                Dos usuarios: el admin (org demo-dev) solo para preparar datos o lanzar procesos; los criterios se
                prueban SIEMPRE en el navegador con el usuario modelo de rol `${{ steps.espejo.outputs.rol }}` de
                proyecto.md, ya configurado por el workflow con el acceso de quien reporta: no cambies su perfil, rol
-               ni permission sets (si algo falla por falta de permiso, es un resultado, no algo que arreglar). Pon esta
-               línea al principio de evidencia.md, tal cual:
+               ni permission sets (si algo falla por falta de permiso, es un resultado, no algo que arreglar). Pon estas
+               líneas al principio de evidencia.md, tal cual:
                ${{ steps.espejo.outputs.resumen }}
+               Acceso a registros reproducido: ${{ steps.espejo.outputs.acceso_ok }}. Si es false, los criterios sobre los
+               registros de la línea «Acceso a registros» son NO CONCLUYENTE (no PASS ni FAIL): pruébalos igualmente y
+               apúntalo; si todos los criterios dependen de ellos, el resultado final es NO CONCLUYENTE.
                Si la skill no estuviera disponible, sigue su SKILL.md (/tmp/sf-ui-skills/plugin/skills/probar-tarea/SKILL.md)
                con CLAUDE_PLUGIN_ROOT=/tmp/sf-ui-skills/plugin.
             3. Si sale FAIL por un defecto del cambio (también si falló el despliegue), UNA sola vuelta de corrección:

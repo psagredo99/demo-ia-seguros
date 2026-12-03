@@ -302,7 +302,10 @@ jobs:
           node-version: "22"
 
       - name: Install Salesforce CLI
-        run: npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
+        run: |
+          npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
+          # Fuera del repo: los agentes cambian de rama y el script tiene que seguir ahí
+          cp .github/scripts/demo-mm-resumen.sh /tmp/demo-mm-resumen.sh
 
       - name: Authenticate to Salesforce (demo-dev)
         env:
@@ -374,8 +377,12 @@ jobs:
             Trazabilidad en la PR (todo en español):
               - En cuanto exista la rama con el primer commit, abre una PR en BORRADOR
                 (cuerpo "Closes #${{ github.event.issue.number }}") y guarda su número en agent-output/pr.md.
-              - Mantén UN comentario de resumen con el formato de .claude/templates/pr-resumen.md y
-                edítalo al terminar cada etapa (gh pr comment <pr> --edit-last --body-file <fichero>).
+              - Mantén UN comentario de resumen y edítalo al terminar cada etapa. NO escribas tu propio script:
+                genera el cuerpo con el del repo (formato de .claude/templates/pr-resumen.md):
+                  bash /tmp/demo-mm-resumen.sh <DIS> <ADM> <DEV> <TST> <REV> <MEM> "<filas de avisos>" > /tmp/r.md
+                  gh pr comment <pr> [--edit-last] --body-file /tmp/r.md
+                Estados ✅ ⏭️ 🟡 ❌ ⏳. Antes escribe 2-3 líneas llanas en agent-output/resumen-cambios.md y, si
+                hubo tests Apex, sus filas de tabla («| Tests | ✅ 5/5 |») en agent-output/tests.md.
               - Al terminar, marca la PR lista para revisión (gh pr ready <pr>) y comenta el enlace
                 de la PR en el issue.
 

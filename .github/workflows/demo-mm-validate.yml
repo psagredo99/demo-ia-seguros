@@ -3,7 +3,7 @@ run-name: "${{ github.event.pull_request && format('Validación · {0}', github.
 
 # Valida una PR como lo haría un usuario real, sin ninguna persona: despliega el cambio en demo-dev, lo prueba con
 # el plugin sf-ui-skills (agente de navegador con un usuario modelo y capturas), corrige una vez si falla, genera una
-# guía corta en Word y publica la evidencia en la PR (para la revisión humana) y el resultado en el issue.
+# guía corta en Word con esas mismas capturas (pandoc) y publica la evidencia en la PR (para la revisión humana) y el resultado en el issue.
 #   - PR del pipeline autónomo: la llama demo-mm-intake al abrirla (las PR que abre GITHUB_TOKEN no disparan eventos).
 #   - PR del modo asistido (la abre una persona con Claude Code): se dispara sola al abrirla o actualizarla.
 #   - A mano: "Run workflow" con el número de la PR.
@@ -75,13 +75,19 @@ jobs:
       - name: Herramientas (Salesforce CLI, plugin sf-ui-skills, Chromium y pandoc)
         if: steps.pr.outputs.seguir == 'true'
         run: |
-          npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund
-          # Plugin del compañero, fijado a una versión probada
-          git clone -q https://github.com/drodrigoperez00/sf-ui-skills.git /tmp/sf-ui-skills
-          git -C /tmp/sf-ui-skills checkout -q 72f2fcc
-          npm ci --prefix /tmp/sf-ui-skills/plugin --no-audit --no-fund
-          node /tmp/sf-ui-skills/plugin/node_modules/@playwright/test/cli.js install --with-deps chromium
-          sudo apt-get install -y -qq pandoc >/dev/null
+          # En paralelo: CLI de Salesforce, pandoc y (plugin + Chromium); cada rama deja su log y su código de salida
+          ( npm install --global @salesforce/cli@2.158.7 --no-audit --no-fund > /tmp/i-sf.log 2>&1 ) & P1=$!
+          ( sudo apt-get install -y -qq pandoc > /tmp/i-pandoc.log 2>&1 ) & P2=$!
+          (
+            # Plugin del compañero, fijado a una versión probada
+            git clone -q https://github.com/drodrigoperez00/sf-ui-skills.git /tmp/sf-ui-skills &&
+            git -C /tmp/sf-ui-skills checkout -q 72f2fcc &&
+            npm ci --prefix /tmp/sf-ui-skills/plugin --no-audit --no-fund &&
+            node /tmp/sf-ui-skills/plugin/node_modules/@playwright/test/cli.js install --with-deps chromium
+          ) > /tmp/i-ui.log 2>&1 & P3=$!
+          for p in "$P1:sf" "$P2:pandoc" "$P3:ui"; do
+            wait "${p%%:*}" || { echo "::error::Falló la instalación (${p#*:})"; cat "/tmp/i-${p#*:}.log"; exit 1; }
+          done
           # Scripts y configuración del pipeline, siempre de main (la rama de la PR puede ser anterior); no se commitean
           git fetch -q origin main
           mkdir -p /tmp/demo-mm .sf-ui
@@ -143,18 +149,22 @@ jobs:
             1. Despliega el cambio: `bash /tmp/demo-mm/demo-mm-deploy-pr.sh`. Si falla, ya es un FAIL y el error de
                Salesforce es la evidencia.
             2. Prueba con la skill sf-ui-skills:probar-tarea: HU = issue #${{ steps.pr.outputs.issue }}, entorno dev. Los
-               criterios, los del issue y, si no trae, los de la nota del ticket en memoria/03 Tareas/. No despliegues
-               nada más (el paso 1 ya lo hizo). Carpeta de evidencia: .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }}/.
+               criterios, los de la spec (agent-output no existe aquí: búscala en la nota del ticket en memoria/03 Tareas/)
+               y, si no hay, los del issue. Registros de prueba: los que citan el issue y la spec (POL-xxx, SIN-xxx…);
+               úsalos directamente y no busques otros, salvo que un criterio necesite un caso que no cubren (como
+               mucho una consulta por caso). No despliegues nada más (el paso 1 ya lo hizo). Carpeta de evidencia: .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }}/.
                Si la skill no estuviera disponible, sigue su SKILL.md (/tmp/sf-ui-skills/plugin/skills/probar-tarea/SKILL.md)
                con CLAUDE_PLUGIN_ROOT=/tmp/sf-ui-skills/plugin.
             3. Si sale FAIL por un defecto del cambio (también si falló el despliegue), UNA sola vuelta de corrección:
                delega en el subagente salesforce-developer (o salesforce-admin si es metadata) con el informe, que lo
                corrija en esta rama con un commit; haz push; repite los pasos 1 y 2. En la evidencia quedan el primer
                fallo, el arreglo y el resultado final.
-            4. Si el resultado final es PASS, genera con la skill sf-ui-skills:documentar una guía CORTA del cambio: un
-               solo segmento de 3 a 5 pasos, rol tramitadora, fuentes el issue y la nota del ticket. Guárdala como
-               .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }}/guia-${{ steps.ticket.outputs.dr }}.docx. Es una
-               muestra: no amplíes el alcance.
+            4. Si el resultado final es PASS, escribe una guía CORTA del cambio reutilizando las capturas del paso 2: NO
+               uses la skill documentar ni vuelvas a abrir el navegador. En la carpeta de evidencia, escribe guia.md
+               (título, para qué sirve, 3 a 5 pasos para el rol tramitadora, cada uno con su captura ya hecha:
+               ![texto](fichero.png)) y conviértelo:
+               `cd .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }} && pandoc guia.md -o guia-${{ steps.ticket.outputs.dr }}.docx && rm guia.md`
+               Es una muestra: no amplíes el alcance.
             5. Publica para la revisión humana:
                `bash /tmp/demo-mm/demo-mm-publicar-evidencia.sh .sf-ui/resultados/evidencias/${{ steps.ticket.outputs.dr }} ${{ steps.ticket.outputs.dr }} ${{ env.PR }} ${{ steps.pr.outputs.issue }} <PASS|FAIL|PARCIAL|NO CONCLUYENTE>`
 

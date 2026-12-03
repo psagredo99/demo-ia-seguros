@@ -17,6 +17,7 @@ actualizado: 2026-12-01
 | AC-01 | Acción comercial en la ficha del cliente y tipologías de campaña | Hecho |
 | [[DR-0008 Importe de siniestros en la ficha]] | Importe vacío en la tabla de siniestros de la ficha | Hecho |
 | [[DR-0013 Vigencia de la póliza invertida]] | Tarjeta de vigencia con los días al revés | Hecho |
+| [[DR-0016 Regresión en la vigencia de la póliza]] | Regresión de DR-0013 en la tarjeta de vigencia | Hecho |
 | POL-12 | Acción comercial de renovación | **Pendiente** |
 
 ## Frentes

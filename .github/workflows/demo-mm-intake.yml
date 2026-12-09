@@ -419,7 +419,7 @@ jobs:
               --title "$ISSUE_TITLE" \
               --body "Closes #$ISSUE_NUMBER. Generada por Demo MM (claude-code-action)."
           fi
-          printf "List<Dev_Request__c> rs=[SELECT Id,Status__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty() && rs[0].Status__c==TicketEstado.EN_REVISION){rs[0].Status__c=TicketEstado.EN_DESARROLLO; update rs[0];}" "$ISSUE_NUMBER" > /tmp/propen.apex
+          printf "List<Dev_Request__c> rs=[SELECT Id,Status__c FROM Dev_Request__c WHERE GitHub_Issue_Number__c=%s LIMIT 1]; if(!rs.isEmpty() && (rs[0].Status__c==TicketEstado.EN_REVISION || rs[0].Status__c==TicketEstado.RECIBIDO)){rs[0].Status__c=TicketEstado.EN_DESARROLLO; update rs[0];}" "$ISSUE_NUMBER" > /tmp/propen.apex
           sf apex run --file /tmp/propen.apex --target-org demo-dev || true
           # Número de la PR para la validación de usuario (job validate)
           echo "pr=$(gh pr view "$BRANCH" --repo "${{ github.repository }}" --json number -q .number)" >> "$GITHUB_OUTPUT"

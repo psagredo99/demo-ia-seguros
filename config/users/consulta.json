@@ -2,7 +2,7 @@
   "FirstName": "Carlos",
   "LastName": "Ruiz",
   "Alias": "cruiz",
-  "profileName": "Standard Platform User",
+  "profileName": "Usuario de Platform estándar",
   "permsets": [
     "Seguros_Consulta",
     "Asistente_IA"

@@ -8,7 +8,7 @@ DEVHUB=${2:-SF_DEVHUB}
 UAT=${3:-demo-uat}
 
 sf org delete scratch -p -o "$ALIAS" &>/dev/null || true
-sf org create scratch -f config/project-scratch-def.json -a "$ALIAS" -v "$DEVHUB" -d -y 7 -w 15
+sf org create scratch -f config/project-scratch-def.json -a "$ALIAS" -v "$DEVHUB" -d -y 30 -w 15
 ADMIN=$(sf org display -o "$ALIAS" --json | grep -oE '"username": *"[^"]+' | grep -oE '[^"]+$')
 sf data update record -s User -w "Username=$ADMIN" -v "FirstName=Sergio LastName=Prieto TimeZoneSidKey=Europe/Madrid LocaleSidKey=es_ES LanguageLocaleKey=es" -o "$ALIAS"
 sf project deploy start -o "$ALIAS" -w 15
@@ -19,7 +19,7 @@ sf org create user -f config/users/consulta.json -o "$ALIAS" -a demo-consulta
 sf apex run -f scripts/apex/seed-volumen.apex -o "$ALIAS"   # después de los usuarios: reparte la cartera con Laura
 
 # UAT simulada: vacía. Un --dry-run contra ella valida el proyecto completo; el despliegue real lo bloquea el hook
-sf org list --json | grep -q "\"alias\": *\"$UAT\"" || sf org create scratch -f config/project-scratch-def.json -a "$UAT" -v "$DEVHUB" -y 7 -w 15
+sf org list --json | grep -q "\"alias\": *\"$UAT\"" || sf org create scratch -f config/project-scratch-def.json -a "$UAT" -v "$DEVHUB" -y 30 -w 15
 
 # Clave de Claude: solo desde la variable de entorno (por stdin, sin ficheros); nunca en el repositorio.
 # No se usa ANTHROPIC_API_KEY porque Claude Code la leería para su propia facturación.

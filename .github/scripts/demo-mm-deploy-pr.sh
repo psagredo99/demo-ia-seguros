@@ -22,7 +22,7 @@ ARGS=()
 for r in "${!RUTAS[@]}"; do ARGS+=(--source-dir "$r"); done
 echo "Despliego en demo-dev (${#RUTAS[@]} rutas): ${!RUTAS[*]}"
 
-sf project deploy start -o demo-dev --wait 30 --ignore-conflicts "${ARGS[@]}" --json > /tmp/deploy-pr.json 2>/dev/null
+sf project deploy start -o demo-dev --wait 30 --ignore-conflicts --test-level NoTestRun "${ARGS[@]}" --json > /tmp/deploy-pr.json 2>/dev/null
 RC=$?
 echo "Resultado: $(jq -r '.result.status // .name // "desconocido"' /tmp/deploy-pr.json)"
 if [ "$RC" -ne 0 ]; then

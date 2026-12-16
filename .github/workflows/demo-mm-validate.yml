@@ -187,6 +187,10 @@ jobs:
                Acceso a registros reproducido: ${{ steps.espejo.outputs.acceso_ok }}. Si es false, los criterios sobre los
                registros de la línea «Acceso a registros» son NO CONCLUYENTE (no PASS ni FAIL): pruébalos igualmente y
                apúntalo; si todos los criterios dependen de ellos, el resultado final es NO CONCLUYENTE.
+               La org de demos (AYESA_DEMOS) es de producción: si sf-ui-skills para con «GUARDA: … es una org de
+               producción», NO la esquives ni reintentes. El resultado es NO CONCLUYENTE («prueba de navegador no
+               disponible en la org de demos»); la evidencia recoge el despliegue del paso 1 y las comprobaciones por
+               API que hayas hecho (consultas con el admin). Salta los pasos 3 y 4 y ve al 5.
                Si la skill no estuviera disponible, sigue su SKILL.md (/tmp/sf-ui-skills/plugin/skills/probar-tarea/SKILL.md)
                con CLAUDE_PLUGIN_ROOT=/tmp/sf-ui-skills/plugin.
             3. Si sale FAIL por un defecto del cambio (también si falló el despliegue), UNA sola vuelta de corrección:

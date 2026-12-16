@@ -1,6 +1,7 @@
 import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import conversar from '@salesforce/apex/ClaudeChatController.conversar';
+import getMarca from '@salesforce/apex/ClaudeChatController.marca';
 import AYESA_LOGO from '@salesforce/resourceUrl/AyesaLogo';
 
 // Pasos máximos (llamadas a la API) por pregunta: cada paso es una transacción Apex con un único callout
@@ -22,6 +23,16 @@ function tags(s) {
     return s
         .replace(/\[REC:([A-Za-z0-9]{15,18}):([^\]]*)\]/g, (m, id, label) => `<a href="#" class="c-rec" data-rec="${id}" title="Abrir el registro en Salesforce">${label}</a>`)
         .replace(/\[(REG|CONF|CODE)(?::([^\]]*))?\]/g, (m, k, detalle) => tag(FUENTES[k][0], FUENTES[k][1], detalle ? clean(detalle) : FUENTES[k][1]));
+}
+// Texto legible (#fff o #181818) sobre un color #RRGGBB, por luminancia relativa
+function textoSobre(hex) {
+    const c = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    if (!c) return '#ffffff';
+    const [r, g, b] = [0, 2, 4].map((i) => {
+        const v = parseInt(c[1].substr(i, 2), 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#181818' : '#ffffff';
 }
 const inline = (s) => tags(esc(s)).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 
@@ -74,6 +85,8 @@ export default class ClaudeChat extends NavigationMixin(LightningElement) {
     seq = 0;
     scrolledFor = '';
     lastQuestion = '';
+    // Perfil activo de Demo Studio (cliente, colores, logo, asistente); null = marca Ayesa de siempre
+    marca = null;
 
     // Preguntas de ejemplo para la pantalla de bienvenida
     suggestions = [
@@ -83,6 +96,25 @@ export default class ClaudeChat extends NavigationMixin(LightningElement) {
         '¿Qué automatizaciones se ejecutan sobre los siniestros y qué hacen?',
         '¿Qué permisos tiene Carlos Ruiz sobre las pólizas?'
     ];
+
+    connectedCallback() {
+        getMarca().then((m) => { this.marca = m; }).catch(() => { /* sin Demo Studio: marca Ayesa */ });
+    }
+
+    get avatar() { return this.marca?.logo || this.logoFlor; }
+    get avatarCls() { return 'c-avatar__img' + (this.marca?.logo ? ' c-avatar__img_logo' : ''); }
+    get titulo() { return this.marca?.nombreAsistente || 'Asistente funcional'; }
+    get subtitulo() {
+        return this.marca ? `Asistente de ${this.marca.cliente} · Registros · Configuración · Código` : 'Registros · Configuración · Código y automatizaciones';
+    }
+    get bienvenida() { return this.marca?.bienvenida || '¿En qué te ayudo?'; }
+    get chatCls() { return 'c-chat' + (this.marca ? ' c-chat_marca' : ''); }
+    get estiloMarca() {
+        const p = this.marca?.colorPrimario;
+        if (!p) return '';
+        const t = textoSobre(p);
+        return `--slds-g-color-accent-1:${p};--slds-g-color-on-accent-1:${t};--slds-c-button-brand-color-background:${p};--slds-c-button-brand-color-border:${p};--slds-c-button-brand-text-color:${t}`;
+    }
 
     get isEmpty() { return this.items.length === 0 && !this.busy; }
     get cannotSend() { return this.busy || !this.draft.trim(); }
@@ -212,7 +244,7 @@ export default class ClaudeChat extends NavigationMixin(LightningElement) {
         if (sig !== this.scrolledFor) {
             this.scrolledFor = sig;
             const s = this.template.querySelector('.c-scroll');
-            if (s) s.scrollTop = s.scrollHeight;
+            if (s) s.scrollTop = this.isEmpty ? 0 : s.scrollHeight;
         }
     }
 }

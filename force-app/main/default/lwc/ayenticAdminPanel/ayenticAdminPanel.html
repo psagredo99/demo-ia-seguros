@@ -2,7 +2,8 @@
     <div class="c-page">
         <header class="c-toolbar">
             <nav class="c-crumbs" aria-label="Ruta de navegación">
-                <img class="c-logo" src={logoAyesa} alt="Ayesa Digital" />
+                <template lwc:if={marcaTexto}><span class="c-crumbs__brand">{marcaTexto}</span></template>
+                <template lwc:else><img class="c-logo" src={logoAyesa} alt={logoAlt} /></template>
                 <span class="c-crumbs__sep" aria-hidden="true">/</span>
                 <span class="c-crumbs__brand">Demo MM</span>
                 <span class="c-crumbs__sep" aria-hidden="true">/</span>

@@ -37,6 +37,8 @@ const DISPONIBLES = [
 
 export default class AyenticAdminPanel extends LightningElement {
     logoAyesa = LOGO_AYESA;
+    logoAlt = 'Ayesa Digital';
+    marcaTexto = null;
     logoGitHub = `${LOGOS}/github.svg`;
     logoSalesforce = `${LOGOS}/salesforce.svg`;
     pulso = null; // null | 'testing' | 'ok' | 'error': animación Salesforce → GitHub de "Probar conexión"
@@ -53,7 +55,9 @@ export default class AyenticAdminPanel extends LightningElement {
     fichero = FICHERO;
 
     connectedCallback() {
-        cargarFuente(this);
+        cargarFuente(this).then((m) => {
+            if (m && m.logo) { this.logoAyesa = m.logo; this.logoAlt = m.cliente; } else if (m) { this.marcaTexto = m.cliente; }
+        });
     }
 
     renderedCallback() {

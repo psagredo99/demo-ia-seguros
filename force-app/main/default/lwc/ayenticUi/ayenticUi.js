@@ -3,6 +3,7 @@
 import { loadStyle } from 'lightning/platformResourceLoader';
 import MONTSERRAT from '@salesforce/resourceUrl/Montserrat';
 import AYESA_LOGO from '@salesforce/resourceUrl/AyesaLogo';
+import getMarca from '@salesforce/apex/ClaudeChatController.marca';
 
 // Logos oficiales de Ayesa Digital (recurso estático AyesaLogo): logotipo horizontal y símbolo de la flor
 export const LOGO_AYESA = `${AYESA_LOGO}/ayesa-digital.png`;
@@ -116,6 +117,47 @@ export function mensajeError(e, porDefecto) {
 
 // Fuente Montserrat del tema daisyUI Ayesa (recurso estático Montserrat, OFL). loadStyle no carga dos veces la
 // misma URL; si falla, queda la pila de respaldo de c/ayenticStyles (system-ui).
+// También aplica la marca del cliente activo en Demo Studio (colores del tema) y devuelve esa marca (null = Ayesa),
+// para que quien muestre logo lo cambie: cargarFuente(this).then((m) => ...).
 export function cargarFuente(cmp) {
     loadStyle(cmp, `${MONTSERRAT}/montserrat.css`).catch(() => {});
+    return marcaActiva().then((m) => {
+        aplicarColores(cmp.template.host, m);
+        return m;
+    });
+}
+
+// Una llamada por página: activar otro perfil en Demo Studio requiere recargar
+let marcaPromesa;
+export function marcaActiva() {
+    marcaPromesa = marcaPromesa || getMarca().catch(() => null);
+    return marcaPromesa;
+}
+
+const hexRgb = (hex) => {
+    const c = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    return c ? [0, 2, 4].map((i) => parseInt(c[1].substr(i, 2), 16)) : null;
+};
+// Mezcla con blanco (f > 0) o con negro (f < 0)
+const mezcla = (rgb, f) => '#' + rgb.map((v) => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)).toString(16).padStart(2, '0')).join('');
+const textoSobre = (rgb) => {
+    const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#181818' : '#ffffff';
+};
+
+function aplicarColores(host, m) {
+    const p = hexRgb(m && m.colorPrimario);
+    if (!host || !p) return;
+    const s = hexRgb(m.colorSecundario) || p;
+    const vars = {
+        '--color-primary': m.colorPrimario,
+        '--color-primary-content': textoSobre(p),
+        '--ay-primary-hover': mezcla(p, -0.3),
+        '--ay-primary-soft': mezcla(p, 0.9),
+        '--ay-muted-soft': mezcla(p, 0.96),
+        '--ay-ring': `0 0 0 3px rgba(${p.join(',')}, 0.18)`,
+        '--color-secondary': mezcla(s, 0),
+        '--color-secondary-content': textoSobre(s)
+    };
+    Object.entries(vars).forEach(([k, v]) => host.style.setProperty(k, v));
 }

@@ -255,3 +255,6 @@
     padding-top: 16px;
     border-top: 1px solid var(--ay-border-soft);
 }
+
+/* Cabecera del formulario: título y botón Autorrellenar */
+.c-form-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }

@@ -7,23 +7,26 @@ del proyecto. Mini CRM de seguros (demo Demo MM para Mutua Madrileña); datos fi
 
 | Entorno | Alias de admin | clientId de la ECA | Idioma | Extensiones |
 | ------- | -------------- | ------------------ | ------ | ----------- |
-| dev     | demo-dev       | 3MVG9gtjsZa8aaSXu44JhJdcgO26NgU4Tr11dAeiqa3tG1v5977KxoTxgJHpzecwmJaTyQGPrv4EC3AVAZhRs | es | — |
+| dev     | demo-dev       | 3MVG9JJwBBbcN47K3JmFspt_lJrx5.QlDCwYd_gRy8qz6P5IM077BAj34yubP1amf7Wfdypf6s0dsQ0_Z7KBl | es | — |
 
 - **Clave JWT**: `~/.sf-ui/demo-ia-seguros/jwt.key`, fuera del repo. El certificado público, `jwt.crt`, al lado.
 - **En CI** (workflow `demo-mm-validate`) la clave sale del secreto `SFUI_JWT_KEY` y se escribe en esa misma ruta.
 - **Prefijo** de la metadata de pruebas (ECA y permission set): `MM`.
 - **Por defecto**: `dev`.
 - **Versión de la API**: `68.0`.
-- `demo-dev` es una **scratch org** (`IsSandbox = true`, dominio `.scratch.my.salesforce.com`), no un sandbox: no hay
+- Desde 2026-12-16 el entorno `dev` es la org compartida de demos AYESA_DEMOS (`at1797423645134.my.salesforce.com`):
+  en CI el secreto `SFDX_AUTH_URL` la autentica con el alias `demo-dev`; en local, `AYESA_DEMOS`. Es una org de
+  **producción** (trial Enterprise, `IsSandbox = false`): la guarda de sf-ui-skills no abre el navegador en ella.
+- Antes, `demo-dev` era una **scratch org** (`IsSandbox = true`, dominio `.scratch.my.salesforce.com`), no un sandbox: no hay
   producción detrás. `demo-uat` no se usa para pruebas de navegador.
 
 ## Usuarios modelo
 
 | Rol         | Username                                       | Perfil                                          | Cuándo usarlo |
 | ----------- | ---------------------------------------------- | ----------------------------------------------- | ------------- |
-| tramitadora | 1796808928075_test-jchvzkzdi8gx@example.com    | Usuario estándar + PS `Seguros_Tramitador`      | Por defecto. La HU habla de «gestor», «tramitador» o de trabajar pólizas, siniestros o acciones comerciales. Laura Martín: crea y edita asegurados, pólizas, siniestros y acciones comerciales; crea tickets. |
-| consulta    | 1796808947339_test-jchvzkzdi8gx@example.com    | Usuario de Platform estándar + PS `Seguros_Consulta` | Para comprobar que un perfil de **solo lectura** ve los datos pero no puede crear ni editar (pruebas negativas de permisos). Carlos Ruiz. |
-| espejo      | 1796809305225_test-jchvzkzdi8gx@example.com    | El de quien reporta el ticket (lo copia el workflow) | **Por defecto en la validación del pipeline** (`demo-mm-validate`): antes de la prueba se le copian el perfil, el rol y los permission sets de quien reporta (`.github/scripts/demo-mm-espejo.sh`), así se prueba con su mismo acceso. No cambies su acceso durante la prueba. Licencia Platform: si quien reporta tiene un perfil de licencia Salesforce, se queda en Usuario de Platform estándar con sus permission sets (la evidencia lo indica). Usuario Espejo. |
+| tramitadora | lmartin@seguros.at1797423645134.demo           | Usuario estándar + PS `Seguros_Tramitador`      | Por defecto. La HU habla de «gestor», «tramitador» o de trabajar pólizas, siniestros o acciones comerciales. Laura Martín: crea y edita asegurados, pólizas, siniestros y acciones comerciales; crea tickets. |
+| consulta    | cruiz@seguros.at1797423645134.demo             | Usuario de Platform estándar + PS `Seguros_Consulta` | Para comprobar que un perfil de **solo lectura** ve los datos pero no puede crear ni editar (pruebas negativas de permisos). Carlos Ruiz. |
+| espejo      | espejo@seguros.at1797423645134.demo            | El de quien reporta el ticket (lo copia el workflow) | **Por defecto en la validación del pipeline** (`demo-mm-validate`): antes de la prueba se le copian el perfil, el rol y los permission sets de quien reporta (`.github/scripts/demo-mm-espejo.sh`), así se prueba con su mismo acceso. No cambies su acceso durante la prueba. Licencia Platform: si quien reporta tiene un perfil de licencia Salesforce, se queda en Usuario de Platform estándar con sus permission sets (la evidencia lo indica). Usuario Espejo. |
 
 ## Desarrollo y gestor de issues
 

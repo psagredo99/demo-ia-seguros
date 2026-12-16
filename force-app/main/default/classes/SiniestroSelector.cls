@@ -17,4 +17,21 @@ public inherited sharing class SiniestroSelector {
             ORDER BY FechaOcurrencia__c DESC
         ];
     }
+
+    /**
+     * Siniestros abiertos de mayor importe, para los ejemplos de ticket (TicketEjemplo).
+     * @return hasta 20 siniestros con su póliza y asegurado
+     */
+    public List<Siniestro__c> selectAbiertosPorImporte() {
+        Set<String> abiertos = SiniestroEstado.ABIERTOS;
+        return [
+            SELECT Id, Name, Prioridad__c, ImporteReclamado__c, toLabel(Tipo__c), Poliza__c, Poliza__r.Name,
+                toLabel(Poliza__r.Ramo__c), Poliza__r.Asegurado__c, Poliza__r.Asegurado__r.Name
+            FROM Siniestro__c
+            WHERE Estado__c IN :abiertos AND ImporteReclamado__c != null
+            WITH USER_MODE
+            ORDER BY ImporteReclamado__c DESC
+            LIMIT 20
+        ];
+    }
 }

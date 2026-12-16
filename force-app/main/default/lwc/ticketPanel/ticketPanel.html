@@ -207,8 +207,14 @@
                 </template>
 
                 <template lwc:else>
-                    <div>
+                    <div class="c-form-head">
                         <h2 class="c-h2">Nuevo ticket</h2>
+                        <button type="button" class="c-btn c-btn_outline c-btn_sm" onclick={handleAutofill} disabled={autofilling}
+                            title="Rellena el formulario con un caso de ejemplo y registros reales de la org">
+                            Autorrellenar
+                        </button>
+                    </div>
+                    <div>
                         <p class="c-lead">
                             Cada ticket abre un issue en GitHub y la IA lo analiza: responde la consulta o lo lleva por el
                             pipeline de agentes hasta una PR.

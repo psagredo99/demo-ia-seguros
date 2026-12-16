@@ -2,6 +2,7 @@ import { LightningElement, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 import createTicket from '@salesforce/apex/TicketController.createTicket';
+import getSampleTicket from '@salesforce/apex/TicketController.getSampleTicket';
 import getMyTickets from '@salesforce/apex/TicketController.getMyTickets';
 import closeTicket from '@salesforce/apex/TicketController.closeTicket';
 import { RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, caminoTicket, tipoTicket, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
@@ -58,6 +59,8 @@ export default class TicketPanel extends LightningElement {
     stepSeq = 1;
     expectedResult = '';
     acceptanceCriteria = '';
+    autofilling = false;
+    syncTextareas = false;
     fileName = '';
     fileBase64 = '';
     isSubmitting = false;
@@ -91,6 +94,13 @@ export default class TicketPanel extends LightningElement {
     }
 
     renderedCallback() {
+        // Tras Autorrellenar, los textarea no siempre repintan su value enlazado: se fija en el DOM
+        if (this.syncTextareas) {
+            this.syncTextareas = false;
+            this.template.querySelectorAll('textarea[name]').forEach((t) => {
+                t.value = this[t.name] || '';
+            });
+        }
         if (this.focusTitle) {
             this.focusTitle = false;
             const titulo = this.template.querySelector('[data-id="title"]');
@@ -307,6 +317,35 @@ export default class TicketPanel extends LightningElement {
         } finally {
             this.isSubmitting = false;
         }
+    }
+
+    // Autorrellenar (demos): un caso de ejemplo con registros reales de la org para el tipo elegido
+    handleAutofill() {
+        this.autofilling = true;
+        getSampleTicket({ ticketType: this.ticketType })
+            .then((t) => {
+                if (!t) {
+                    this.toast('Sin datos', 'No hay pólizas ni siniestros con los que preparar un ejemplo.', 'warning');
+                    return;
+                }
+                this.resetForm();
+                this.title = t.title;
+                this.titleError = false;
+                this.description = t.description || '';
+                this.expectedResult = t.expectedResult || '';
+                this.acceptanceCriteria = t.acceptanceCriteria || '';
+                const pasos = (t.stepsToReproduce || '').split('\n').filter((p) => p.trim());
+                if (pasos.length) this.steps = pasos.map((value) => ({ key: ++this.stepSeq, value }));
+                this.affectedRecords = (t.affectedRecords || []).map((r) => {
+                    const display = `${r.objectLabel}: ${r.label}`;
+                    return { ...r, key: `${r.objectApiName}:${r.recordId}`, display, removeLabel: `Quitar ${display}` };
+                });
+                this.syncTextareas = true;
+            })
+            .catch((e) => this.toast('Error', mensajeError(e, 'No se pudo preparar el ejemplo.'), 'error'))
+            .finally(() => {
+                this.autofilling = false;
+            });
     }
 
     resetForm() {

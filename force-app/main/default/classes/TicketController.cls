@@ -54,6 +54,20 @@ public with sharing class TicketController {
     }
 
     /**
+     * Formulario de ejemplo con datos reales de la org (botón Autorrellenar). No crea nada.
+     * @param ticketType 'Incidencia' o 'Mejora'
+     * @return el formulario relleno o null si la org no tiene datos para ningún caso
+     */
+    @AuraEnabled
+    public static TicketInput getSampleTicket(String ticketType) {
+        try {
+            return TicketEjemplo.crear(ticketType);
+        } catch (Exception e) {
+            throw new AuraHandledException('No se pudo preparar el ejemplo: ' + e.getMessage());
+        }
+    }
+
+    /**
      * Cierra el ticket y su issue de GitHub.
      * @param ticketId Id del ticket
      * @param resolutionType tipo de resolución

@@ -7,13 +7,13 @@
                 <span class="c-crumbs__sep" aria-hidden="true">/</span>
                 <span class="c-crumbs__brand">Demo MM</span>
                 <span class="c-crumbs__sep" aria-hidden="true">/</span>
-                <span class="c-crumbs__current" aria-current="page">Administración IA</span>
+                <span class="c-crumbs__current" aria-current="page">Config Ticketing</span>
             </nav>
         </header>
 
         <div class="c-title-row">
             <div>
-                <h1 class="c-h1">Administración IA</h1>
+                <h1 class="c-h1">Config Ticketing</h1>
                 <p class="c-lead">
                     Estado del pipeline Demo MM, reglas vigentes e integraciones. Las reglas se definen en GitHub; aquí se consultan.
                 </p>
@@ -102,6 +102,54 @@
                                 </li>
                             </template>
                         </ul>
+                    </section>
+                </div>
+
+                <div class="c-row-2">
+                    <section class="c-card c-card_padded c-col-narrow" aria-labelledby="h-tipos">
+                        <h2 id="h-tipos" class="c-h3">Qué llega</h2>
+                        <p class="c-help">Clasificación del triage: lo que la IA resuelve sola y lo que pasa a desarrollo.</p>
+                        <div class="c-segs" aria-hidden="true">
+                            <template for:each={tipoRows} for:item="t">
+                                <span key={t.value} class={t.css} style={t.segStyle}></span>
+                            </template>
+                        </div>
+                        <ul class="c-legend">
+                            <template for:each={tipoRows} for:item="t">
+                                <li key={t.value} class="c-legend__row">
+                                    <span class={t.css} aria-hidden="true"></span>
+                                    <span class="c-legend__label">{t.label}</span>
+                                    <span class="c-legend__count">{t.count}</span>
+                                    <span class="c-legend__pct">{t.pct} %</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </section>
+
+                    <section class="c-card c-card_padded c-col-wide" aria-labelledby="h-recientes">
+                        <h2 id="h-recientes" class="c-h3">Últimos tickets</h2>
+                        <template lwc:if={hayRecientes}>
+                            <ul class="c-recent">
+                                <template for:each={recientesRows} for:item="t">
+                                    <li key={t.id} class="c-recent__row">
+                                        <a class="c-link c-mono c-recent__name" href={t.url}>{t.name}</a>
+                                        <span class="c-recent__summary" title={t.summary}>{t.summary}</span>
+                                        <span class={t.clasif.badge}>{t.clasif.label}</span>
+                                        <span class={t.estado.badge}>{t.estado.label}</span>
+                                        <span class="c-help c-recent__date"><lightning-relative-date-time value={t.fecha}></lightning-relative-date-time></span>
+                                        <template lwc:if={t.github}>
+                                            <a class="c-recent__gh" href={t.github} target="_blank" rel="noopener noreferrer">
+                                                <img src={logoGitHub} alt="" />
+                                                <span class="c-sr-only">Issue de {t.name} en GitHub (se abre en una pestaña nueva)</span>
+                                            </a>
+                                        </template>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else>
+                            <p class="c-help">Aún no hay tickets.</p>
+                        </template>
                     </section>
                 </div>
             </template>

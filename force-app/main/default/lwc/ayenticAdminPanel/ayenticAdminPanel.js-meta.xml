@@ -2,7 +2,7 @@
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>64.0</apiVersion>
     <isExposed>true</isExposed>
-    <masterLabel>Administración IA (Demo MM)</masterLabel>
+    <masterLabel>Config Ticketing (Demo MM)</masterLabel>
     <description>Resumen del pipeline Demo MM, reglas en solo lectura (espejo de .github/demo-mm.json) e integraciones.</description>
     <targets>
         <target>lightning__Tab</target>

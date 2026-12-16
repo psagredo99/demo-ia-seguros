@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <customSettingsType>Hierarchy</customSettingsType>
-    <description>Espejo de SOLO LECTURA de las reglas del pipeline Demo MM. La fuente de verdad es .github/demo-mm.json en el repositorio (se cambia por PR); el workflow demo-mm-config-sync escribe aquí el registro de la organización al llegar el cambio a main. La pestaña Administración IA lo muestra; nada en Salesforce lo edita.</description>
+    <description>Espejo de SOLO LECTURA de las reglas del pipeline Demo MM. La fuente de verdad es .github/demo-mm.json en el repositorio (se cambia por PR); el workflow demo-mm-config-sync escribe aquí el registro de la organización al llegar el cambio a main. La pestaña Config Ticketing lo muestra; nada en Salesforce lo edita.</description>
     <enableFeeds>false</enableFeeds>
     <label>Configuración Demo MM</label>
     <visibility>Public</visibility>

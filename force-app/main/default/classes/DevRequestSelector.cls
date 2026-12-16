@@ -45,20 +45,36 @@ public inherited sharing class DevRequestSelector {
     }
 
     /**
-     * Recuento de tickets por estado (salud del sistema).
-     * @return número de tickets por valor de Status__c
+     * Recuento de tickets por clasificación del triage y estado (salud del sistema).
+     * @return número de tickets por clave "Clasificacion__c|Status__c" (clasificación vacía = "")
      */
-    public Map<String, Integer> countByStatus() {
-        Map<String, Integer> porEstado = new Map<String, Integer>();
+    public Map<String, Integer> countByClasificacionAndStatus() {
+        Map<String, Integer> recuento = new Map<String, Integer>();
         for (AggregateResult ar : [
-            SELECT Status__c estado, COUNT(Id) total
+            SELECT Clasificacion__c clasif, Status__c estado, COUNT(Id) total
             FROM Dev_Request__c
             WITH USER_MODE
-            GROUP BY Status__c
+            GROUP BY Clasificacion__c, Status__c
         ]) {
-            porEstado.put((String) ar.get('estado'), (Integer) ar.get('total'));
+            String clasif = (String) ar.get('clasif');
+            recuento.put((clasif == null ? '' : clasif) + '|' + (String) ar.get('estado'), (Integer) ar.get('total'));
         }
-        return porEstado;
+        return recuento;
+    }
+
+    /**
+     * Últimos tickets de cualquier usuario, los más recientes primero.
+     * @param limite número máximo de tickets
+     * @return tickets con clasificación, estado e issue
+     */
+    public List<Dev_Request__c> selectRecent(Integer limite) {
+        return [
+            SELECT Id, Name, Summary__c, Clasificacion__c, Status__c, Resolution_Type__c, GitHub_URL__c, CreatedDate
+            FROM Dev_Request__c
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC
+            LIMIT :limite
+        ];
     }
 
     /**

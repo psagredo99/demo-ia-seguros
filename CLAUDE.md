@@ -41,8 +41,8 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 | Workflow | Disparo | Hace | Estado del ticket |
 |---|---|---|---|
 | `demo-mm-intake` | Label `demo-mm` en un issue | Triage y, si es bug/mejora, agentes + PR | En revisión → Respuesta propuesta / En desarrollo |
-| `demo-mm-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` con los tests afectados | Resuelto (en la demo, merge + deploy correcto cierran el ticket) |
-| `demo-mm-promote` | Manual (`DESPLEGAR`) | Valida y despliega en `demo-uat` | Validando |
+| `demo-mm-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` sin tests (org de producción) y después los tests afectados, informativos | Resuelto (en la demo, merge + deploy correcto cierran el ticket) |
+| `demo-mm-promote` | Manual (`DESPLEGAR`) | Valida y despliega en `demo-uat` (hoy sin org: no usar) | Validando |
 | `demo-mm-issue-closed` | Issue cerrado | Cierra tickets que no estaban en el pipeline | Resuelto |
 | `demo-mm-validate` | PR abierta (o la llama el intake) | Despliega la PR en `demo-dev`, prueba de usuario con capturas, guía en Word y evidencia en PR e issue | — |
 | `demo-mm-config-sync` | Push a `main` que toca `.github/demo-mm.json`, o manual | Espejo de las reglas en `Ayentic_Config__c` (`demo-dev`) | — |
@@ -50,10 +50,12 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 ## Entornos
 | Alias | Uso |
 |---|---|
-| `demo-dev` | Scratch org de desarrollo. Despliegue permitido |
-| `demo-uat` | UAT. Solo validación (`--dry-run`); el despliegue lo hace una persona |
+| `demo-dev` (CI) · `AYESA_DEMOS` (local) | Org compartida de demos de Ayesa (producción, trial Enterprise). Despliegue permitido, siempre `--test-level NoTestRun` |
+| `demo-uat` | UAT simulada. **Ya no existe**: hasta que haya otra org, no hay promoción a UAT |
 
-Usuarios de prueba en `demo-dev`: `demo-tramitadora` (Laura Martín, acceso completo), `demo-consulta` (Carlos Ruiz, solo lectura) y `demo-espejo` (Usuario Espejo, licencia Platform; su acceso lo reescribe cada validación, no lo uses a mano: `config/users/espejo.json`).
+Usuarios de prueba (`@seguros.at1797423645134.demo`): `lmartin` (Laura Martín, tramitadora, acceso completo), `cruiz` (Carlos Ruiz, solo lectura), `sprieto` (Sergio Prieto, administrador y gestor) y `espejo` (Usuario Espejo, licencia Platform; su acceso lo reescribe cada validación, no lo uses a mano).
+
+**Org compartida:** no toques datos, usuarios, perfiles, layouts ni el tema de otras demos. Asegurado = `Account` con pólizas. Detalle en `memoria/02 Contexto/Entorno de demo.md`.
 
 ## Herramientas
 - Grafo del código: codebase-memory-mcp (este repositorio indexado).

@@ -1,12 +1,13 @@
 ---
 tipo: contexto
 area: Pólizas y siniestros
-actualizado: 2026-12-01
+actualizado: 2026-12-16
 ---
 # Modelo de datos
 
 ## Account · Asegurado
 El tomador de las pólizas. Su ficha muestra la vista 360 (`resumenAsegurado`).
+En la org de demos hay cuentas de otras demos: un asegurado es una `Account` **con pólizas** (ver [[Entorno de demo]]).
 
 ## Poliza__c · Póliza
 | Campo | Notas |
@@ -99,3 +100,4 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 | `Asistente_IA` | Quien usa el asistente | Llamadas a la API de Claude |
 | `Tickets_Ayentic` | Quien abre tickets | Pestaña *Tickets* y llamadas a GitHub |
 | `Ayentic_Admin` | Administrador del pipeline | Pestaña *Config Ticketing* (solo lectura) y prueba de GitHub |
+| `Demo_Studio` | Preventa | App *Demo Studio*: perfiles de marca del cliente (proyecto aparte, no de esta demo) |

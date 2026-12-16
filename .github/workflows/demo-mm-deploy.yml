@@ -90,6 +90,8 @@ jobs:
       - name: Deploy to demo-dev
         id: deploy
         run: |
+          # AYESA_DEMOS es compartida con otras demos: no se pisa su tema (Settings) ni el layout de Account
+          rm -f force-app/main/default/settings/LightningExperience.settings-meta.xml "force-app/main/default/layouts/Account-Account Layout.layout-meta.xml"
           if [ "$TEST_LEVEL" = "RunSpecifiedTests" ]; then
             sf project deploy start --target-org demo-dev --source-dir force-app \
               --test-level RunSpecifiedTests --tests "$TEST_CLASSES" --ignore-conflicts --wait 30

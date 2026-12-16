@@ -63,12 +63,32 @@ public with sharing class ClaudeChatController {
         return respuesta;
     }
 
+    /**
+     * Marca del cliente de la demo (perfil activo de Demo Studio): cliente, colores, logo, nombre del asistente y bienvenida.
+     * null si no hay perfil activo o Demo Studio no está en la org: el chat se ve como siempre.
+     */
+    @AuraEnabled
+    public static Map<String, Object> marca() {
+        return (Map<String, Object>) demoStudio('marca');
+    }
+
+    // Enlace débil con Demo Studio (otro proyecto, no está en todas las orgs, p. ej. demo-dev): sin dependencia de compilación
+    private static Object demoStudio(String accion) {
+        Type perfilDemo = Type.forName('PerfilDemo');
+        return perfilDemo == null ? null : ((Callable) perfilDemo.newInstance()).call(accion, null);
+    }
+
+    private static String instrucciones() {
+        String contexto = (String) demoStudio('contexto');
+        return contexto == null ? ClaudeChatHerramientas.INSTRUCCIONES : ClaudeChatHerramientas.INSTRUCCIONES + '\n\n' + contexto;
+    }
+
     private static Map<String, Object> llamarClaude(List<Object> mensajes) {
         Map<String, Object> cuerpo = new Map<String, Object>{
             'model' => MODELO,
             'max_tokens' => MAX_TOKENS,
             'output_config' => new Map<String, Object>{ 'effort' => 'medium' },
-            'system' => ClaudeChatHerramientas.INSTRUCCIONES,
+            'system' => instrucciones(),
             'tools' => ClaudeChatHerramientas.definiciones(),
             'messages' => mensajes,
             'cache_control' => new Map<String, Object>{ 'type' => 'ephemeral' },

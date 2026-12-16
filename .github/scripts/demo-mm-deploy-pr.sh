@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Demo MM · Despliega en demo-dev lo que cambia la rama actual respecto a main (solo force-app), para validarlo antes
 # del merge. Lo usa el agente de validación (workflow demo-mm-validate). Sale con 0 si despliega (o no hay nada que
+# desplegar) y con 1 si falla, imprimiendo los errores de Salesforce.
 # --ignore-conflicts: demo-dev es compartida y la verdad es la rama de la PR (el source tracking de otros
 # despliegues no debe bloquear la validación).
-# desplegar) y con 1 si falla, imprimiendo los errores de Salesforce.
 set -uo pipefail
 git fetch -q origin main 2>/dev/null || true
 mapfile -t FICHEROS < <(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- force-app)
@@ -22,7 +22,7 @@ ARGS=()
 for r in "${!RUTAS[@]}"; do ARGS+=(--source-dir "$r"); done
 echo "Despliego en demo-dev (${#RUTAS[@]} rutas): ${!RUTAS[*]}"
 
-sf project deploy start -o demo-dev --wait 30 --ignore-conflicts "${ARGS[@]}" --json > /tmp/deploy-pr.json 2>/dev/null
+sf project deploy start -o demo-dev --wait 30 --ignore-conflicts --test-level NoTestRun "${ARGS[@]}" --json > /tmp/deploy-pr.json 2>/dev/null
 RC=$?
 echo "Resultado: $(jq -r '.result.status // .name // "desconocido"' /tmp/deploy-pr.json)"
 if [ "$RC" -ne 0 ]; then

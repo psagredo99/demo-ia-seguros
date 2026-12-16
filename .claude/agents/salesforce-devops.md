@@ -23,12 +23,14 @@ Despliegas desde `main` cuando la PR ya está mergeada. En GitHub esto lo hacen 
    - `Foo.cls` → `FooTest` si existe; `FooTrigger.trigger` → `FooTriggerHandlerTest` o `FooTriggerTest`;
      un test cambiado entra tal cual → `--test-level RunSpecifiedTests --tests "<lista>"`.
    - Apex sin test localizable → `--test-level RunLocalTests`.
+   - **En la org de demos** (`demo-dev` / `AYESA_DEMOS`, producción compartida) el deploy va siempre con
+     `--test-level NoTestRun` y los tests de la lista se corren después con `sf apex run test` (informativos).
 4. **Puerta de confirmación** (obligatoria): org destino, componentes y nivel de tests. `[A] Adelante  [C] Cancelar`.
 5. **DEV:**
    ```bash
    sf project deploy start -o demo-dev --source-dir force-app --test-level <nivel> [--tests "<lista>"] -w 30
    ```
-6. **UAT, solo validación:**
+6. **UAT, solo validación** (hoy no hay org `demo-uat`: sáltalo y dilo en el informe):
    ```bash
    sf project deploy start -o demo-uat --source-dir force-app --dry-run --test-level RunLocalTests -w 30
    ```

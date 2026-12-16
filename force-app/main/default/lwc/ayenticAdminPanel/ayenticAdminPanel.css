@@ -86,6 +86,114 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Qué llega: barra segmentada por clasificación */
+.c-segs {
+    display: flex;
+    gap: 3px;
+    height: 14px;
+    margin: 14px 0 12px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.c-segs .c-seg {
+    flex-basis: 0;
+    min-width: 6px;
+}
+.c-seg {
+    display: inline-block;
+    background: var(--ay-muted);
+}
+.c-seg_consulta {
+    background: var(--ay-primary);
+}
+.c-seg_bug {
+    background: var(--ay-accent);
+}
+.c-seg_mejora {
+    background: #7a7aff;
+}
+.c-seg_none {
+    background: #c4c4cc;
+}
+.c-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.c-legend__row {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto 3.5em;
+    align-items: center;
+    gap: 10px;
+}
+.c-legend__row .c-seg {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+.c-legend__count {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.c-legend__pct {
+    color: var(--ay-muted-foreground);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Últimos tickets */
+.c-recent {
+    display: flex;
+    flex-direction: column;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.c-recent__row {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr) auto auto 7.5em 20px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--ay-border);
+}
+.c-recent__row:first-child {
+    border-top: 0;
+}
+.c-recent__summary {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.c-recent__date {
+    text-align: right;
+    white-space: nowrap;
+}
+.c-recent__gh {
+    display: inline-flex;
+}
+.c-recent__gh img {
+    width: 18px;
+    height: 18px;
+    opacity: 0.75;
+}
+.c-recent__gh:hover img,
+.c-recent__gh:focus-visible img {
+    opacity: 1;
+}
+@media (max-width: 720px) {
+    .c-recent__row {
+        grid-template-columns: 5.5em minmax(0, 1fr) auto;
+    }
+    .c-recent__row > :nth-child(3),
+    .c-recent__row > :nth-child(5) {
+        display: none;
+    }
+}
+
 /* Reglas (solo lectura: interruptores atenuados para que no parezcan pulsables) */
 .c-rules .c-switch {
     opacity: 0.6;

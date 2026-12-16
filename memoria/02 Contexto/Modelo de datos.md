@@ -1,12 +1,13 @@
 ---
 tipo: contexto
 area: Pólizas y siniestros
-actualizado: 2026-12-01
+actualizado: 2026-12-16
 ---
 # Modelo de datos
 
 ## Account · Asegurado
 El tomador de las pólizas. Su ficha muestra la vista 360 (`resumenAsegurado`).
+En la org de demos hay cuentas de otras demos: un asegurado es una `Account` **con pólizas** (ver [[Entorno de demo]]).
 
 ## Poliza__c · Póliza
 | Campo | Notas |
@@ -68,7 +69,7 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 - `UmbralPrioridad__mdt`: Alta ≥ 10.000 €, Media ≥ 2.000 €, resto Baja.
 - `GitHub_Config__mdt`: repositorio y label donde el panel abre los issues.
 - `Tipologia_Campana__mdt`: por tipología, canal de activación, estado inicial y prioridad por defecto. Renovación (Service, Media) · Retención (Service, Alta) · Fidelización (Marketing Cloud, Baja) · Venta cruzada (Service, Media).
-- **Reglas del pipeline Demo MM: `.github/demo-mm.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `demo-mm-config-sync` y lo muestra la pestaña *Administración IA*.
+- **Reglas del pipeline Demo MM: `.github/demo-mm.json` en el repositorio** (fuente de verdad, se cambian por PR). `Ayentic_Config__c` (Custom Setting jerárquica, registro de la organización) es su **espejo de solo lectura**: lo escribe el workflow `demo-mm-config-sync` y lo muestra la pestaña *Config Ticketing*.
 
 | Campo | Clave en `demo-mm.json` | Notas |
 |---|---|---|
@@ -88,7 +89,7 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 - `ClaudeChatController` + `ClaudeChatHerramientas` → LWC `claudeChat` — asistente con IA para funcionales (solo lectura: sin DML, consultas en `USER_MODE`)
 - `TicketController` → `TicketService` → `GitHubService` (+ `GitHubConfig`, `DevRequestSelector`, `TicketEstado`) → LWC `ticketPanel` — panel de tickets del pipeline Demo MM
 - LWC `devRequestBanner` + `ticketResolution` — ficha del ticket (camino, issue, aceptar o rechazar la respuesta); `ticketResolution` también dentro de `ticketPanel`
-- `AyenticAdminController` → `AyenticConfig` (lee el espejo de `Ayentic_Config__c`) y `AyenticAdminService` (+ `AyenticIntegrationSelector`: prueba de GitHub) → LWC `ayenticAdminPanel` — pestaña *Administración IA*, solo lectura
+- `AyenticAdminController` → `AyenticConfig` (lee el espejo de `Ayentic_Config__c`) y `AyenticAdminService` (+ `AyenticIntegrationSelector`: prueba de GitHub) → LWC `ayenticAdminPanel` — pestaña *Config Ticketing*, solo lectura
 - `c/ayenticUi` (estados y tipos de ticket, carga de la fuente) y `c/ayenticStyles` (estilo daisyUI 5 con tema Ayesa en CSS) — módulos LWC comunes; fuente Montserrat en el recurso estático `Montserrat`
 
 ## Permisos
@@ -98,4 +99,5 @@ En *Respuesta propuesta* el usuario la **acepta** (Resuelto + issue comentado y 
 | `Seguros_Consulta` | Consulta | Solo lectura |
 | `Asistente_IA` | Quien usa el asistente | Llamadas a la API de Claude |
 | `Tickets_Ayentic` | Quien abre tickets | Pestaña *Tickets* y llamadas a GitHub |
-| `Ayentic_Admin` | Administrador del pipeline | Pestaña *Administración IA* (solo lectura) y prueba de GitHub |
+| `Ayentic_Admin` | Administrador del pipeline | Pestaña *Config Ticketing* (solo lectura) y prueba de GitHub |
+| `Demo_Studio` | Preventa | App *Demo Studio*: perfiles de marca del cliente (proyecto aparte, no de esta demo) |

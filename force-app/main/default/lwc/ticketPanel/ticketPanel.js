@@ -43,6 +43,8 @@ const OBJETOS = [
 
 export default class TicketPanel extends LightningElement {
     logoAyesa = LOGO_AYESA;
+    logoAlt = 'Ayesa Digital';
+    marcaTexto = null;
     // Formulario
     title = '';
     titleError = false;
@@ -75,7 +77,9 @@ export default class TicketPanel extends LightningElement {
     resolutionNote = '';
 
     connectedCallback() {
-        cargarFuente(this);
+        cargarFuente(this).then((m) => {
+            if (m && m.logo) { this.logoAyesa = m.logo; this.logoAlt = m.cliente; } else if (m) { this.marcaTexto = m.cliente; }
+        });
         // Los workflows de GitHub cambian el estado del ticket: refresco periódico de la lista.
         // ponytail: sondeo cada 15 s; un Platform Event + empApi si hiciera falta tiempo real.
         // eslint-disable-next-line @lwc/lwc/no-async-operation

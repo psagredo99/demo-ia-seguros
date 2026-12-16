@@ -5,8 +5,9 @@ import getPipelineRules from '@salesforce/apex/AyenticAdminController.getPipelin
 import getGitHubStatus from '@salesforce/apex/AyenticAdminController.getGitHubStatus';
 import testGitHubConnection from '@salesforce/apex/AyenticAdminController.testGitHubConnection';
 import getTicketCounts from '@salesforce/apex/AyenticAdminController.getTicketCounts';
+import getRecentTickets from '@salesforce/apex/AyenticAdminController.getRecentTickets';
 import LOGOS from '@salesforce/resourceUrl/IntegracionLogos';
-import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente, LOGO_AYESA } from 'c/ayenticUi';
+import { ESTADOS, RESPUESTA_PROPUESTA, FASE_DESARROLLO, RESUELTO, mensajeError, cargarFuente, caminoTicket, LOGO_AYESA } from 'c/ayenticUi';
 
 // Las reglas viven en GitHub; Salesforce muestra el espejo que escribe el workflow demo-mm-config-sync.
 const FICHERO = '.github/demo-mm.json';
@@ -20,6 +21,14 @@ const UMBRAL_TEXTO = {
     4: 'Score 1-3 al pipeline autónomo; 4-5, modo asistido.',
     5: 'Solo la complejidad máxima (score 5) va a modo asistido.'
 };
+
+// Reparto por clasificación del triage (Clasificacion__c); vacío = aún en análisis o anterior al campo
+const TIPOS = [
+    { value: 'Consulta', label: 'Consultas', css: 'c-seg c-seg_consulta' },
+    { value: 'Bug', label: 'Incidencias', css: 'c-seg c-seg_bug' },
+    { value: 'Mejora', label: 'Mejoras', css: 'c-seg c-seg_mejora' },
+    { value: '', label: 'Sin clasificar', css: 'c-seg c-seg_none' }
+];
 
 const PESTANAS = [
     { value: 'resumen', label: 'Resumen' },
@@ -37,6 +46,8 @@ const DISPONIBLES = [
 
 export default class AyenticAdminPanel extends LightningElement {
     logoAyesa = LOGO_AYESA;
+    logoAlt = 'Ayesa Digital';
+    marcaTexto = null;
     logoGitHub = `${LOGOS}/github.svg`;
     logoSalesforce = `${LOGOS}/salesforce.svg`;
     pulso = null; // null | 'testing' | 'ok' | 'error': animación Salesforce → GitHub de "Probar conexión"
@@ -48,12 +59,16 @@ export default class AyenticAdminPanel extends LightningElement {
     wiredReglas;
     wiredPrueba;
     wiredCounts;
+    wiredRecientes;
+    recientes = [];
     testing = false;
     disponibles = DISPONIBLES;
     fichero = FICHERO;
 
     connectedCallback() {
-        cargarFuente(this);
+        cargarFuente(this).then((m) => {
+            if (m && m.logo) { this.logoAyesa = m.logo; this.logoAlt = m.cliente; } else if (m) { this.marcaTexto = m.cliente; }
+        });
     }
 
     renderedCallback() {
@@ -84,6 +99,14 @@ export default class AyenticAdminPanel extends LightningElement {
         this.wiredCounts = result;
         if (result.data) {
             this.counts = result.data;
+        }
+    }
+
+    @wire(getRecentTickets)
+    wiredRecent(result) {
+        this.wiredRecientes = result;
+        if (result.data) {
+            this.recientes = result.data;
         }
     }
 
@@ -148,26 +171,63 @@ export default class AyenticAdminPanel extends LightningElement {
         return this.testing ? 'Probando…' : 'Probar conexión';
     }
 
+    // counts: número de tickets por "Clasificacion__c|Status__c"
+    suma(filtro) {
+        return Object.entries(this.counts).reduce((s, [k, v]) => {
+            const [clasif, status] = k.split('|');
+            return filtro(clasif, status) ? s + v : s;
+        }, 0);
+    }
+
     get kpis() {
-        const n = (v) => this.counts[v] || 0;
+        const total = this.suma(() => true);
+        const consultas = this.suma((c) => c === 'Consulta');
+        const consultasIa = this.suma((c, st) => c === 'Consulta' && st === RESUELTO);
         return [
-            { key: 'total', label: 'Tickets', value: ESTADOS.reduce((s, e) => s + n(e.value), 0), hint: 'Todos los estados' },
-            { key: 'usuario', label: 'Esperan al usuario', value: n(RESPUESTA_PROPUESTA), hint: 'Con respuesta propuesta' },
+            { key: 'total', label: 'Tickets', value: total, hint: 'Todos los estados' },
             {
-                key: 'desarrollo',
-                label: 'En desarrollo',
-                value: FASE_DESARROLLO.reduce((s, v) => s + n(v), 0),
-                hint: 'PR, pruebas y validación'
+                key: 'ia',
+                label: 'Resueltos por la IA',
+                value: consultasIa,
+                hint: consultas ? `${Math.round((consultasIa / consultas) * 100)} % de las consultas, sin código` : 'Consultas, sin código'
             },
-            { key: 'resueltos', label: 'Resueltos', value: n(RESUELTO), hint: 'Cerrados' }
+            { key: 'usuario', label: 'Esperan al usuario', value: this.suma((c, st) => st === RESPUESTA_PROPUESTA), hint: 'Con respuesta propuesta' },
+            { key: 'desarrollo', label: 'En desarrollo', value: this.suma((c, st) => FASE_DESARROLLO.includes(st)), hint: 'PR, pruebas y validación' },
+            { key: 'resueltos', label: 'Resueltos', value: this.suma((c, st) => st === RESUELTO), hint: 'Cerrados' }
         ];
     }
 
     get estadoRows() {
-        const max = Math.max(1, ...ESTADOS.map((e) => this.counts[e.value] || 0));
-        return ESTADOS.map((e) => {
-            const count = this.counts[e.value] || 0;
-            return { ...e, count, barStyle: `width: ${Math.round((count / max) * 100)}%` };
+        const rows = ESTADOS.map((e) => ({ ...e, count: this.suma((c, st) => st === e.value) }));
+        const max = Math.max(1, ...rows.map((r) => r.count));
+        return rows.map((r) => ({ ...r, barStyle: `width: ${Math.round((r.count / max) * 100)}%` }));
+    }
+
+    get tipoRows() {
+        const rows = TIPOS.map((t) => ({ ...t, count: this.suma((c) => c === t.value) }));
+        const total = Math.max(1, rows.reduce((s, r) => s + r.count, 0));
+        return rows
+            .filter((r) => r.count > 0)
+            .map((r) => ({ ...r, pct: Math.round((r.count / total) * 100), segStyle: `flex-grow: ${r.count}` }));
+    }
+
+    get hayRecientes() {
+        return this.recientes.length > 0;
+    }
+
+    get recientesRows() {
+        return this.recientes.map((t) => {
+            const c = caminoTicket(t);
+            return {
+                id: t.Id,
+                name: t.Name,
+                summary: t.Summary__c,
+                url: `/lightning/r/Dev_Request__c/${t.Id}/view`,
+                github: t.GitHub_URL__c,
+                clasif: c.clasificacion,
+                estado: c.estado,
+                fecha: new Date(t.CreatedDate).getTime()
+            };
         });
     }
 
@@ -223,6 +283,7 @@ export default class AyenticAdminPanel extends LightningElement {
         refreshApex(this.wiredReglas);
         refreshApex(this.wiredPrueba);
         refreshApex(this.wiredCounts);
+        refreshApex(this.wiredRecientes);
     }
 
     get pulsoCss() {

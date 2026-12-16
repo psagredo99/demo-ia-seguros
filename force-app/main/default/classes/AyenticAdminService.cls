@@ -1,5 +1,5 @@
 /**
- * Pestaña Administración IA: prueba de conexión con GitHub y su último resultado.
+ * Pestaña Config Ticketing: prueba de conexión con GitHub y su último resultado.
  * Ningún secreto se guarda en registros: el token va en la Named Credential GitHub_API.
  */
 public with sharing class AyenticAdminService {

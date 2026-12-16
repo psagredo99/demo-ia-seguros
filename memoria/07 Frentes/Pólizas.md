@@ -2,7 +2,7 @@
 tipo: frente
 area: Pólizas
 estado: activo
-actualizado: 2026-12-01
+actualizado: 2026-12-16
 ---
 # Frente · Pólizas
 
@@ -38,3 +38,7 @@ actualizado: 2026-12-01
 - ¿Con qué estado, prioridad y fin de vigencia nace la acción? ¿Cambia si hay siniestros abiertos?
 - ¿Qué pasa si el asegurado ya tiene una acción de renovación para esa póliza?
 - ¿Cuándo se ejecuta y con qué volumen?
+- **2026-12-16** · La demo pasa de la scratch `demo-dev` a la org compartida de demos `AYESA_DEMOS` ([[Entorno de demo]]). En CI conserva el alias `demo-dev`.
+- **2026-12-16** · En la org compartida no se despliegan el tema activo ni el `Account Layout`, y se despliega con `NoTestRun`: es producción y la comparten otras demos. Los tests afectados se corren después del deploy, informativos.
+- **2026-12-16** · La validación de usuario no abre el navegador en la org de demos (guarda de sf-ui-skills para producción): resultado NO CONCLUYENTE con el despliegue y las comprobaciones por API. No se esquiva la guarda.
+- **2026-12-16** · La marca (colores, logo, nombre del asistente) la pone el perfil activo de Demo Studio; los componentes la leen con `ayenticUi.cargarFuente` y `ClaudeChatController.marca()`. Sin perfil, marca Ayesa.

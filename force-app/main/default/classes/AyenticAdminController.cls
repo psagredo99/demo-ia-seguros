@@ -1,5 +1,5 @@
 /**
- * Controlador del LWC ayenticAdminPanel (pestaña Administración IA). Solo lectura y delega: espejo de las reglas
+ * Controlador del LWC ayenticAdminPanel (pestaña Config Ticketing). Solo lectura y delega: espejo de las reglas
  * del pipeline (viven en GitHub, .github/demo-mm.json), prueba de conexión y recuentos de tickets.
  * El acceso lo da el permission set Ayentic_Admin.
  */
@@ -45,9 +45,15 @@ public with sharing class AyenticAdminController {
         return AyenticAdminService.probarGitHub();
     }
 
-    /** @return número de tickets por estado */
+    /** @return número de tickets por clave "Clasificacion__c|Status__c" */
     @AuraEnabled(cacheable=true)
     public static Map<String, Integer> getTicketCounts() {
-        return new DevRequestSelector().countByStatus();
+        return new DevRequestSelector().countByClasificacionAndStatus();
+    }
+
+    /** @return los 6 últimos tickets, para la actividad reciente del resumen */
+    @AuraEnabled(cacheable=true)
+    public static List<Dev_Request__c> getRecentTickets() {
+        return new DevRequestSelector().selectRecent(6);
     }
 }

@@ -27,7 +27,7 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 - `.github/scripts/demo-mm-reglas.sh` lee el fichero con `jq`, valida cada valor y aplica los de por defecto si falta o está mal (umbral 4, desarrollo `claude-opus-5-5`, triage `claude-sonnet-5-5`, auto-escalado y advisor `claude-opus-5-5` activos). Lo usan los dos workflows, así aplican los mismos valores:
   - `demo-mm-intake`, paso "Reglas del pipeline", antes del triage: exporta `UMBRAL_ASISTIDO`, `MODEL_DEV` (job `build`), `MODEL_TRIAGE`, `AUTO_ESCALADO`, `ADVISOR_ACTIVO` y `ADVISOR_MODELO`.
   - `demo-mm-config-sync` (push a `main` que toca el fichero, o manual): escribe el **espejo de solo lectura** en la Custom Setting `Ayentic_Config__c` de `demo-dev` (registro de la organización) con la fecha (`Last_Sync__c`) y el SHA corto (`Commit_SHA__c`).
-- **Administración IA** (pestaña `Configuracion_IA`, LWC `ayenticAdminPanel` → `AyenticAdminController` → `AyenticConfig` (lee el espejo) / `AyenticAdminService`; permission set `Ayentic_Admin`). Solo lectura, tres pestañas: **Resumen** (conexión con GitHub con "Probar conexión", KPIs y tickets por estado), **Reglas del pipeline** (espejo, última sincronización y botón "Editar en GitHub" al fichero, con owner y repo de `GitHub_Config__mdt`) e **Integraciones** (GitHub activo; Jira, ServiceNow, Slack y Azure DevOps como "Disponible"). `Ayentic_Integration__c` solo guarda la última prueba de GitHub, **sin secretos** (el token va en la Named Credential `GitHub_API`).
+- **Config Ticketing** (pestaña `Configuracion_IA`, antes Administración IA, LWC `ayenticAdminPanel` → `AyenticAdminController` → `AyenticConfig` (lee el espejo) / `AyenticAdminService`; permission set `Ayentic_Admin`). Solo lectura, tres pestañas: **Resumen** (KPIs con lo resuelto por la IA sin código, conexión con GitHub con "Probar conexión", tickets por estado, reparto por clasificación y últimos tickets), **Reglas del pipeline** (espejo, última sincronización y botón "Editar en GitHub" al fichero, con owner y repo de `GitHub_Config__mdt`) e **Integraciones** (GitHub activo; Jira, ServiceNow, Slack y Azure DevOps como "Disponible"). `Ayentic_Integration__c` solo guarda la última prueba de GitHub, **sin secretos** (el token va en la Named Credential `GitHub_API`).
 - **Decisión con advisor tool:** tras el triage, Sonnet 5.5 consulta al advisor (`advisor.modelo`, por defecto Opus 5.5; con `advisor.activo: false` decide Sonnet solo) y fija gravedad, complejidad, score y modo (`.github/scripts/demo-mm-decision.sh`, con el umbral de las reglas). Advisors válidos para el ejecutor Sonnet 5.5: `claude-opus-5-5` o `claude-sonnet-5-5`.
 - **Modo asistido** si score ≥ umbral (por defecto 4), gravedad crítica, el advisor lo recomienda o el auto-escalado está desactivado. El workflow solo hace el triage; el ticket lo desarrolla una persona con Claude Code en local, partiendo del pre-análisis del issue.
 - **Ficha del ticket** (FlexiPage `Ticket_Record_Page`, por defecto del objeto): `devRequestBanner` (clasificación, estado, camino e issue; el mismo camino en el detalle de "Mis tickets"). **Camino según `Clasificacion__c`** (lo escribe el triage: `Consulta`, `Bug` = Incidencia, `Mejora`; vacío = en análisis; `caminoTicket` en `c/ayenticUi`): consulta = Consulta identificada → Respuesta propuesta → Respuesta aceptada · desarrollo = Incidencia/Mejora confirmada → En desarrollo → En pruebas (DEV) → Validando (UAT) → Resuelta. Rechazar una respuesta la deja vacía (vuelve al triage) + `ticketResolution` (respuesta propuesta; el mismo componente va en el detalle de "Mis tickets"). **Aceptar** → `TicketService.aceptarRespuesta`: comenta y cierra el issue, ticket Resuelto. **Rechazar** → `rechazarRespuesta`: motivo obligatorio, comentario con la marca `<!-- ayentic:respuesta-rechazada -->`, quita `respuesta-propuesta` y quita y vuelve a poner `demo-mm`: el triage se relanza y lo trata como defecto confirmado. Ticket a En revisión.
@@ -41,8 +41,8 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 | Workflow | Disparo | Hace | Estado del ticket |
 |---|---|---|---|
 | `demo-mm-intake` | Label `demo-mm` en un issue | Triage y, si es bug/mejora, agentes + PR | En revisión → Respuesta propuesta / En desarrollo |
-| `demo-mm-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` con los tests afectados | Resuelto (en la demo, merge + deploy correcto cierran el ticket) |
-| `demo-mm-promote` | Manual (`DESPLEGAR`) | Valida y despliega en `demo-uat` | Validando |
+| `demo-mm-deploy` | Merge de una PR que toca `force-app/` | Deploy en `demo-dev` sin tests (org de producción) y después los tests afectados, informativos | Resuelto (en la demo, merge + deploy correcto cierran el ticket) |
+| `demo-mm-promote` | Manual (`DESPLEGAR`) | Valida y despliega en `demo-uat` (hoy sin org: no usar) | Validando |
 | `demo-mm-issue-closed` | Issue cerrado | Cierra tickets que no estaban en el pipeline | Resuelto |
 | `demo-mm-validate` | PR abierta (o la llama el intake) | Despliega la PR en `demo-dev`, prueba de usuario con capturas, guía en Word y evidencia en PR e issue | — |
 | `demo-mm-config-sync` | Push a `main` que toca `.github/demo-mm.json`, o manual | Espejo de las reglas en `Ayentic_Config__c` (`demo-dev`) | — |
@@ -50,10 +50,12 @@ Mini CRM de seguros en Salesforce: asegurados, pólizas, siniestros, mediadores 
 ## Entornos
 | Alias | Uso |
 |---|---|
-| `demo-dev` | Scratch org de desarrollo. Despliegue permitido |
-| `demo-uat` | UAT. Solo validación (`--dry-run`); el despliegue lo hace una persona |
+| `demo-dev` (CI) · `AYESA_DEMOS` (local) | Org compartida de demos de Ayesa (producción, trial Enterprise). Despliegue permitido, siempre `--test-level NoTestRun` |
+| `demo-uat` | UAT simulada. **Ya no existe**: hasta que haya otra org, no hay promoción a UAT |
 
-Usuarios de prueba en `demo-dev`: `demo-tramitadora` (Laura Martín, acceso completo), `demo-consulta` (Carlos Ruiz, solo lectura) y `demo-espejo` (Usuario Espejo, licencia Platform; su acceso lo reescribe cada validación, no lo uses a mano: `config/users/espejo.json`).
+Usuarios de prueba (`@seguros.at1797423645134.demo`): `lmartin` (Laura Martín, tramitadora, acceso completo), `cruiz` (Carlos Ruiz, solo lectura), `sprieto` (Sergio Prieto, administrador y gestor) y `espejo` (Usuario Espejo, licencia Platform; su acceso lo reescribe cada validación, no lo uses a mano).
+
+**Org compartida:** no toques datos, usuarios, perfiles, layouts ni el tema de otras demos. Asegurado = `Account` con pólizas. Detalle en `memoria/02 Contexto/Entorno de demo.md`.
 
 ## Herramientas
 - Grafo del código: codebase-memory-mcp (este repositorio indexado).

@@ -15,7 +15,9 @@ funciona como se definió.
 **Quien reporta no distingue una consulta de un bug.** El `Type__c` que eligió (Incidencia/Mejora)
 es una pista: **la categoría la decides tú**. Excepción: una `Mejora` sigue siendo `mejora`.
 
-El número de issue está en `ISSUE_NUMBER` (CI) o te lo da el orquestador. Org: `demo-dev`.
+El número de issue está en `ISSUE_NUMBER` (CI) o te lo da el orquestador. Org: `demo-dev` (la org compartida de demos,
+ver `memoria/02 Contexto/Entorno de demo.md`: asegurado = `Account` con pólizas; los usuarios y cuentas de otras
+demos no cuentan como datos del ticket).
 
 ## Paso 1 — Leer el issue
 

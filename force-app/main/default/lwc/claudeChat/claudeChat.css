@@ -42,6 +42,11 @@
 }
 .c-avatar_lg { width: 2.25rem; height: 2.25rem; }
 .c-avatar { overflow: hidden; background: #0000d0; }
+/* Marca del cliente (Demo Studio): cabecera con su color primario y logo sin recortar */
+.c-chat_marca .c-header { background: var(--slds-g-color-accent-1); color: var(--slds-g-color-on-accent-1); }
+.c-chat_marca .c-avatar { background: #ffffff; }
+.c-avatar__img_logo { object-fit: contain; }
+.c-welcome-title { white-space: pre-line; }
 .c-avatar__img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .c-avatar_xl { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; margin: 0 auto 0.75rem; }
 

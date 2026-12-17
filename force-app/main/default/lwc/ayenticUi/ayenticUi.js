@@ -127,11 +127,9 @@ export function cargarFuente(cmp) {
     });
 }
 
-// Una llamada por página: activar otro perfil en Demo Studio requiere recargar
-let marcaPromesa;
+// Sin caché: Lightning es una SPA y una marca guardada en el módulo sobreviviría a un cambio de cliente en Demo Studio
 export function marcaActiva() {
-    marcaPromesa = marcaPromesa || getMarca().catch(() => null);
-    return marcaPromesa;
+    return getMarca().catch(() => null);
 }
 
 const hexRgb = (hex) => {
